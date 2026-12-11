@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.0
+
+First public prototype.
+
+- Scene-plan JSON contract with validation and a deterministic global timeline.
+- 2D Canvas renderer (2.5D perspective environments) and an optional Three.js WebGL backend for real 3D environments with a 2D character/caption overlay.
+- Procedural environments (`room`, `street`, `forest`, `outdoor`, `studio`) and props (`crate`, `bench`, `streetlamp`, `tree`, `sign`, `table`, `portal`, `router`, `flask`, `tv`, `desk`).
+- Cartoon characters with poses, expressions, blink, look direction, accessories, and speech-driven mouth motion.
+- External image assets: `environment.background`, `character.sprite`, and `prop.sprite` (depth-sorted billboards).
+- Style presets: `default`, `rickclips`, `scifi_comedy`, `noir`.
+- Deterministic, AI-free script director plus a screenplay-text parser (`SCENE`, `Visual Prompt`, `Dialogue`, `Characters`, `Background`, `Sprite`).
+- Narration, background music, and scene-local sound effects mixed into the final MP4 through FFmpeg.
+- Chunked rendering, frame-range rendering, parallel local orchestration, and a GitHub Actions matrix workflow (`render-longform.yml`) that stitches frame artifacts and muxes the master audio once.
+- Headless Chromium rendering over the Chrome DevTools Protocol (no Playwright); 19 Node test-suite checks.

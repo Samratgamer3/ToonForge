@@ -20,11 +20,11 @@ on:
         options: ['2d', 'three']
         default: '2d'
       audio:
-        description: Optional path to your narration audio committed to this private repository
+        description: Optional path to your narration audio committed to the repository
         required: false
         default: ''
       music:
-        description: Optional path to background music committed to this private repository
+        description: Optional path to background music committed to the repository
         required: false
         default: ''
 
