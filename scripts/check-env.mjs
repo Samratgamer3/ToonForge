@@ -10,9 +10,9 @@ function which(command){
 }
 
 const checks=[];
-checks.push(['Node.js',Number(process.versions.node.split('.')[0])>=22,process.version]);
+checks.push(['Node.js',Number(process.versions.node.split('.')[0])>=24,process.version]);
 for(const command of ['ffmpeg','ffprobe']){
-  const result=spawnSync(command,['-version'],{encoding:'utf8', shell: process.platform === 'win32'});
+  const result=spawnSync(command,['-version'],{encoding:'utf8'});
   checks.push([command==='ffmpeg'?'FFmpeg':'FFprobe',result.status===0,result.status===0?result.stdout.split('\n')[0]:(result.error?.message||result.stderr.trim()||'not found')]);
 }
 let browser=process.env.CHROMIUM_PATH&&fs.existsSync(process.env.CHROMIUM_PATH)?process.env.CHROMIUM_PATH:null;

@@ -8,11 +8,11 @@ A reusable, programmatic animated-video pipeline. ToonForge accepts a structured
 
 ## Requirements
 
-- Node.js 22 or newer
+- Node.js 24 or newer
 - FFmpeg (`ffmpeg` and `ffprobe`) on `PATH`
 - Chromium or Chrome on `PATH` (`chromium`, `google-chrome`, or `chrome`), or set `CHROMIUM_PATH`
 
-No npm packages, Python packages, GPU, paid API, or external asset downloads are required for the current prototype.
+No npm packages, Python packages, GPU, paid API, or external asset downloads are required for the current prototype. The GitHub Actions workflow uses Node 24.
 
 ## Quick start
 
@@ -44,12 +44,30 @@ Optional background music can be supplied with `--music bed.mp3`. Scene-local so
 
 ## Scene plan
 
-The scene plan is the rendering contract. Each scene defines a duration, environment preset, camera path, characters, props, caption intervals, and optional sound cues. See [`docs/SCENE_PLAN.md`](docs/SCENE_PLAN.md) and [`examples/demo.json`](examples/demo.json).
+The scene plan is the rendering contract. Each scene defines a duration, environment preset, camera path, characters, props, caption intervals, and optional sound cues. See [`docs/SCENE_PLAN.md`](docs/SCENE_PLAN.md), [`examples/demo.json`](examples/demo.json), and [`examples/router-portal.json`](examples/router-portal.json).
 
 - Coordinates use a right-handed 3D-style world with **Y up**.
 - `camera.from` and `camera.to` are the initial camera position and target; `endFrom` / `endTo` provide a smooth camera move.
-- Characters have stable IDs, visual properties, actions, and optional `speech` intervals. The mouth animation follows these intervals.
+- Characters have stable IDs, visual properties, actions/poses (`idle/walk/run`, `wave/point/think/celebrate`), look direction, and optional `speech` intervals. The mouth animation follows these intervals.
+- `style` (or `stylePreset`) selects a visual preset (e.g. `default`, `rickclips`, `scifi_comedy`, `noir`) so looks can be swapped without changing the scene contract.
 - Captions and speech intervals are timed in seconds relative to their scene. For accurate voice synchronisation, provide timings from your script/audio alignment process.
+
+## Script to scene plan (step 3)
+
+Generate a starter plan from a simple script:
+
+```bash
+node src/script-to-plan-cli.mjs examples/router-portal.script.txt --out out/router-portal.generated.json
+node src/render.mjs out/router-portal.generated.json --renderer 2d --out out/router-portal.mp4
+```
+
+## Chunked rendering (step 4)
+
+For longer videos, render in scene-boundary chunks and concatenate:
+
+```bash
+node src/render-chunked.mjs examples/router-portal.json --chunk-seconds 20 --renderer 2d --format 9:16 --out out/router-portal-chunked.mp4
+```
 
 ## Architecture
 
@@ -63,10 +81,11 @@ The scene-plan contract is deliberately independent of the renderer. A full Thre
 
 ## Current limitations
 
-- Scripts are not yet automatically converted into scene plans. For now, create or edit the JSON scene plan.
+- Script conversion is a deterministic starter parser (`SCENE` / `Visual Prompt` / `Dialogue` text or structured JSON). It produces timed captions, character speaking intervals, camera presets, and basic props; it is not an LLM script director yet.
 - `--renderer three` is an early hybrid backend (real 3D environment + 2D character overlay), not a full skeletal 3D animation engine. Characters are vector-drawn 2D figures; complex interaction, true 3D occlusion, and deforming rigs are later milestones.
-- Visual style is not yet a full preset system; RicksClips-style is the target direction and style swapping is planned (keep scene-plan contract stable).
-- Voiceover is muxed into the final video. Caption and mouth timings are supplied explicitly in scene JSON; automatic transcription/word alignment is not implemented yet.
+- Visual styles are preset-based now (`default`, `rickclips`, `scifi_comedy`, `noir`); custom per-project preset files and deeper art-direction controls are later milestones.
+- Voiceover is muxed into the final video. Caption and mouth timings are supplied explicitly or estimated by the script parser; automatic transcription/word alignment is not implemented yet.
+- Chunked rendering splits at scene boundaries, so cross-scene fades may be simplified at chunk edges.
 - Rendering is sequential in this first prototype. Chunked long-form rendering and stitching will be added after benchmark data is collected.
 
 ## GitHub Actions and quotas

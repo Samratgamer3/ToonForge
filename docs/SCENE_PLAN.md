@@ -1,10 +1,11 @@
 # Scene-plan reference
 
-A plan is a JSON object with global `fps`, `width`, `height`, and an ordered `scenes` array.
+A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, and an ordered `scenes` array.
 
 ```json
 {
   "title": "Example",
+  "style": "rickclips",
   "fps": 24,
   "width": 540,
   "height": 960,
@@ -28,6 +29,8 @@ A plan is a JSON object with global `fps`, `width`, `height`, and an ordered `sc
           "endPosition": [1, 0, -1],
           "travelDuration": 3,
           "action": "walk",
+          "pose": "idle",
+          "look": 0.2,
           "expression": "curious",
           "shirt": "#b95748",
           "skin": "#f1d7bd",
@@ -47,8 +50,9 @@ A plan is a JSON object with global `fps`, `width`, `height`, and an ordered `sc
 
 | Field | Meaning |
 |---|---|
-| `fps` | Frames per second (1–60); default 24. |
-| `width`, `height` | Output dimensions; default 540×960. For alternate aspect ratio use `--format 9:16` or `--format 16:9`. |
+| `fps` | Frames per second (1-60); default 24. |
+| `width`, `height` | Output dimensions; default 540x960. For alternate aspect ratio use `--format 9:16` or `--format 16:9`. |
+| `style` / `stylePreset` | Visual preset: `default`, `rickclips`, `scifi_comedy`, or `noir`. Styles change look without changing the scene contract. |
 | `scenes` | Ordered list of scenes. Each scene begins when the prior scene ends. |
 
 ## Scene fields
@@ -66,7 +70,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, and an ordered `sc
 | `characters` | Characters present in the scene. IDs are required. |
 | `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, and `table`. Each takes `position`; some accept `color` or `scale`. |
 | `captions` | Relative scene-time intervals with `start`, `end`, and `text`. They are drawn near the bottom safe area. |
-| `sounds` | Relative scene-time cues: `time`, `file`, and optional `volume` (0–2). Sound files are mixed into the final MP4. |
+| `sounds` | Relative scene-time cues: `time`, `file`, and optional `volume` (0-2). Sound files are mixed into the final MP4. |
 | `transition.duration` | Fade-to-dark duration at scene changes; default 0.2 seconds. |
 
 ## Character fields
@@ -78,11 +82,13 @@ A plan is a JSON object with global `fps`, `width`, `height`, and an ordered `sc
 | `endPosition` | Optional movement destination. |
 | `travelDuration` | Seconds to reach `endPosition`; default 2.5. |
 | `action` | `idle`, `walk`, or `run`. |
-| `expression` | Face pose label; supported prototype values include `curious`, `angry`, `sad`, `scared`, `excited`, `surprised`, and `sleepy`. |
+| `pose` | Acting pose: `idle`, `wave`, `point`, `think`, `celebrate`, or `sit`. |
+| `look` | Horizontal look direction (-1 to 1). |
+| `expression` | Face pose label; supported prototype values include `neutral`, `happy`, `curious`, `angry`, `sad`, `scared`, `excited`, `surprised`, and `sleepy`. |
 | `shirt`, `pants`, `skin`, `hairColor` | Appearance colours. |
-| `hair` | Set to `none` to omit the hair cap. |
+| `hair` | `none` to omit the hair cap; other values draw hair. |
 | `speech` | Array of `{ "start": seconds, "end": seconds }` intervals relative to the scene. Mouth movement is active only during these intervals. |
 | `speaking` | Optional boolean to keep the mouth active for the entire scene. `speech` intervals take precedence. |
 | `autoSpeak` | Set `false` to turn off fallback idle mouth motion when no explicit speaking setting is given. |
 
-Mouth movement is a visual cue, not phoneme-level lip-sync. The current scene contract accepts manually prepared timing intervals; later work can add Whisper/forced alignment and map word timings to these intervals and captions.
+Mouth movement is a visual cue, not phoneme-level lip-sync. The current scene contract accepts manually prepared timing intervals; `src/script-to-plan-cli.mjs` can generate starter timings from a simple script, and later work can add Whisper/forced alignment for tighter word timing.

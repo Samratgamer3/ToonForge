@@ -7,6 +7,7 @@ import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildTimeline } from './scene-plan.mjs';
+import { buildAudioArgs, collectSoundEvents } from './audio.mjs';
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -23,6 +24,11 @@ function parseArgs(argv){
 async function startStaticServer(rootDir, routes = {}){
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
+    if (url.pathname === '/favicon.ico') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
     if (Object.hasOwn(routes, url.pathname)) {
       const route = routes[url.pathname];
       res.setHeader('Content-Type', route.type);
@@ -82,18 +88,6 @@ async function startChromium(){
     }};
   }catch(e){try{proc.kill('SIGTERM');}catch{} try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch{} throw e;}
 }
-async function buildAudioArgs({silentVideo,output,audio,music,soundEvents,planDir,duration}){
-  const inputs=[silentVideo];if(audio)inputs.push(audio);if(music)inputs.push(music);
-  for(const event of soundEvents){const file=path.resolve(planDir,event.file);if(!fs.existsSync(file))throw new Error(`Sound-effect file not found: ${file}`);inputs.push(file);}
-  if(inputs.length===1)return['-y','-i',silentVideo,'-c','copy','-movflags','+faststart',output];
-  const filters=[],labels=[];let idx=1;
-  if(audio){filters.push(`[${idx}:a]volume=1.0,apad=pad_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)}[voice]`);labels.push('[voice]');idx++;}
-  if(music){filters.push(`[${idx}:a]aloop=loop=-1:size=2e+09,volume=0.18,atrim=0:${duration.toFixed(3)}[music]`);labels.push('[music]');idx++;}
-  soundEvents.forEach((event,i)=>{const delay=Math.max(0,Math.round(Number(event.time)*1000)),volume=Math.max(0,Math.min(2,Number(event.volume??.8)));filters.push(`[${idx}:a]volume=${volume},adelay=${delay}|${delay},apad=pad_dur=${duration.toFixed(3)},atrim=0:${duration.toFixed(3)}[sfx${i}]`);labels.push(`[sfx${i}]`);idx++;});
-  filters.push(`${labels.join('')}amix=inputs=${labels.length}:duration=longest:dropout_transition=0,atrim=0:${duration.toFixed(3)}[aout]`);
-  const args=['-y','-i',silentVideo];for(const input of inputs.slice(1))args.push('-i',input);
-  args.push('-filter_complex',filters.join(';'),'-map','0:v:0','-map','[aout]','-c:v','copy','-c:a','aac','-b:a','192k','-t',duration.toFixed(3),'-movflags','+faststart',output);return args;
-}
 async function main(){
   const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--renderer 2d|three] [--keep-frames]');process.exit(args.help?0:1);}
   const planPath=path.resolve(args.input),plan=JSON.parse(fs.readFileSync(planPath,'utf8')),timeline=buildTimeline(plan);const[width,height]=dimensionsForFormat(args.format,timeline);timeline.width=width;timeline.height=height;
@@ -119,13 +113,15 @@ async function main(){
         return res.result?.value === 'complete' || res.result?.value === 'interactive';
       }, { timeout: 10000, interval: 100 });
     } else {
-      await chrome.client.send('Page.navigate',{url:'about:blank'},sid);
-      const frameTree=await chrome.client.send('Page.getFrameTree',{},sid);
-      const frameId=frameTree.frameTree.frame.id;
-      let html=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');
-      const moduleSource=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.mjs'),'utf8');
-      html=html.replace('<script type="module" src="renderer.mjs"></script>',`<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script><script type="module">${moduleSource}\n</script>`);
-      await chrome.client.send('Page.setDocumentContent',{frameId,html},sid);
+      const template = fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');
+      const html = template
+        .replace('<script type="module" src="renderer.mjs"></script>', `<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script>\n  <script type="module" src="/src/renderer.mjs"></script>`);
+      staticServer = await startStaticServer(PROJECT_ROOT, { '/__toonforge__.html': { type: 'text/html; charset=utf-8', body: html } });
+      await chrome.client.send('Page.navigate',{url:`http://127.0.0.1:${staticServer.port}/__toonforge__.html`},sid);
+      await waitFor(async () => {
+        const res = await chrome.client.send('Runtime.evaluate',{expression:'document.readyState',returnByValue:true},sid);
+        return res.result?.value === 'complete' || res.result?.value === 'interactive';
+      }, { timeout: 10000, interval: 100 });
     }
     try{await waitFor(async()=>{const res=await chrome.client.send('Runtime.evaluate',{expression:'window.toonforgeReady === true',returnByValue:true},sid);return res.result?.value===true;});}catch(error){const debug=await chrome.client.send('Runtime.evaluate',{expression:'JSON.stringify({href:location.href,ready:document.readyState,title:document.title,body:document.body?.innerText,renderer:typeof window.renderFrame,readyFlag:window.toonforgeReady})',returnByValue:true},sid).catch(e=>({result:{value:e.message}}));console.error('Renderer load diagnostic:',debug.result?.value);throw error;}
     console.log(`Rendering ${totalFrames} frames at ${width}x${height}, ${fps} fps (${timeline.duration.toFixed(2)} s)`);
@@ -137,8 +133,7 @@ async function main(){
     }
     process.stdout.write('\n');await chrome.close();chrome=null;
     run('ffmpeg',['-y','-framerate',String(fps),'-i',path.join(tempDir,'frame_%06d.png'),'-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',silentVideo]);
-    const soundEvents=[];let offset=0;for(const scene of plan.scenes){for(const event of scene.sounds??[])soundEvents.push({...event,time:offset+Number(event.time??0)});offset+=Number(scene.duration);}
-    run('ffmpeg',await buildAudioArgs({silentVideo,output,audio,music,soundEvents,planDir:path.dirname(planPath),duration:timeline.duration}));
+    run('ffmpeg',await buildAudioArgs({silentVideo,output,audio,music,soundEvents:collectSoundEvents(plan),planDir:path.dirname(planPath),duration:timeline.duration}));
     console.log(`\nVideo ready: ${output}`);console.log(run('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',output]));
     if(args['keep-frames'])console.log(`Frames retained at ${tempDir}`);else fs.rmSync(tempDir,{recursive:true,force:true});
   }finally{

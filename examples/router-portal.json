@@ -1,0 +1,93 @@
+{
+  "title": "Portal Router - RicksClips-style demo",
+  "style": "scifi_comedy",
+  "fps": 24,
+  "width": 540,
+  "height": 960,
+  "scenes": [
+    {
+      "id": "scene1-garage",
+      "duration": 6,
+      "environment": { "type": "room", "sky": "#7db7a8", "ground": "#7a7f86", "wall": "#8ea39a" },
+      "camera": { "from": [2.8, 2.2, 6.2], "to": [-0.2, 1.2, 0.2], "endFrom": [2.2, 2.0, 5.4], "endTo": [-0.4, 1.25, 0.1], "fov": 42 },
+      "props": [
+        { "type": "crate", "position": [-2.2, 0, -1.2], "color": "#6b5b4a" },
+        { "type": "table", "position": [1.6, 0, -0.6], "color": "#7a5a44" },
+        { "type": "sign", "position": [2.3, 0, -2.8], "color": "#3ad17a" },
+        { "type": "crate", "position": [2.8, 0, -2.2], "color": "#4b6f5a" }
+      ],
+      "characters": [
+        { "id": "scientist", "name": "Scientist", "position": [-0.8, 0, 0.2], "endPosition": [-0.6, 0, 0.2], "travelDuration": 2, "action": "walk", "pose": "idle", "look": 0.2, "hair": "spiky", "hairColor": "#cfd7ea", "skin": "#f2dfcf", "shirt": "#e7f0f2", "pants": "#5a5f6b", "expression": "angry", "phase": 0.2, "speech": [[0.2, 3.2], [3.6, 5.8]] },
+        { "id": "teen", "name": "Teen", "position": [1.2, 0, 0.8], "endPosition": [1.0, 0, 0.7], "travelDuration": 1.5, "action": "walk", "pose": "idle", "look": -0.4, "hair": "short", "hairColor": "#5a3a2a", "skin": "#f4e4d6", "shirt": "#f2d34a", "pants": "#3f5f8f", "expression": "scared", "phase": 1.1, "speech": [[3.3, 5.8]] }
+      ],
+      "captions": [
+        { "start": 0.2, "end": 3.2, "text": "Why is the living room TV buffering?" },
+        { "start": 3.3, "end": 5.8, "text": "I bent causality before breakfast." }
+      ],
+      "transition": { "type": "cut", "duration": 0.2 }
+    },
+    {
+      "id": "scene2-gadget",
+      "duration": 9,
+      "environment": { "type": "room", "sky": "#72b0b8", "ground": "#757a82", "wall": "#8aa0a0" },
+      "camera": { "from": [1.8, 1.9, 4.8], "to": [-0.4, 1.35, 0.1], "endFrom": [1.2, 1.8, 3.8], "endTo": [-0.5, 1.4, 0.0], "fov": 40 },
+      "props": [
+        { "type": "table", "position": [1.4, 0, -0.6] },
+        { "type": "sign", "position": [2.2, 0, -2.6], "color": "#57e6ff" },
+        { "type": "crate", "position": [-2.4, 0, -1.0], "color": "#6b5b4a" }
+      ],
+      "characters": [
+        { "id": "scientist", "name": "Scientist", "position": [-0.6, 0, 0.2], "action": "idle", "pose": "point", "look": 0.5, "hair": "spiky", "hairColor": "#cfd7ea", "skin": "#f2dfcf", "shirt": "#e7f0f2", "pants": "#5a5f6b", "expression": "angry", "phase": 0.2, "speech": [[0.2, 2.8], [3.0, 7.2]] },
+        { "id": "teen", "name": "Teen", "position": [1.1, 0, 0.8], "action": "idle", "pose": "wave", "look": -0.6, "hair": "short", "hairColor": "#5a3a2a", "skin": "#f4e4d6", "shirt": "#f2d34a", "pants": "#3f5f8f", "expression": "scared", "phase": 1.1, "speech": [[7.4, 8.8]] }
+      ],
+      "captions": [
+        { "start": 0.2, "end": 2.8, "text": "\"Unplugged.\" Cute monkey-brain stuff." },
+        { "start": 3.0, "end": 7.2, "text": "I synced it to a quasar so you get 8K Bake-Off." },
+        { "start": 7.4, "end": 8.8, "text": "The spider-router is eating the drywall!" }
+      ],
+      "transition": { "type": "cut", "duration": 0.18 }
+    },
+    {
+      "id": "scene3-alien",
+      "duration": 9,
+      "environment": { "type": "room", "sky": "#6fb2aa", "ground": "#6f7780", "wall": "#93a7a2" },
+      "camera": { "from": [2.4, 2.1, 5.2], "to": [0.2, 1.1, 0.0], "endFrom": [1.8, 1.8, 4.4], "endTo": [0.4, 1.0, 0.0], "fov": 43 },
+      "props": [
+        { "type": "table", "position": [0.8, 0, -0.4] },
+        { "type": "crate", "position": [-2.0, 0, -1.4], "color": "#5f6a63" }
+      ],
+      "characters": [
+        { "id": "alien", "name": "Greg", "position": [0.8, 0, -0.1], "action": "idle", "pose": "think", "look": -0.1, "hair": "none", "hairColor": "#7adf7a", "skin": "#8fe58f", "shirt": "#d9f7d9", "pants": "#5a8f5a", "expression": "angry", "phase": 0.6, "speech": [[0.2, 4.8], [5.0, 7.0]] },
+        { "id": "scientist", "name": "Scientist", "position": [-1.2, 0, 0.8], "action": "idle", "pose": "point", "look": 0.7, "hair": "spiky", "hairColor": "#cfd7ea", "skin": "#f2dfcf", "shirt": "#e7f0f2", "pants": "#5a5f6b", "expression": "neutral", "phase": 0.2, "speech": [[7.2, 8.8]] }
+      ],
+      "captions": [
+        { "start": 0.2, "end": 4.8, "text": "Have you tried turning the timeline off and on again?!" },
+        { "start": 5.0, "end": 7.0, "text": "I have four billion universes on hold!" },
+        { "start": 7.2, "end": 8.8, "text": "Don't talk back, Greg." }
+      ],
+      "transition": { "type": "cut", "duration": 0.18 }
+    },
+    {
+      "id": "scene4-payoff",
+      "duration": 11,
+      "environment": { "type": "room", "sky": "#79b8ad", "ground": "#7a7f86", "wall": "#8ea39a" },
+      "camera": { "from": [3.0, 2.3, 6.4], "to": [-0.1, 1.2, 0.2], "endFrom": [2.2, 2.0, 5.2], "endTo": [-0.2, 1.2, 0.1], "fov": 42 },
+      "props": [
+        { "type": "table", "position": [1.7, 0, -0.5] },
+        { "type": "sign", "position": [2.6, 0, -2.8], "color": "#53f28f" },
+        { "type": "crate", "position": [-2.3, 0, -1.1], "color": "#6b5b4a" }
+      ],
+      "characters": [
+        { "id": "scientist", "name": "Scientist", "position": [-0.7, 0, 0.2], "action": "idle", "pose": "celebrate", "look": 0.1, "hair": "spiky", "hairColor": "#cfd7ea", "skin": "#f2dfcf", "shirt": "#e7f0f2", "pants": "#5a5f6b", "expression": "happy", "phase": 0.2, "speech": [[1.4, 4.8], [5.0, 10.6]] },
+        { "id": "teen", "name": "Teen", "position": [1.1, 0, 0.8], "action": "idle", "pose": "idle", "look": -0.4, "hair": "short", "hairColor": "#5a3a2a", "skin": "#f4e4d6", "shirt": "#f2d34a", "pants": "#3f5f8f", "expression": "neutral", "phase": 1.1, "speech": [[0.2, 1.2]] }
+      ],
+      "captions": [
+        { "start": 0.2, "end": 1.2, "text": "...Oh. It worked." },
+        { "start": 1.4, "end": 4.8, "text": "Yeah. I tricked Greg into thinking it was a power move." },
+        { "start": 5.0, "end": 8.0, "text": "Come on, adventure—actually no, my back hurts." },
+        { "start": 8.0, "end": 10.6, "text": "Let's go watch Bake-Off." }
+      ],
+      "transition": { "type": "fade", "duration": 0.3 }
+    }
+  ]
+}

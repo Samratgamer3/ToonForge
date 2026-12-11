@@ -1,3 +1,5 @@
+import { resolveStyle } from './styles.mjs';
+import { drawCharacter2D, drawCaption2D } from './character-2d.mjs';
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
 const params = new URLSearchParams(location.search);
@@ -5,6 +7,7 @@ const binary = atob(window.__TOONFORGE_PLAN_B64__ ?? params.get('plan'));
 const planBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
 const plan = JSON.parse(new TextDecoder().decode(planBytes));
 const timeline = buildTimeline(plan);
+const style = resolveStyle(plan);
 const canvas = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 const captionFont = '800 46px system-ui, sans-serif';
@@ -143,53 +146,18 @@ function drawWorld(scene, camera){
   }
 }
 function drawCharacter(character,localTime,globalTime,camera,activeCaption){
-  const origin=character.position??[0,0,0],end=character.endPosition;
-  const travel=end?Math.min(1,Math.max(0,localTime/Math.max(.1,character.travelDuration??2.5))):0;
-  const wx=end?origin[0]+(end[0]-origin[0])*travel:origin[0];
-  const wz=end?origin[2]+(end[2]-origin[2])*travel:origin[2];
+  const origin=character.position??[0,0,0],endPos=character.endPosition;
+  const travel=endPos?Math.min(1,Math.max(0,localTime/Math.max(.1,character.travelDuration??2.5))):0;
+  const wx=endPos?origin[0]+(endPos[0]-origin[0])*travel:origin[0];
+  const wz=endPos?origin[2]+(endPos[2]-origin[2])*travel:origin[2];
   const walk=character.action==='walk'||character.action==='run';
   const phase=localTime*(character.action==='run'?9:5.4)+(character.phase??0);
   const bob=walk?Math.abs(Math.sin(phase))*.075:Math.sin(localTime*2.4)*.018;
-  const projected=project(V(wx,(origin[1]??0)+bob,wz),camera);if(!projected)return;
-  const scale=projected.scale*2.65;
-  const charHeight=scale*768/768;
-  ctx.save();ctx.translate(projected.x,projected.y-charHeight);ctx.scale(scale,scale);
-  const skin=character.skin??'#f4eadc',shirt=character.shirt??'#3e7896',pants=character.pants??'#273448',ink='#24212a';
-  const swing=walk?Math.sin(phase)*.22:Math.sin(localTime*1.8)*.018;
-  // Ground shadow: soft contact makes the flat character sit inside the 3D set.
-  ctx.restore();
-  ctx.save();ctx.translate(projected.x,projected.y);ctx.scale(scale,scale);
-  ctx.fillStyle='rgba(7,10,13,.32)';ctx.beginPath();ctx.ellipse(0,.02,.62,.13,0,0,Math.PI*2);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(projected.x,projected.y-charHeight);ctx.scale(scale,scale);
-  ctx.lineCap='round';ctx.lineJoin='round';
-  // Legs and shoes.
-  ctx.lineWidth=.19;ctx.strokeStyle=ink;
-  for(const side of [-1,1]){const x=side*.2,legSwing=side*swing;ctx.beginPath();ctx.moveTo(x,.69);ctx.lineTo(x+legSwing,.95);ctx.stroke();ctx.strokeStyle=pants;ctx.lineWidth=.12;ctx.beginPath();ctx.moveTo(x,.69);ctx.lineTo(x+legSwing,.95);ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=.19;ctx.fillStyle='#25252b';ctx.beginPath();ctx.ellipse(x+legSwing-.045,.97,.14,.055,-.08,0,Math.PI*2);ctx.fill();}
-  // Arms behind torso.
-  for(const side of [-1,1]){const shoulder=side*.28,hand=side*(.48+swing*.55),handY=.52+(walk?Math.cos(phase)*.09:0)+(character.expression==='scared'?.04:0);ctx.strokeStyle=ink;ctx.lineWidth=.18;ctx.beginPath();ctx.moveTo(shoulder,.43);ctx.lineTo(hand,handY);ctx.stroke();ctx.strokeStyle=shirt;ctx.lineWidth=.115;ctx.stroke();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(hand,handY,.07,0,Math.PI*2);ctx.fill();}
-  // Body, neck, head.
-  ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(-.36,.34,.72,.4,.16);ctx.fill();ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-.32,.36,.64,.36,.13);ctx.fill();
-  ctx.fillStyle=skin;ctx.fillRect(-.075,.27,.15,.14);
-  ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(0,.17,.39,.4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(0,.16,.36,.37,0,0,Math.PI*2);ctx.fill();
-  if(character.hair!=='none'){ctx.fillStyle=character.hairColor??'#322723';ctx.beginPath();ctx.moveTo(-.35,.12);ctx.quadraticCurveTo(-.34,-.24,0,-.25);ctx.quadraticCurveTo(.34,-.23,.36,.12);ctx.quadraticCurveTo(.16,-.05,0,-.05);ctx.quadraticCurveTo(-.18,-.05,-.35,.12);ctx.fill();}
-  // Face / expression.
-  ctx.strokeStyle=ink;ctx.lineWidth=.035;const tilt=character.expression==='angry'?.04:character.expression==='sad'?-.02:0;
-  ctx.beginPath();ctx.moveTo(-.23,.1-tilt);ctx.lineTo(-.1,.12+tilt);ctx.stroke();ctx.beginPath();ctx.moveTo(.1,.12+tilt);ctx.lineTo(.23,.1-tilt);ctx.stroke();
-  ctx.fillStyle='#17171b';ctx.beginPath();ctx.ellipse(-.14,.19,.035,.05,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(.14,.19,.035,.05,0,0,Math.PI*2);ctx.fill();
-  const talking=Array.isArray(character.speech)?character.speech.some(span=>localTime>=Number(Array.isArray(span)?span[0]:span.start)&&localTime<Number(Array.isArray(span)?span[1]:span.end)):typeof character.speaking==='boolean'?character.speaking:activeCaption?true:(character.autoSpeak!==false&&Math.sin(globalTime*11.5)>.25);
-  if(talking&&Math.abs(Math.sin(globalTime*15.7))>.3){ctx.fillStyle='#7f2632';ctx.beginPath();ctx.ellipse(0,.29,.07,.055+Math.abs(Math.sin(globalTime*15.7))*.025,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=.018;ctx.stroke();}
-  else{ctx.strokeStyle=ink;ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.07,.29);ctx.quadraticCurveTo(0,character.expression==='sad'?.25:.34,.07,.29);ctx.stroke();}
-  ctx.restore();
+  const projected=project(V(wx,(origin[1]??0)+bob,wz),camera);
+  drawCharacter2D(ctx, projected, character, localTime, globalTime, activeCaption, style);
 }
 function drawCaption(caption){
-  if(!caption)return;
-  const maxWidth=canvas.width*.84;let fontSize=Math.round(canvas.width*.062);
-  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`900 ${fontSize}px system-ui, sans-serif`;
-  while(ctx.measureText(caption.text).width>maxWidth&&fontSize>20){fontSize-=2;ctx.font=`900 ${fontSize}px system-ui, sans-serif`;}
-  const lines=[];let line='';for(const word of caption.text.split(/\s+/)){const test=line?`${line} ${word}`:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);
-  const lineHeight=fontSize*1.15,y=canvas.height*.84-(lines.length-1)*lineHeight/2;
-  ctx.lineJoin='round';ctx.strokeStyle='rgba(10,12,15,.9)';ctx.lineWidth=Math.max(4,fontSize*.12);ctx.fillStyle='#fff';
-  lines.forEach((text,i)=>{ctx.strokeText(text,canvas.width/2,y+i*lineHeight,maxWidth);ctx.fillText(text,canvas.width/2,y+i*lineHeight,maxWidth);});
+  drawCaption2D(ctx, canvas.width, canvas.height, caption, style);
 }
 function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration,time));
@@ -211,7 +179,7 @@ function renderFrame(time){
   const fd=Number(d.transition?.duration??.22);
   const fi=d.index===0?0:Math.max(0,1-local/fd);
   const fo=d.index===timeline.scenes.length-1?0:Math.max(0,1-(d.duration-local)/fd);
-  const alpha=Math.max(fi,fo)*.72;if(alpha>0){ctx.fillStyle=`rgba(4,7,12,${alpha})`;ctx.fillRect(0,0,canvas.width,canvas.height);}
+  const alpha=Math.max(fi,fo)*.72;if(alpha>0){ctx.fillStyle=(style.overlayFade||'rgba(4,7,12,ALPHA)').replace('ALPHA', String(alpha));ctx.fillRect(0,0,canvas.width,canvas.height);}
   return true;
 }
 window.renderFrame=renderFrame;
