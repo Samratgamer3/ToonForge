@@ -65,16 +65,21 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `duration` | Scene duration in seconds. Must be greater than zero. |
 | `environment.type` | `forest`, `street`, `room`, or `studio` (default procedural outdoor set). `sky`, `ground`, and `wall` are colour overrides. |
 | `environment.background` | Optional image path (SVG/PNG/JPEG/WebP/GIF/AVIF) resolved from the repository root. Replaces the procedural set as a full-frame backdrop; props still layer in 3D. |
+| `lighting` | Mood preset (`day`, `night`, `dusk`, `dawn`, `golden`, `neon`, `noir`, `horror`, `cozy`, `storm`, `sci_fi`) or an object with `ambient`, `key`, `keyStrength`, `tint`, `vignette`, `fog`. |
 | `camera.from`, `camera.to` | Camera position and look-at target as `[x,y,z]`. |
 | `camera.endFrom`, `camera.endTo` | Optional ending position and target for smooth movement. |
 | `camera.duration` | Seconds over which the camera travels. |
 | `camera.fov` | Vertical field of view in degrees; default 42. |
-| `camera.drift` | Optional small continuous camera drift. |
+| `camera.drift` | Optional small continuous camera drift (default 0.04; set 0 for a locked-off shot). |
+| `camera.roll` | Dutch-angle roll in radians. |
+| `camera.orbit` | Orbit the camera around the target by this many radians over the camera duration. |
+| `camera.shake` | Handheld shake amplitude in world units. |
 | `characters` | Characters present in the scene. IDs are required. |
 | `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, `table`, `portal`, `router`, `flask`, `tv`, and `desk`. Each takes `position`; some accept `color`, `scale`, or `worldHeight`. A prop may instead set `sprite` (image path) to render as a depth-sorted billboard. |
 | `captions` | Relative scene-time intervals with `start`, `end`, and `text`. They are drawn near the bottom safe area. |
 | `sounds` | Relative scene-time cues: `time`, `file`, and optional `volume` (0-2). Sound files are mixed into the final MP4. |
 | `transition.duration` | Fade-to-dark duration at scene changes; default 0.2 seconds. |
+| `broll` | Optional boolean; visual-only cutaway. Set automatically for `B-ROLL` script lines and dialogue-free scenes with no characters. |
 
 ## Character fields
 

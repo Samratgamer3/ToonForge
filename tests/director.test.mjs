@@ -7,6 +7,7 @@ import {
   inferRole,
   inferPose,
   chooseShot,
+  chooseCamera,
   hashString,
 } from '../src/director.mjs';
 import { parseScriptText, scriptToPlan } from '../src/script-to-plan.mjs';
@@ -90,8 +91,7 @@ test('role, pose, environment and shot inference cover common script words', () 
   assert.notEqual(hashString('same'), hashString('different'));
 });
 
-test('parser accepts background, sprites, cast and dialogue', () => {
-  const script = parseScriptText(`
+test('parser accepts background, sprites, cast and dialogue', () => {  const script = parseScriptText(`
 STYLE: rickclips
 Title: Garage Lab
 SCENE 1 (0:00 - 0:06)
@@ -116,4 +116,38 @@ Morty: Aw geez, not again.
   const rick = script.scenes[0].characters.find(c => c.name === 'Rick');
   assert.equal(rick.sprite, 'assets/sprites/character-scientist.svg');
   assert.equal(script.scenes[0].dialogue.length, 2);
+});
+
+test('camera angles and moves are inferred from the visual prompt', () => {
+  const low = chooseCamera('low angle hero shot', 0, 3);
+  assert.equal(low.angle, 'low');
+  assert.ok(low.from[1] <= 1);
+  const dutch = chooseCamera('dutch angle close up', 0, 3);
+  assert.equal(dutch.angle, 'dutch');
+  assert.ok(dutch.roll > 0);
+  const orbit = chooseCamera('orbit around the portal', 0, 3);
+  assert.equal(orbit.move, 'orbit');
+  assert.ok(orbit.orbit > 0);
+  const push = chooseCamera('push in on the router', 0, 3);
+  assert.equal(push.move, 'push_in');
+});
+
+test('parser creates B-roll scenes without dialogue', () => {
+  const script = parseScriptText(`
+SCENE 1 (0:00 - 0:04)
+Dialogue:
+Rick: Hello.
+B-ROLL (0:04 - 0:07): Slow pan across the glowing portal and city skyline.
+SCENE 2 (0:07 - 0:10)
+Dialogue:
+Rick: Back.
+`);
+  assert.equal(script.scenes.length, 3);
+  assert.equal(script.scenes[1].broll, true);
+  assert.equal(script.scenes[0].broll, undefined);
+  assert.equal(script.scenes[1].duration, 3);
+  const plan = scriptToPlan(script);
+  assert.equal(plan.scenes[1].broll, true);
+  assert.equal(plan.scenes[1].characters.length, 0);
+  assert.equal(plan.scenes[1].camera.shot, 'wide');
 });

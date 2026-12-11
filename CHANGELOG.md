@@ -5,6 +5,11 @@
 - Voice alignment: re-time dialogue, captions, and mouth intervals from external word timings (JSON/SRT/VTT/plain lines) or FFmpeg-detected speech regions; `--timings` and `--audio` flags on the script CLI.
 - Master-audio stage: `scripts/prepare-audio.mjs` mixes narration, music, and SFX once; the long-form workflow uploads it and the stitch job muxes it.
 - Per-scene renderer overrides: chunk boundaries follow renderer groups, so one video can mix `2d` and `three` scenes.
+- Deeper character rig: walk/run cycles, expression system, body types, hair styles, accessories, bigger cartoon eyes.
+- Lighting presets (`src/lighting.mjs`) shared by both renderers, plus night/storm atmosphere.
+- Camera language: low/high/overhead/shoulder/POV angles, dutch roll, push-in/pull-out, pan, tilt, whip-pan, orbit, handheld shake (`src/camera.mjs`).
+- B-roll cutaway scenes (`B-ROLL` script lines).
+- Self-generated sound effects (`src/sfx.mjs`, `assets/sfx/`) inferred from script keywords.
 
 ## 0.1.0
 

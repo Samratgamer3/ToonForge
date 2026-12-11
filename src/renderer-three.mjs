@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { resolveStyle } from './styles.mjs';
-import { drawCharacter2D, drawCaption2D } from './character-2d.mjs';
+import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs';
 import { collectImageAssets, preloadImages, imageFor } from './asset-loader.mjs';
+import { resolveLighting } from './lighting.mjs';
+import { resolveCameraFrame } from './camera.mjs';
 
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
@@ -46,6 +48,25 @@ sun.shadow.camera.top = 20; sun.shadow.camera.bottom = -20;
 sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
 scene.add(sun);
 scene.add(sun.target);
+
+// Atmosphere toggled by lighting preset.
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = new Float32Array(240 * 3);
+for (let i = 0; i < 240; i++) {
+  const angle = i * 2.399;
+  const radius = 45 + ((i * 37) % 25);
+  starPositions[i * 3] = Math.cos(angle) * radius;
+  starPositions[i * 3 + 1] = 8 + ((i * 53) % 30);
+  starPositions[i * 3 + 2] = Math.sin(angle) * radius;
+}
+starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xfffbe0, size: 0.4, transparent: true, opacity: 0.9 }));
+stars.visible = false;
+scene.add(stars);
+const moon = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf4f0d6 }));
+moon.position.set(18, 16, -30);
+moon.visible = false;
+scene.add(moon);
 
 const V = (x=0,y=0,z=0) => ({x,y,z});
 const lerp = (a,b,t) => ({x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:a.z+(b.z-a.z)*t});
@@ -231,23 +252,25 @@ function renderFrame(time){
   const d = sceneEntry.data;
   const local = t - d.start;
   const cam = d.camera ?? {};
-  const from0 = cam.from ?? [4.7,3.5,8.8], to0 = cam.to ?? [0,1.3,0];
-  const from1 = cam.endFrom ?? from0, to1 = cam.endTo ?? to0;
-  const u = Math.min(1, Math.max(0, local/Math.max(.1, cam.duration ?? d.duration)));
-  const eased = u*u*(3-2*u);
-  const from = lerp(V(...from0), V(...from1), eased);
-  from.x += Math.sin(t*.7) * (cam.drift ?? .04);
-  const to = lerp(V(...to0), V(...to1), eased);
-  camera.fov = cam.fov ?? 42;
+  const frame = resolveCameraFrame(cam, local, d.duration, t);
+  camera.fov = frame.fov;
   camera.aspect = overlay.width / overlay.height;
-  camera.position.set(from.x, from.y, from.z);
-  camera.lookAt(to.x, to.y, to.z);
+  camera.position.set(frame.from[0], frame.from[1], frame.from[2]);
+  camera.lookAt(frame.to[0], frame.to[1], frame.to[2]);
   camera.updateProjectionMatrix();
+  if (frame.roll) camera.rotateZ(frame.roll);
 
   const sky = hex(d.environment?.sky ?? '#9aaeb8');
+  const lighting = resolveLighting(d, plan);
   const background = sceneEntry.group.userData.background;
-  scene.background = background ?? new THREE.Color(sky);
-  scene.fog = background ? null : new THREE.Fog(sky, 18, 55);
+  scene.background = background ?? new THREE.Color(lighting.fog ?? sky);
+  scene.fog = background ? null : new THREE.Fog(lighting.fog ?? sky, 18, 55);
+  const KEY_COLORS = { day:'#fff2d8', night:'#a8c0ff', dusk:'#ffb070', dawn:'#ffd0b0', golden:'#ffd27a', neon:'#b47aff', noir:'#e8f0ff', horror:'#ff8a7a', cozy:'#ffc890', storm:'#c8d4e8', sci_fi:'#9ad4ff' };
+  hemi.intensity = 0.45 + lighting.ambient;
+  sun.intensity = 0.5 + lighting.keyStrength;
+  sun.color.set(KEY_COLORS[lighting.name] ?? '#fff2d8');
+  sun.position.set(lighting.key[0] * 12, Math.max(2, lighting.key[1] * 12), lighting.key[2] * 12);
+  stars.visible = moon.visible = lighting.name === 'night';
 
   renderer.render(scene, camera);
 
@@ -255,6 +278,7 @@ function renderFrame(time){
   octx.clearRect(0,0,overlay.width,overlay.height);
   const caption = (d.captions ?? []).find(c => local >= Number(c.start) && local < Number(c.end));
   d.characters?.forEach(character => drawCharacter(character, local, t, caption));
+  drawGrade2D(octx, overlay.width, overlay.height, lighting);
   drawCaption(caption);
   const fd = Number(d.transition?.duration ?? .22);
   const fi = d.index===0 ? 0 : Math.max(0, 1-local/fd);

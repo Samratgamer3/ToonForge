@@ -1,6 +1,8 @@
 // Deterministic script director: script text/JSON -> complete scene plan.
 // No AI, no network, no randomness beyond a stable hash of names and words.
 import { buildTimeline } from './scene-plan.mjs';
+import { inferSounds } from './sfx.mjs';
+import { inferLighting } from './lighting.mjs';
 
 export function hashString(value) {
   let h = 2166136261;
@@ -283,13 +285,30 @@ export function chooseCamera(visual = '', index = 0, seed = 0) {
   const jitter = ((seed % 7) - 3) / 40;
   const lift = ((seed >>> 3) % 5) / 50;
   const shift = (camera) => ([camera[0] + jitter, camera[1] + lift, camera[2]]);
-  return {
+  const camera = {
     ...structuredClone(preset),
     from: shift(preset.from),
     endFrom: shift(preset.endFrom),
     fov: preset.fov + (seed % 3) - 1,
     shot,
   };
+  const v = String(visual).toLowerCase();
+  // Angles
+  if (/low angle|worm'?s eye|from below|hero shot/.test(v)) { camera.from[1] = 0.6; camera.endFrom[1] = 0.7; camera.to[1] = 1.5; camera.fov = 46; camera.angle = 'low'; }
+  else if (/high angle|from above|looking down/.test(v)) { camera.from[1] = 4.4; camera.endFrom[1] = 4.0; camera.to[1] = 0.8; camera.angle = 'high'; }
+  else if (/overhead|top down|bird'?s eye/.test(v)) { camera.from = [0.2, 6.5, 3.2]; camera.endFrom = [0.1, 6.0, 2.8]; camera.to = [0, 0, 0.6]; camera.fov = 50; camera.angle = 'overhead'; }
+  else if (/over the shoulder|shoulder shot/.test(v)) { camera.from = [1.4, 1.8, 3.0]; camera.endFrom = [1.2, 1.75, 2.7]; camera.to = [0, 1.4, 0]; camera.fov = 40; camera.angle = 'shoulder'; }
+  else if (/\bpov\b|first person/.test(v)) { camera.from = [0, 1.65, 1.6]; camera.endFrom = [0, 1.7, 1.2]; camera.to = [0, 1.5, -0.6]; camera.fov = 55; camera.angle = 'pov'; }
+  if (/dutch|canted angle/.test(v)) { camera.roll = 0.16; camera.angle = 'dutch'; }
+  // Moves
+  if (/push in|zoom in|dolly in/.test(v)) { camera.endFrom = camera.from.map((n, i) => i === 2 ? n * 0.72 : n); camera.move = 'push_in'; }
+  else if (/pull back|pull out|zoom out|dolly out/.test(v)) { camera.endFrom = camera.from.map((n, i) => i === 2 ? n * 1.3 : n); camera.move = 'pull_out'; }
+  else if (/whip pan/.test(v)) { camera.from[0] -= 1.2; camera.endFrom[0] += 1.2; camera.move = 'whip_pan'; }
+  else if (/pan (left|right)|sweeping shot/.test(v)) { camera.endFrom[0] += /left/.test(v) ? 1.4 : -1.4; camera.move = 'pan'; }
+  else if (/tilt (up|down)/.test(v)) { camera.endFrom[1] += /up/.test(v) ? 1.0 : -0.9; camera.move = 'tilt'; }
+  else if (/orbit|circle around|rotate around/.test(v)) { camera.orbit = 0.55; camera.move = 'orbit'; }
+  if (/handheld|shaky cam/.test(v)) { camera.shake = 0.06; camera.move = camera.move || 'handheld'; }
+  return camera;
 }
 
 const LAYOUTS = {
@@ -415,6 +434,7 @@ export function directScene(scene = {}, index = 0, context = {}) {
 
   const characters = (scene.characters || []).map((c, i) => createCharacter(c, i));
   const dialogue = Array.isArray(scene.dialogue) ? scene.dialogue : Array.isArray(scene.lines) ? scene.lines : [];
+  const broll = scene.broll === true || (!dialogue.length && !characters.length);
 
   // Characters who speak are added automatically.
   for (const line of dialogue) {
@@ -462,17 +482,22 @@ export function directScene(scene = {}, index = 0, context = {}) {
     inferProps(visual, seed, { sitting }),
     Array.isArray(scene.props) ? scene.props : [],
   );
+  const inferredSounds = context.sfxBase
+    ? inferSounds(visual, dialogue.map(dialogueText).join(' '), context.sfxBase)
+    : [];
 
   return {
     id: scene.id || `scene-${index + 1}`,
     duration: Number(timed.duration.toFixed(2)),
     environment,
-    camera: scene.camera || chooseCamera(visual, index, seed),
+    lighting: scene.lighting || inferLighting(visual, environment),
+    camera: scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed),
+    ...(broll ? { broll: true } : {}),
     props,
     characters,
     captions: Array.isArray(scene.captions) && scene.captions.length ? scene.captions : timed.captions,
     transition: scene.transition || { type: index % 2 ? 'fade' : 'cut', duration: index % 2 ? 0.28 : 0.18 },
-    ...(Array.isArray(scene.sounds) ? { sounds: scene.sounds } : {}),
+    ...(Array.isArray(scene.sounds) ? { sounds: scene.sounds } : inferredSounds.length ? { sounds: inferredSounds } : {}),
   };
 }
 
@@ -488,8 +513,8 @@ export function inferStyle(script = {}) {
   return 'default';
 }
 
-export function directScript(script = {}) {
-  const scenes = (script.scenes || []).map((scene, index) => directScene(scene, index, script));
+export function directScript(script = {}, options = {}) {
+  const scenes = (script.scenes || []).map((scene, index) => directScene(scene, index, { ...script, ...options }));
   const plan = {
     title: script.title || 'Untitled ToonForge Script',
     style: inferStyle(script),

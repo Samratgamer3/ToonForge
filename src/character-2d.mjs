@@ -255,6 +255,20 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   ctx.restore();
 }
 
+export function drawGrade2D(ctx, width, height, lighting){
+  if(!lighting) return;
+  const tint = lighting.tint;
+  if(tint && !/rgba\(255,\s*255,\s*255,\s*0\)/.test(tint)){ ctx.fillStyle=tint; ctx.fillRect(0,0,width,height); }
+  const v = Math.max(0, Math.min(.8, Number(lighting.vignette ?? 0)));
+  if(v > 0){
+    const cx=width/2, cy=height*.45;
+    const gradient=ctx.createRadialGradient(cx,cy,Math.min(width,height)*.32,cx,cy,Math.hypot(width,height)*.62);
+    gradient.addColorStop(0,'rgba(0,0,0,0)');
+    gradient.addColorStop(1,`rgba(0,0,0,${v})`);
+    ctx.fillStyle=gradient; ctx.fillRect(0,0,width,height);
+  }
+}
+
 export function drawCaption2D(ctx, canvasW, canvasH, caption, style){
   if(!caption) return;
   const s = style?.caption || {};

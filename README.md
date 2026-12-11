@@ -50,6 +50,10 @@ The scene plan is the rendering contract. Each scene defines a duration, environ
 - `camera.from` and `camera.to` are the initial camera position and target; `endFrom` / `endTo` provide a smooth camera move.
 - Characters have stable IDs, visual properties, actions/poses (`idle/walk/run`, `wave/point/think/celebrate`), look direction, and optional `speech` intervals. The mouth animation follows these intervals.
 - `style` (or `stylePreset`) selects a visual preset (e.g. `default`, `rickclips`, `scifi_comedy`, `noir`) so looks can be swapped without changing the scene contract.
+- `lighting` selects a mood preset (`day`, `night`, `dusk`, `dawn`, `golden`, `neon`, `noir`, `horror`, `cozy`, `storm`, `sci_fi`) or takes a custom object; it drives shading, tint, vignette, and Three.js lights/fog.
+- Camera supports angles and moves via `roll`, `orbit`, `shake`, and `endFrom`/`endTo`: low/high/overhead/shoulder/POV angles, push-in, pull-out, pan, tilt, whip-pan, orbit, and handheld.
+- `B-ROLL (0:04 - 0:07): description` lines create visual-only cutaways with no characters or dialogue.
+- Sound effects are synthesized by the repo (`assets/sfx/*.wav`) and inferred from script keywords, so no downloads or third-party licences are needed.
 - Captions and speech intervals are timed in seconds relative to their scene. For accurate voice synchronisation, provide timings from your script/audio alignment process.
 
 ## Script to scene plan (step 3)

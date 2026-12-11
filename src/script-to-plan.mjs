@@ -5,8 +5,8 @@ import { directScript } from './director.mjs';
  * The deterministic director fills in characters, sets, props, blocking, shot choice,
  * and acting when the script does not specify them. Explicit fields always win.
  */
-export function scriptToPlan(script) {
-  return directScript(script);
+export function scriptToPlan(script, options = {}) {
+  return directScript(script, options);
 }
 
 const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|renderer|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|transition|duration)\s*:/i;
@@ -88,6 +88,28 @@ export function parseScriptText(text) {
         characterSprites: {},
       };
       mode = null;
+      continue;
+    }
+
+    const brollMatch = line.match(/^\[?\s*(b-?roll|insert|cutaway)\s*\]?\s*(?:\(([^)]+)\))?\s*[:\-–—]?\s*(.*)$/i);
+    if (brollMatch) {
+      finish();
+      const timing = parseTiming(brollMatch[2] || brollMatch[3] || '');
+      const visual = (brollMatch[3] || '').replace(/(\d+):(\d+)\s*(?:-|–|—|to)\s*(\d+):(\d+)/i, '').replace(/^[\s:–—-]+/, '').trim();
+      current = {
+        id: `broll-${scenes.length + 1}`,
+        broll: true,
+        duration: timing?.duration ?? 3,
+        location: '',
+        shot: 'wide',
+        visual,
+        characters: [],
+        dialogue: [],
+        props: [],
+        sprites: [],
+        characterSprites: {},
+      };
+      mode = visual ? 'visual' : null;
       continue;
     }
 

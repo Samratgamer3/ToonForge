@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { scriptToPlan, parseScriptText } from './script-to-plan.mjs';
 import { parseWordTimings, alignScript, countAlignedLines, speechRegionsFromSilenceLog } from './align.mjs';
 import { buildTimeline } from './scene-plan.mjs';
@@ -59,7 +60,10 @@ if (args.audio) {
 
 if (words.length || regions.length) script = alignScript(script, words, { regions });
 
-const plan = scriptToPlan(script);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sfxDir = path.join(root, 'assets', 'sfx');
+const sfxBase = fs.existsSync(sfxDir) ? path.relative(path.dirname(out), sfxDir).split(path.sep).join('/') : null;
+const plan = scriptToPlan(script, sfxBase ? { sfxBase } : {});
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(plan, null, 2));
 

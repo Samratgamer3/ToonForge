@@ -1,6 +1,8 @@
 import { resolveStyle } from './styles.mjs';
-import { drawCharacter2D, drawCaption2D } from './character-2d.mjs';
+import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs';
 import { collectImageAssets, preloadImages, imageFor, drawCover, drawBillboard } from './asset-loader.mjs';
+import { resolveLighting } from './lighting.mjs';
+import { resolveCameraFrame } from './camera.mjs';
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
 const params = new URLSearchParams(location.search);
@@ -33,11 +35,12 @@ const shade = (color,factor) => {const [r,g,b]=hexRgb(color);const f=Math.max(.2
 const cameraDefaults = { from:V(4,4,9), to:V(0,1.3,0) };
 const worldUp=V(0,1,0);
 
-function cameraBasis(from,to){
+function cameraBasis(from,to,roll=0){
   const forward=norm(sub(to,from));
   let right=norm(cross(forward,worldUp));
   if(Math.hypot(right.x,right.y,right.z)<.001)right=V(1,0,0);
-  const up=norm(cross(right,forward));
+  let up=norm(cross(right,forward));
+  if(roll){const c=Math.cos(roll),s=Math.sin(roll);const r=add(mul(right,c),mul(up,s));const u=sub(mul(up,c),mul(right,s));right=norm(r);up=norm(u);}
   return {forward,right,up};
 }
 function project(point,camera){
@@ -156,14 +159,38 @@ const prepared=timeline.scenes.map(scene=>{
   return {data:scene,envFaces,propFaces,backgroundImage:imageFor(assetImages,scene.environment?.background)};
 });
 
-function drawWorld(faces, camera, propSprites){
+function drawAtmosphere(lighting,t){
+  if(lighting.name==='night'){
+    for(let i=0;i<46;i++){
+      const x=((i*137.5)%100)/100*canvas.width;
+      const y=((i*79.3)%52)/100*canvas.height*.62;
+      const twinkle=.35+.65*Math.abs(Math.sin(t*1.3+i*.7));
+      ctx.fillStyle=`rgba(255,250,220,${(.2+.6*twinkle).toFixed(2)})`;
+      ctx.fillRect(x,y,2,2);
+    }
+    const moonR=Math.min(canvas.width,canvas.height)*.045;
+    ctx.fillStyle='rgba(244,240,214,.92)';
+    ctx.beginPath();ctx.arc(canvas.width*.78,canvas.height*.15,moonR,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(200,196,180,.5)';
+    ctx.beginPath();ctx.arc(canvas.width*.78-moonR*.28,canvas.height*.145,moonR*.22,0,Math.PI*2);ctx.fill();
+  } else if(lighting.name==='storm'){
+    ctx.strokeStyle='rgba(170,200,230,.35)';ctx.lineWidth=1.4;
+    for(let i=0;i<70;i++){
+      const x=((i*53.7+t*260)%110)/100*canvas.width;
+      const y=((i*97.1+t*1400)%110)/100*canvas.height;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+22);ctx.stroke();
+    }
+  }
+}
+
+function drawWorld(faces, camera, propSprites, lighting){
   const projected=[];
   for(const face of faces){
     const points=face.points.map(p=>project(p,camera));
     if(points.some(p=>!p))continue;
     const depth=points.reduce((sum,p)=>sum+p.depth,0)/points.length;
-    const light=norm(V(-.42,.82,.38));
-    const factor=.62+Math.max(0,dot(norm(face.normal),light))*.55;
+    const light=norm(V(...(lighting?.key??[-.42,.82,.38])));
+    const factor=(lighting?.ambient??.45)+Math.max(0,dot(norm(face.normal),light))*(lighting?.keyStrength??.55);
     projected.push({points,color:shade(face.color,factor),depth});
   }
   for(const prop of propSprites){
@@ -197,19 +224,20 @@ function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration,time));
   const scene=prepared.find(s=>t>=s.data.start&&t<s.data.end)??prepared.at(-1);
   const d=scene.data,local=t-d.start,cam=d.camera??{};
-  const from0=cam.from??[4.7,3.5,8.8],to0=cam.to??[0,1.3,0],from1=cam.endFrom??from0,to1=cam.endTo??to0;
-  const u=Math.min(1,Math.max(0,local/Math.max(.1,cam.duration??d.duration))),eased=u*u*(3-2*u);
-  const from=lerp(V(...from0),V(...from1),eased);from.x+=Math.sin(t*.7)*(cam.drift??.04);
-  const to=lerp(V(...to0),V(...to1),eased);
-  const camera={from,to,basis:cameraBasis(from,to),fov:cam.fov??42};
+  const frame=resolveCameraFrame(cam,local,d.duration,t);
+  const from=V(...frame.from),to=V(...frame.to);
+  const camera={from,to,basis:cameraBasis(from,to,frame.roll),fov:frame.fov};
+  const lighting=resolveLighting(d,plan);
   const sky=hexRgb(d.environment?.sky??'#9aaeb8');
   const gradient=ctx.createLinearGradient(0,0,0,canvas.height);gradient.addColorStop(0,shade(sky,1.08));gradient.addColorStop(.66,shade(sky,.86));gradient.addColorStop(1,shade(sky,.65));
   ctx.fillStyle=gradient;ctx.fillRect(0,0,canvas.width,canvas.height);
   if(scene.backgroundImage)drawCover(ctx,scene.backgroundImage,canvas.width,canvas.height);
+  else drawAtmosphere(lighting,t);
   const propSprites=(d.props??[]).filter(p=>p.spriteImage);
-  drawWorld(scene.backgroundImage?scene.propFaces:[...scene.envFaces,...scene.propFaces],camera,propSprites);
+  drawWorld(scene.backgroundImage?scene.propFaces:[...scene.envFaces,...scene.propFaces],camera,propSprites,lighting);
   const caption=(d.captions??[]).find(c=>local>=Number(c.start)&&local<Number(c.end));
   d.characters?.forEach(character=>drawCharacter(character,local,t,camera,caption));
+  drawGrade2D(ctx,canvas.width,canvas.height,lighting);
   drawCaption(caption);
   // Short fade between scenes; no static slideshow transitions.
   const fd=Number(d.transition?.duration??.22);

@@ -16,6 +16,7 @@
         "location": "garage",
         "background": "assets/backdrops/garage-lab.svg"
       },
+      "lighting": "sci_fi",
       "camera": {
         "from": [
           4.275,
@@ -114,6 +115,7 @@
               3.43
             ]
           ],
+          "bodyType": "normal",
           "hair": "spiky",
           "hairStyle": "spiky",
           "hairColor": "#cfd7ea",
@@ -148,6 +150,7 @@
               5.92
             ]
           ],
+          "bodyType": "normal",
           "hair": "short",
           "hairStyle": "long",
           "hairColor": "#a9703f",
@@ -177,7 +180,29 @@
       "transition": {
         "type": "cut",
         "duration": 0.18
-      }
+      },
+      "sounds": [
+        {
+          "time": 0.2,
+          "file": "../assets/sfx/portal.wav",
+          "volume": 0.7
+        },
+        {
+          "time": 0.5,
+          "file": "../assets/sfx/static.wav",
+          "volume": 0.5
+        },
+        {
+          "time": 0.6,
+          "file": "../assets/sfx/beep.wav",
+          "volume": 0.6
+        },
+        {
+          "time": 1,
+          "file": "../assets/sfx/sparkle.wav",
+          "volume": 0.5
+        }
+      ]
     },
     {
       "id": "scene-2",
@@ -189,6 +214,7 @@
         "wall": "#b49c82",
         "location": "room"
       },
+      "lighting": "day",
       "camera": {
         "from": [
           1.8,
@@ -276,6 +302,7 @@
               4.2
             ]
           ],
+          "bodyType": "normal",
           "hair": "spiky",
           "hairStyle": "spiky",
           "hairColor": "#cfd7ea",
@@ -309,6 +336,7 @@
               4.92
             ]
           ],
+          "bodyType": "normal",
           "hair": "short",
           "hairStyle": "long",
           "hairColor": "#a9703f",
@@ -338,7 +366,24 @@
       "transition": {
         "type": "fade",
         "duration": 0.28
-      }
+      },
+      "sounds": [
+        {
+          "time": 0.5,
+          "file": "../assets/sfx/static.wav",
+          "volume": 0.5
+        },
+        {
+          "time": 0.6,
+          "file": "../assets/sfx/beep.wav",
+          "volume": 0.6
+        },
+        {
+          "time": 1.5,
+          "file": "../assets/sfx/error.wav",
+          "volume": 0.5
+        }
+      ]
     }
   ]
 }
