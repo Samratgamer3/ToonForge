@@ -83,7 +83,7 @@ async function startChromium(){
   const proc=spawn(chromiumExecutable(),['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files','--disable-web-security','--remote-allow-origins=*',`--remote-debugging-port=${port}`,`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let stderr='';proc.stderr.on('data',b=>{stderr+=b.toString();if(stderr.length>6000)stderr=stderr.slice(-6000);});
   try{
-    const version=await waitFor(async()=>{if(proc.exitCode!==null)throw new Error(`Chromium exited: ${stderr}`);const r=await fetch(`http://127.0.0.1:${port}/json/version`);return r.ok?r.json():null;});
+    const version=await waitFor(async()=>{if(proc.exitCode!==null)throw new Error(`Chromium exited: ${stderr}`);const r=await fetch(`http://127.0.0.1:${port}/json/version`);return r.ok?r.json():null;}).catch(error=>{throw new Error(`${error.message}\nChromium stderr:\n${stderr.trim()||'(empty)'}`);});
     const socket=new WebSocket(version.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
     const client=new CDPClient(socket);return{proc,profile,client,close:async()=>{
       try{socket.close();}catch{}

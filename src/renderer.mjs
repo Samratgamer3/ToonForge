@@ -90,21 +90,43 @@ function addEnvironment(faces,sceneData){
   for(let z=-24;z<=24;z+=3)pushFace(faces,[V(-30,.007,z-.008),V(30,.007,z-.008),V(30,.007,z+.008),V(-30,.007,z+.008)],shade(env.ground??'#858b78',.87),V(0,1,0));
   if(env.type==='street'){
     box(faces,0,2.6,-15,30,5.2,2.1,'#66717d');
+    box(faces,0,.05,-6,30,.1,5,'#9a958c');
+    for(let z=-9;z<=9;z+=3)pushFace(faces,[V(-.08,.012,z),V(.08,.012,z),V(.08,.012,z+1.4),V(-.08,.012,z+1.4)],'#d8c46a',V(0,1,0));
     for(let i=0;i<8;i++){
       const x=-12+i*3.4,h=4.2+(i%3)*1.4;
       box(faces,x,h/2,-12,3,h,2.4,i%2?'#8c817a':'#777e87');
       for(let floor=0;floor<Math.floor(h/1.2);floor++)for(const side of [-.65,.65])box(faces,x+side,1+floor*1.15,-10.77,.42,.56,.035,'#e4c78e');
     }
+    cylinder(faces,2.4,0,1.4,.12,.5,'#b84a3f',8);
+    pushFace(faces,[V(2.28,.5,1.28),V(2.52,.5,1.28),V(2.52,.5,1.52),V(2.28,.5,1.52)],'#b84a3f',V(0,1,0));
   }else if(env.type==='room'){
-    box(faces,0,3.6,-4,15,7.2,.25,env.wall??'#b49c82');
+    const wall=env.wall??'#b49c82';
+    box(faces,0,3.6,-4,15,7.2,.25,wall);
     box(faces,0,3.47,0,15,.16,9,'#5d5148');
+    box(faces,0,.1,-3.87,15,.2,.1,shade(wall,.62));
+    // Rug
+    pushFace(faces,[V(-2.6,.012,-.4),V(2.6,.012,-.4),V(2.6,.012,2.2),V(-2.6,.012,2.2)],'#7a4f4a',V(0,1,0));
+    pushFace(faces,[V(-2.2,.013,-.2),V(2.2,.013,-.2),V(2.2,.013,2.0),V(-2.2,.013,2.0)],'#8f625b',V(0,1,0));
     for(const x of [-4.3,4.3]){
       box(faces,x,2.15,-3.82,2.3,2.1,.06,'#557486');
       box(faces,x,2.15,-3.74,.1,2.2,.08,'#e9dbbc');
       box(faces,x,2.15,-3.74,2.4,.1,.08,'#e9dbbc');
     }
+    // Posters
+    for(const [px,py,w,h,c] of [[-2.4,2.9,1.3,1.7,'#e0b56a'],[.9,2.1,1.1,1.4,'#8fb4c9'],[2.9,3.1,.9,1.1,'#c9857a']]){
+      box(faces,px,py,-3.84,w,h,.06,'#2f2a26');
+      pushFace(faces,[V(px-w/2+.07,py-h/2+.07,-3.8),V(px+w/2-.07,py-h/2+.07,-3.8),V(px+w/2-.07,py+h/2-.07,-3.8),V(px-w/2+.07,py+h/2-.07,-3.8)],c,V(0,0,1));
+    }
+    // Shelf with clutter
+    box(faces,-5.6,2.3,-3.8,2.4,.1,.5,'#6b4a2f');
+    for(const [dx,dy,w,h,c] of [[-.8,.25,.35,.5,'#8fc7b2'],[0,.2,.3,.4,'#e0b56a'],[.7,.3,.45,.6,'#c46a5a']]) box(faces,-5.6+dx,2.35+dy/2,-3.8,w,h,.22,c);
+    // Ceiling lamp
+    box(faces,0,6.9,0,.08,.7,.08,'#3a3632');
+    box(faces,0,6.45,0,1.0,.28,1.0,'#4a4640');
+    pushFace(faces,[V(-.42,6.3,-.42),V(.42,6.3,-.42),V(.42,6.3,.42),V(-.42,6.3,.42)],'#fff1c4',V(0,-1,0));
   }else if(env.type==='forest'){
     for(let i=0;i<19;i++)addTree(faces,(i%7-3)*4.3,-5-Math.floor(i/7)*4,.72+(i%3)*.15);
+    for(const [x,z,r] of [[-6,-3,0.6],[-4.6,-4,0.45],[5.6,-3.2,0.55],[4.6,-4.4,0.4]]){ cone(faces,x,0,z,r,r*1.2,'#3f6b4a',8); cone(faces,x,0,z,r*.7,r*.9,'#4f7d58',8); }
     // distant rock outcrops
     for(const [x,z,r] of [[-8,-10,1.4],[7,-13,1.8],[0,-17,2]])box(faces,x,r*.35,z,r*1.7,r*.7,r,'#626d66');
   }else{
