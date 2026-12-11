@@ -34,7 +34,7 @@ async function startStaticServer(rootDir, routes = {}){
     const file = path.resolve(rootDir, rel);
     if (!file.startsWith(path.resolve(rootDir))) { res.statusCode = 403; res.end('forbidden'); return; }
     fs.readFile(file, (err, data) => {
-      if (err) { res.statusCode = 404; res.end('not found'); return; }
+      if (err) { console.error(`Static server 404: ${url.pathname} -> ${file}`); res.statusCode = 404; res.end('not found'); return; }
       const ext = path.extname(file).toLowerCase();
       const type = ext === '.js' || ext === '.mjs' ? 'text/javascript' : ext === '.html' ? 'text/html' : ext === '.json' ? 'application/json' : 'application/octet-stream';
       res.setHeader('Content-Type', type);
@@ -69,7 +69,7 @@ class CDPClient{
 }
 async function startChromium(){
   const port=await freePort(),profile=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-chrome-'));
-  const proc=spawn(chromiumExecutable(),['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--allow-file-access-from-files','--disable-web-security','--remote-allow-origins=*',`--remote-debugging-port=${port}`,`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
+  const proc=spawn(chromiumExecutable(),['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files','--disable-web-security','--remote-allow-origins=*',`--remote-debugging-port=${port}`,`--user-data-dir=${profile}`,'about:blank'],{stdio:['ignore','ignore','pipe']});
   let stderr='';proc.stderr.on('data',b=>{stderr+=b.toString();if(stderr.length>6000)stderr=stderr.slice(-6000);});
   try{
     const version=await waitFor(async()=>{if(proc.exitCode!==null)throw new Error(`Chromium exited: ${stderr}`);const r=await fetch(`http://127.0.0.1:${port}/json/version`);return r.ok?r.json():null;});
