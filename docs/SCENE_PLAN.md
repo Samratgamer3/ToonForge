@@ -53,6 +53,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `fps` | Frames per second (1-60); default 24. |
 | `width`, `height` | Output dimensions; default 540x960. For alternate aspect ratio use `--format 9:16` or `--format 16:9`. |
 | `style` / `stylePreset` | Visual preset: `default`, `rickclips`, `scifi_comedy`, or `noir`. Styles change look without changing the scene contract. |
+| `renderer` | Optional default renderer for scenes: `2d` or `three`. A scene's own `renderer` overrides it. Parallel chunking splits at renderer boundaries. |
 | `scenes` | Ordered list of scenes. Each scene begins when the prior scene ends. |
 
 ## Scene fields
@@ -60,6 +61,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | Field | Meaning |
 |---|---|
 | `id` | Stable scene ID. |
+| `renderer` | Optional `2d` or `three` override for this scene. Allows mixing renderers in one video. |
 | `duration` | Scene duration in seconds. Must be greater than zero. |
 | `environment.type` | `forest`, `street`, `room`, or `studio` (default procedural outdoor set). `sky`, `ground`, and `wall` are colour overrides. |
 | `environment.background` | Optional image path (SVG/PNG/JPEG/WebP/GIF/AVIF) resolved from the repository root. Replaces the procedural set as a full-frame backdrop; props still layer in 3D. |

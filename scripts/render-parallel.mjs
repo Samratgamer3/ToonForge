@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chunkPlan } from '../src/chunks.mjs';
+import { buildMasterAudioArgs, collectSoundEvents } from '../src/audio.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -54,7 +55,8 @@ const jobs = chunks.map(chunk => {
     '--frame-end', String(chunk.end),
     '--frames-only', framesDir,
   ];
-  if (args.renderer) cmdArgs.push('--renderer', args.renderer);
+  if (chunk.renderer) cmdArgs.push('--renderer', chunk.renderer);
+  else if (args.renderer) cmdArgs.push('--renderer', args.renderer);
   if (args.format) cmdArgs.push('--format', args.format);
   return runProcess(process.execPath, cmdArgs).then(() => {
     console.log(`Worker ${chunk.index + 1}/${chunks.length} done (frames ${chunk.start}-${chunk.end - 1})`);
@@ -71,7 +73,18 @@ try {
 }
 
 const stitchArgs = [path.join(root, 'src/stitch-frames.mjs'), planPath, framesDir, '--out', out];
-if (args.audio) stitchArgs.push('--audio', path.resolve(args.audio));
-if (args.music) stitchArgs.push('--music', path.resolve(args.music));
+const masterPath = path.join(runDir, 'master.m4a');
+const masterArgs = await buildMasterAudioArgs({
+  output: masterPath,
+  audio: args.audio ? path.resolve(args.audio) : null,
+  music: args.music ? path.resolve(args.music) : null,
+  soundEvents: collectSoundEvents(plan),
+  planDir: path.dirname(planPath),
+  duration,
+});
+if (masterArgs) {
+  await runProcess('ffmpeg', masterArgs);
+  stitchArgs.push('--master-audio', masterPath);
+}
 await runProcess(process.execPath, stitchArgs);
 fs.rmSync(runDir, { recursive: true, force: true });

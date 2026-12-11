@@ -35,6 +35,7 @@ export function validateScenePlan(plan) {
       if (Number(caption.end) > Number(scene.duration) + 0.001) errors.push(`${label}.captions[${cIndex}] ends after its scene duration.`);
     }
     if (scene.props != null && !Array.isArray(scene.props)) errors.push(`${label}.props must be an array when provided.`);
+    if (scene.renderer != null && !['2d', 'three'].includes(String(scene.renderer))) errors.push(`${label}.renderer must be "2d" or "three" when provided.`);
   });
   return errors;
 }

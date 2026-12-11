@@ -47,7 +47,8 @@ const totalFrames = Math.ceil(timeline.duration * fps);
 const output = path.resolve(args.out ?? `out/${path.basename(planPath, '.json')}-stitched.mp4`);
 const audio = args.audio ? path.resolve(args.audio) : null;
 const music = args.music ? path.resolve(args.music) : null;
-for (const file of [audio, music].filter(Boolean)) if (!fs.existsSync(file)) throw new Error(`Audio file not found: ${file}`);
+const masterAudio = args['master-audio'] ? path.resolve(args['master-audio']) : null;
+for (const file of [audio, music, masterAudio].filter(Boolean)) if (!fs.existsSync(file)) throw new Error(`Audio file not found: ${file}`);
 
 // Verify the frame sequence is complete and contiguous before encoding.
 const missing = [];
@@ -68,15 +69,19 @@ try {
   console.log(`Encoding ${totalFrames} frames at ${fps} fps (${timeline.duration.toFixed(2)} s)`);
   run('ffmpeg', ['-y', '-framerate', String(fps), '-i', path.join(framesDir, 'frame_%06d.png'), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silentVideo]);
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  run('ffmpeg', await buildAudioArgs({
-    silentVideo,
-    output,
-    audio,
-    music,
-    soundEvents: collectSoundEvents(plan),
-    planDir: path.dirname(planPath),
-    duration: timeline.duration,
-  }));
+  if (masterAudio) {
+    run('ffmpeg', ['-y', '-i', silentVideo, '-i', masterAudio, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'copy', '-t', timeline.duration.toFixed(3), '-movflags', '+faststart', output]);
+  } else {
+    run('ffmpeg', await buildAudioArgs({
+      silentVideo,
+      output,
+      audio,
+      music,
+      soundEvents: collectSoundEvents(plan),
+      planDir: path.dirname(planPath),
+      duration: timeline.duration,
+    }));
+  }
   console.log(`\nVideo ready: ${output}`);
   console.log(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size:stream=codec_name,width,height,r_frame_rate,nb_frames', '-of', 'json', output]));
 } finally {

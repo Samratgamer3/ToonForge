@@ -114,7 +114,7 @@ Split a video into frame ranges, render them in parallel, then stitch and mux th
 node scripts/render-parallel.mjs examples/router-portal.json --workers 4 --out out/final.mp4
 ```
 
-The same split is available to CI: `.github/workflows/render-longform.yml` computes the frame matrix, runs one job per chunk, downloads all frame artifacts, and stitches them in a final job. Benchmark `--workers 1/2/4/8` before raising the default; parallel jobs are only faster when runner concurrency and artifact overhead allow it.
+The same split is available to CI: `.github/workflows/render-longform.yml` computes the frame matrix, runs one job per chunk, prepares master audio in its own job, downloads all frame artifacts, and stitches them in a final job. Scenes may set their own `renderer`, and chunk boundaries always follow renderer groups, so a single video can mix 2D and Three.js scenes (`examples/mixed-renderer.json`). Benchmark `--workers 1/2/4/8` before raising the default; parallel jobs are only faster when runner concurrency and artifact overhead allow it.
 
 Local benchmark (11 s / 264-frame example, 2D, 540×960): 1 worker 35.9 s, 2 workers 33.0 s, 4 workers 37.9 s. Chrome startup and encoding overhead dominate short clips; longer videos benefit more from additional workers.
 

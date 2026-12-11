@@ -1,0 +1,346 @@
+{
+  "title": "Mixed renderer demo",
+  "style": "rickclips",
+  "fps": 24,
+  "width": 540,
+  "height": 960,
+  "scenes": [
+    {
+      "id": "scene-1",
+      "duration": 6,
+      "environment": {
+        "type": "room",
+        "sky": "#7db7a8",
+        "ground": "#7a7f86",
+        "wall": "#8ea39a",
+        "location": "garage",
+        "background": "assets/backdrops/garage-lab.svg"
+      },
+      "camera": {
+        "from": [
+          4.275,
+          3.02,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.6750000000000003,
+          2.82,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 43,
+        "shot": "wide"
+      },
+      "props": [
+        {
+          "type": "portal",
+          "position": [
+            -3.1,
+            0,
+            -1.2
+          ],
+          "color": "#58f7a8",
+          "worldHeight": 2.9,
+          "sprite": "assets/sprites/portal-swirl.svg"
+        },
+        {
+          "type": "router",
+          "position": [
+            2.5,
+            0,
+            -2.7
+          ],
+          "color": "#262b33",
+          "worldHeight": 0.9
+        },
+        {
+          "type": "tv",
+          "position": [
+            -2.6,
+            0,
+            -2.4
+          ],
+          "color": "#7fd4ff",
+          "worldHeight": 1.2
+        },
+        {
+          "type": "crate",
+          "position": [
+            2.1,
+            0,
+            -0.6
+          ],
+          "color": "#987044",
+          "worldHeight": 0.9
+        },
+        {
+          "type": "bench",
+          "position": [
+            -2.2,
+            0,
+            -0.4
+          ],
+          "color": "#825634",
+          "worldHeight": 1.2
+        }
+      ],
+      "characters": [
+        {
+          "id": "rick",
+          "name": "Rick",
+          "role": "scientist",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "point",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [
+            [
+              0.35,
+              3.43
+            ]
+          ],
+          "hair": "spiky",
+          "hairStyle": "spiky",
+          "hairColor": "#cfd7ea",
+          "skin": "#f1dfcf",
+          "shirt": "#e7f0f2",
+          "pants": "#445066",
+          "accessory": "glasses",
+          "accent": "#d8a34f",
+          "headScale": 0.99,
+          "widthScale": 0.98,
+          "heightScale": 1,
+          "description": "Rick scientist",
+          "sprite": "assets/sprites/character-scientist.svg"
+        },
+        {
+          "id": "morty",
+          "name": "Morty",
+          "role": "teen",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "point",
+          "look": -0.4,
+          "expression": "curious",
+          "phase": 0.7,
+          "speech": [
+            [
+              3.65,
+              5.92
+            ]
+          ],
+          "hair": "short",
+          "hairStyle": "long",
+          "hairColor": "#a9703f",
+          "skin": "#e7b98f",
+          "shirt": "#7bd389",
+          "pants": "#4a4f5a",
+          "accessory": "headphones",
+          "accent": "#f2d34a",
+          "headScale": 1,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Morty teen"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 3.43,
+          "text": "Morty, the portal buffer overflowed into the Wi-Fi!"
+        },
+        {
+          "start": 3.65,
+          "end": 5.92,
+          "text": "Aw geez Rick, is that why the TV is showing ancient dimension cable?"
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "2d"
+    },
+    {
+      "id": "scene-2",
+      "duration": 5,
+      "environment": {
+        "type": "room",
+        "sky": "#c9d7df",
+        "ground": "#8b8477",
+        "wall": "#b49c82",
+        "location": "room"
+      },
+      "camera": {
+        "from": [
+          1.8,
+          1.96,
+          4.6
+        ],
+        "to": [
+          -0.3,
+          1.35,
+          0.1
+        ],
+        "endFrom": [
+          1.3,
+          1.86,
+          3.9
+        ],
+        "endTo": [
+          -0.4,
+          1.4,
+          0
+        ],
+        "fov": 41,
+        "shot": "tight"
+      },
+      "props": [
+        {
+          "type": "router",
+          "position": [
+            -2.2,
+            0,
+            -0.4
+          ],
+          "color": "#262b33",
+          "worldHeight": 0.9
+        },
+        {
+          "type": "tv",
+          "position": [
+            0.4,
+            0,
+            -3.2
+          ],
+          "color": "#7fd4ff",
+          "worldHeight": 1.2
+        },
+        {
+          "type": "flask",
+          "position": [
+            3.1,
+            0,
+            -1.4
+          ],
+          "color": "#6be2b0",
+          "worldHeight": 0.9
+        },
+        {
+          "type": "bench",
+          "position": [
+            -3.1,
+            0,
+            -1.2
+          ],
+          "color": "#825634",
+          "worldHeight": 1.2
+        }
+      ],
+      "characters": [
+        {
+          "id": "rick",
+          "name": "Rick",
+          "role": "scientist",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "point",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [
+            [
+              0.35,
+              4.2
+            ]
+          ],
+          "hair": "spiky",
+          "hairStyle": "spiky",
+          "hairColor": "#cfd7ea",
+          "skin": "#f1dfcf",
+          "shirt": "#e7f0f2",
+          "pants": "#445066",
+          "accessory": "glasses",
+          "accent": "#d8a34f",
+          "headScale": 0.99,
+          "widthScale": 0.98,
+          "heightScale": 1,
+          "description": "Rick scientist"
+        },
+        {
+          "id": "morty",
+          "name": "Morty",
+          "role": "teen",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "think",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [
+            [
+              4.42,
+              4.92
+            ]
+          ],
+          "hair": "short",
+          "hairStyle": "long",
+          "hairColor": "#a9703f",
+          "skin": "#e7b98f",
+          "shirt": "#7bd389",
+          "pants": "#4a4f5a",
+          "accessory": "headphones",
+          "accent": "#f2d34a",
+          "headScale": 1,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Morty teen"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.35,
+          "end": 4.2,
+          "text": "Precisely! Unplug the router before the timeline drops to 240p!"
+        },
+        {
+          "start": 4.42,
+          "end": 4.92,
+          "text": "I tried, but it asked for admin permissions!"
+        }
+      ],
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    }
+  ]
+}

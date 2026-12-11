@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitFrames, chunkPlan } from '../src/chunks.mjs';
+import { splitFrames, chunkPlan, planChunks, rendererGroups } from '../src/chunks.mjs';
 
 test('splitFrames covers every frame exactly once', () => {
   for (const total of [0, 1, 7, 144, 630, 1451]) {
@@ -27,4 +27,29 @@ test('chunkPlan derives total frames from fps and scene durations', () => {
   assert.equal(result.totalFrames, 210);
   assert.equal(result.duration, 7);
   assert.equal(result.chunks.length, 4);
+});
+
+test('planChunks splits at renderer boundaries and covers every frame once', () => {
+  const plan = { fps: 24, scenes: [
+    { duration: 1, renderer: '2d' },
+    { duration: 1, renderer: '2d' },
+    { duration: 1, renderer: 'three' },
+  ] };
+  const chunks = planChunks(plan, 2);
+  const two = chunks.filter(c => c.renderer === '2d');
+  const three = chunks.filter(c => c.renderer === 'three');
+  assert.ok(two.length && three.length);
+  assert.equal(two.at(-1).end, 48);
+  assert.equal(three[0].start, 48);
+  assert.equal(three.at(-1).end, 72);
+  const covered = chunks.flatMap(c => Array.from({ length: c.end - c.start }, (_, i) => c.start + i));
+  assert.deepEqual(covered, Array.from({ length: 72 }, (_, i) => i));
+});
+
+test('plan.renderer is the default and planChunks matches splitFrames without overrides', () => {
+  const groups = rendererGroups({ renderer: 'three', fps: 24, scenes: [{ duration: 1 }, { duration: 1 }] }, 48);
+  assert.deepEqual(groups, [{ renderer: 'three', start: 0, end: 48 }]);
+  assert.equal(planChunks({ renderer: 'three', fps: 24, scenes: [{ duration: 1 }, { duration: 1 }] }, 2).every(c => c.renderer === 'three'), true);
+  const plain = planChunks({ fps: 24, scenes: [{ duration: 3 }] }, 2);
+  assert.deepEqual(plain.map(c => [c.start, c.end]), splitFrames(72, 2).map(c => [c.start, c.end]));
 });

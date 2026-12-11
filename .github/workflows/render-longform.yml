@@ -63,6 +63,35 @@ jobs:
           cat chunk-plan.json
           node -e "const r=require('./chunk-plan.json'); console.log('matrix='+JSON.stringify(r.matrix.chunk)); console.log('total_frames='+r.totalFrames)" >> "$GITHUB_OUTPUT"
 
+  audio:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Prepare master audio
+        env:
+          PLAN_PATH: ${{ inputs.plan }}
+          AUDIO_PATH: ${{ inputs.audio }}
+          MUSIC_PATH: ${{ inputs.music }}
+          OUTPUT_PATH: out/master.m4a
+        run: |
+          args=("$PLAN_PATH" --out "$OUTPUT_PATH")
+          if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
+          if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
+          node scripts/prepare-audio.mjs "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: master-audio
+          path: out/master.m4a
+          if-no-files-found: ignore
+          retention-days: 1
+
   render:
     needs: plan
     runs-on: ubuntu-latest
@@ -85,7 +114,7 @@ jobs:
           CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
           PLAN_PATH: ${{ inputs.plan }}
           OUTPUT_FORMAT: ${{ inputs.format }}
-          RENDERER: ${{ inputs.renderer }}
+          RENDERER: ${{ matrix.chunk.renderer || inputs.renderer }}
           FRAME_START: ${{ matrix.chunk.start }}
           FRAME_END: ${{ matrix.chunk.end }}
         run: |
@@ -103,7 +132,7 @@ jobs:
           retention-days: 1
 
   stitch:
-    needs: [plan, render]
+    needs: [plan, render, audio]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -118,6 +147,11 @@ jobs:
           pattern: frames-*
           merge-multiple: true
           path: frames
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: master-audio
+          path: master
       - name: Stitch and mux master audio
         env:
           PLAN_PATH: ${{ inputs.plan }}
@@ -126,8 +160,12 @@ jobs:
           OUTPUT_PATH: out/toonforge-longform-${{ github.run_number }}.mp4
         run: |
           args=("$PLAN_PATH" frames --out "$OUTPUT_PATH")
-          if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
-          if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
+          if [[ -f master/master.m4a ]]; then
+            args+=(--master-audio master/master.m4a)
+          else
+            if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
+            if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
+          fi
           node src/stitch-frames.mjs "${args[@]}"
       - uses: actions/upload-artifact@v7
         with:

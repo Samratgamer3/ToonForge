@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Voice alignment: re-time dialogue, captions, and mouth intervals from external word timings (JSON/SRT/VTT/plain lines) or FFmpeg-detected speech regions; `--timings` and `--audio` flags on the script CLI.
+- Master-audio stage: `scripts/prepare-audio.mjs` mixes narration, music, and SFX once; the long-form workflow uploads it and the stitch job muxes it.
+- Per-scene renderer overrides: chunk boundaries follow renderer groups, so one video can mix `2d` and `three` scenes.
 
 ## 0.1.0
 
