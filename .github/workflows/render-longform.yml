@@ -64,9 +64,10 @@ jobs:
           node -e "const r=require('./chunk-plan.json'); console.log('matrix='+JSON.stringify(r.matrix.chunk)); console.log('total_frames='+r.totalFrames)" >> "$GITHUB_OUTPUT"
 
   audio:
-    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      has_audio: ${{ steps.prepare.outputs.has_audio }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -75,6 +76,7 @@ jobs:
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Prepare master audio
+        id: prepare
         env:
           PLAN_PATH: ${{ inputs.plan }}
           AUDIO_PATH: ${{ inputs.audio }}
@@ -85,11 +87,13 @@ jobs:
           if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
           if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
           node scripts/prepare-audio.mjs "${args[@]}"
+          if [[ -f "$OUTPUT_PATH" ]]; then echo "has_audio=true" >> "$GITHUB_OUTPUT"; else echo "has_audio=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v7
+        if: steps.prepare.outputs.has_audio == 'true'
         with:
           name: master-audio
           path: out/master.m4a
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
 
   render:
@@ -148,7 +152,7 @@ jobs:
           merge-multiple: true
           path: frames
       - uses: actions/download-artifact@v8
-        continue-on-error: true
+        if: needs.audio.outputs.has_audio == 'true'
         with:
           name: master-audio
           path: master
