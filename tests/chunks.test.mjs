@@ -53,3 +53,18 @@ test('plan.renderer is the default and planChunks matches splitFrames without ov
   const plain = planChunks({ fps: 24, scenes: [{ duration: 3 }] }, 2);
   assert.deepEqual(plain.map(c => [c.start, c.end]), splitFrames(72, 2).map(c => [c.start, c.end]));
 });
+
+test('120s clips and 5min+ long-form split across 1-8 workers', () => {
+  const clip = { fps: 24, scenes: [{ duration: 60 }, { duration: 60 }] };
+  for (let workers = 1; workers <= 8; workers++) {
+    const result = chunkPlan(clip, workers);
+    assert.equal(result.totalFrames, 2880);
+    assert.equal(result.chunks.length, workers);
+    assert.equal(result.chunks.reduce((sum, chunk) => sum + chunk.count, 0), 2880);
+    assert.equal(result.chunks.at(-1).end, 2880);
+  }
+  const long = chunkPlan({ fps: 24, scenes: [{ duration: 150 }, { duration: 150 }] }, 8);
+  assert.equal(long.totalFrames, 7200);
+  assert.equal(long.chunks.length, 8);
+  assert.equal(long.chunks.reduce((sum, chunk) => sum + chunk.count, 0), 7200);
+});

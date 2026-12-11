@@ -19,6 +19,12 @@ on:
         type: choice
         options: ['2d', 'three']
         default: '2d'
+      capture:
+        description: Frame capture format (jpeg is faster and smaller; png is lossless)
+        required: true
+        type: choice
+        options: ['jpeg', 'png']
+        default: 'jpeg'
       audio:
         description: Optional path to your narration audio committed to the repository
         required: false
@@ -62,11 +68,12 @@ jobs:
           PLAN_PATH: ${{ inputs.plan }}
           OUTPUT_FORMAT: ${{ inputs.format }}
           RENDERER: ${{ inputs.renderer }}
+          CAPTURE: ${{ inputs.capture }}
           AUDIO_PATH: ${{ inputs.audio }}
           MUSIC_PATH: ${{ inputs.music }}
           OUTPUT_PATH: out/toonforge-${{ github.run_number }}.mp4
         run: |
-          args=("$PLAN_PATH" --format "$OUTPUT_FORMAT" --renderer "$RENDERER" --out "$OUTPUT_PATH")
+          args=("$PLAN_PATH" --format "$OUTPUT_FORMAT" --renderer "$RENDERER" --capture "$CAPTURE" --out "$OUTPUT_PATH")
           if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
           if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
           node src/render.mjs "${args[@]}"

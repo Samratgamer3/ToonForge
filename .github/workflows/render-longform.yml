@@ -20,11 +20,17 @@ on:
         options: ['2d', 'three']
         default: '2d'
       workers:
-        description: Parallel render jobs (benchmark 1/2/4/8 before raising the default)
+        description: Parallel render jobs (1-8; benchmark before raising the default)
         required: true
         type: choice
-        options: ['1', '2', '4', '8']
+        options: ['1', '2', '3', '4', '5', '6', '7', '8']
         default: '4'
+      capture:
+        description: Frame capture format (jpeg is faster and smaller; png is lossless)
+        required: true
+        type: choice
+        options: ['jpeg', 'png']
+        default: 'jpeg'
       audio:
         description: Optional narration audio path committed to the repository
         required: false
@@ -121,12 +127,14 @@ jobs:
           PLAN_PATH: ${{ inputs.plan }}
           OUTPUT_FORMAT: ${{ inputs.format }}
           RENDERER: ${{ matrix.chunk.renderer || inputs.renderer }}
+          CAPTURE: ${{ inputs.capture }}
           FRAME_START: ${{ matrix.chunk.start }}
           FRAME_END: ${{ matrix.chunk.end }}
         run: |
           node src/render.mjs "$PLAN_PATH" \
             --format "$OUTPUT_FORMAT" \
             --renderer "$RENDERER" \
+            --capture "$CAPTURE" \
             --frame-start "$FRAME_START" \
             --frame-end "$FRAME_END" \
             --frames-only frames

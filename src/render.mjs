@@ -94,10 +94,15 @@ async function startChromium(){
   }catch(e){try{proc.kill('SIGTERM');}catch{} try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch{} throw e;}
 }
 async function main(){
-  const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--renderer 2d|three] [--keep-frames]');process.exit(args.help?0:1);}
+  const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--renderer 2d|three] [--capture png|jpeg] [--quality 85] [--crf 20] [--frame-start N --frame-end N --frames-only DIR] [--keep-frames]');process.exit(args.help?0:1);}
   const planPath=path.resolve(args.input),plan=JSON.parse(fs.readFileSync(planPath,'utf8')),timeline=buildTimeline(plan);const[width,height]=dimensionsForFormat(args.format,timeline);timeline.width=width;timeline.height=height;
   const rendererName = (args.renderer ?? '2d').toLowerCase();
   if (!['2d','three'].includes(rendererName)) throw new Error('--renderer must be 2d or three');
+  const capture = (args.capture ?? 'png').toLowerCase();
+  if (!['png','jpeg'].includes(capture)) throw new Error('--capture must be png or jpeg');
+  const frameExt = capture === 'jpeg' ? 'jpg' : 'png';
+  const jpegQuality = Math.max(1, Math.min(100, Number(args.quality ?? 85)));
+  const crf = Math.max(0, Math.min(51, Number(args.crf ?? 20)));
   const fps=timeline.fps,totalFrames=Math.ceil(timeline.duration*fps),output=path.resolve(args.out??`out/${path.basename(planPath,path.extname(planPath))}.mp4`),audio=args.audio?path.resolve(args.audio):null,music=args.music?path.resolve(args.music):null;
   const frameStart=args['frame-start']!=null?Number(args['frame-start']):0;
   const frameEnd=args['frame-end']!=null?Number(args['frame-end']):totalFrames;
@@ -138,8 +143,8 @@ async function main(){
     const frameDir=framesOnlyDir??tempDir;
     for(let frame=frameStart;frame<frameEnd;frame++){
       const seconds=frame/fps;const evalRes=await chrome.client.send('Runtime.evaluate',{expression:`window.renderFrame(${seconds})`,returnByValue:true},sid);if(evalRes.exceptionDetails)throw new Error(evalRes.exceptionDetails.text);
-      const shot=await chrome.client.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},sid);
-      fs.writeFileSync(path.join(frameDir,`frame_${String(frame).padStart(6,'0')}.png`),Buffer.from(shot.data,'base64'));
+      const shot=await chrome.client.send('Page.captureScreenshot',{format:capture,fromSurface:true,captureBeyondViewport:false,...(capture==='jpeg'?{quality:jpegQuality}:{})},sid);
+      fs.writeFileSync(path.join(frameDir,`frame_${String(frame).padStart(6,'0')}.${frameExt}`),Buffer.from(shot.data,'base64'));
       if((frame-frameStart+1)%fps===0||frame===frameEnd-1)process.stdout.write(`\rFrames: ${frame-frameStart+1}/${frameEnd-frameStart}`);
     }
     process.stdout.write('\n');await chrome.close();chrome=null;
@@ -147,7 +152,7 @@ async function main(){
       console.log(`Frames written to ${framesOnlyDir}`);
       return;
     }
-    run('ffmpeg',['-y','-framerate',String(fps),'-start_number',String(frameStart),'-i',path.join(tempDir,'frame_%06d.png'),'-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',silentVideo]);
+    run('ffmpeg',['-y','-framerate',String(fps),'-start_number',String(frameStart),'-i',path.join(tempDir,`frame_%06d.${frameExt}`),'-an','-c:v','libx264','-preset','veryfast','-crf',String(crf),'-pix_fmt','yuv420p','-movflags','+faststart',silentVideo]);
     run('ffmpeg',await buildAudioArgs({silentVideo,output,audio,music,soundEvents:collectSoundEvents(plan),planDir:path.dirname(planPath),duration:timeline.duration}));
     console.log(`\nVideo ready: ${output}`);console.log(run('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',output]));
     if(args['keep-frames'])console.log(`Frames retained at ${tempDir}`);else fs.rmSync(tempDir,{recursive:true,force:true});

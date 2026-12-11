@@ -33,7 +33,7 @@ function runProcess(command, args) {
 
 const args = parseArgs(process.argv.slice(2));
 if (!args.input) {
-  console.log('Usage: node scripts/render-parallel.mjs <plan.json> --workers 4 --out out/final.mp4 [--renderer 2d|three] [--format 9:16] [--audio voice.wav] [--music bed.mp3]');
+  console.log('Usage: node scripts/render-parallel.mjs <plan.json> --workers 4 --out out/final.mp4 [--renderer 2d|three] [--format 9:16] [--capture png|jpeg] [--audio voice.wav] [--music bed.mp3]');
   process.exit(1);
 }
 
@@ -57,7 +57,9 @@ const jobs = chunks.map(chunk => {
   ];
   if (chunk.renderer) cmdArgs.push('--renderer', chunk.renderer);
   else if (args.renderer) cmdArgs.push('--renderer', args.renderer);
+  if (args.renderer) cmdArgs.push('--renderer', args.renderer);
   if (args.format) cmdArgs.push('--format', args.format);
+  if (args.capture) cmdArgs.push('--capture', args.capture);
   return runProcess(process.execPath, cmdArgs).then(() => {
     console.log(`Worker ${chunk.index + 1}/${chunks.length} done (frames ${chunk.start}-${chunk.end - 1})`);
   });
@@ -73,6 +75,7 @@ try {
 }
 
 const stitchArgs = [path.join(root, 'src/stitch-frames.mjs'), planPath, framesDir, '--out', out];
+if (args.crf) stitchArgs.push('--crf', args.crf);
 const masterPath = path.join(runDir, 'master.m4a');
 const masterArgs = await buildMasterAudioArgs({
   output: masterPath,

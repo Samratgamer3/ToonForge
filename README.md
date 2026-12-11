@@ -130,6 +130,14 @@ The same split is available to CI: `.github/workflows/render-longform.yml` compu
 
 Local benchmark (11 s / 264-frame example, 2D, 540×960): 1 worker 35.9 s, 2 workers 33.0 s, 4 workers 37.9 s. Chrome startup and encoding overhead dominate short clips; longer videos benefit more from additional workers.
 
+## Durations, ratios, and quality
+
+- `--format 9:16` (default) for vertical shorts, `--format 16:9` for landscape long-form.
+- No hard duration cap. Short clips up to ~120 s fit in one job; for 5-minute-plus videos use the parallel pipeline so every job stays well inside its timeout.
+- `--workers` accepts any count from 1 to 8 (the workflow exposes 1-8 as a choice).
+- `--capture jpeg` (the workflow default) writes JPEG intermediates: much faster to encode and far smaller artifacts than PNG. `--capture png` keeps lossless frames for maximum quality.
+- `--quality 85` tunes JPEG quality, `--crf 20` tunes the final H.264 encode (lower is better quality).
+
 ## Architecture
 
 - `src/scene-plan.mjs` validates scene plans and creates a global scene timeline.

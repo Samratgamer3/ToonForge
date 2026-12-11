@@ -10,6 +10,8 @@
 - Camera language: low/high/overhead/shoulder/POV angles, dutch roll, push-in/pull-out, pan, tilt, whip-pan, orbit, handheld shake (`src/camera.mjs`).
 - B-roll cutaway scenes (`B-ROLL` script lines).
 - Self-generated sound effects (`src/sfx.mjs`, `assets/sfx/`) inferred from script keywords.
+- Frame-capture options (`--capture jpeg|png`, `--quality`, `--crf`), workers 1-8, and duration/ratio guidance for 9:16 shorts up to 120 s and 16:9 long-form of 5 min or more.
+- Manifest-based external asset fetching (`assets/manifest.json`).
 
 ## 0.1.0
 
