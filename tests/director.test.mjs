@@ -96,6 +96,7 @@ STYLE: rickclips
 Title: Garage Lab
 SCENE 1 (0:00 - 0:06)
 Background: assets/backdrops/garage-lab.svg
+Renderer: three
 Visual Prompt: Wide shot of a garage. A portal glows behind a desk with a router.
 Characters: Rick (scientist), Morty (teen)
 Sprite: portal = assets/sprites/portal-swirl.svg height 2.9
@@ -108,6 +109,7 @@ Morty: Aw geez, not again.
   assert.equal(script.title, 'Garage Lab');
   assert.equal(script.scenes.length, 1);
   assert.equal(script.scenes[0].environment.background, 'assets/backdrops/garage-lab.svg');
+  assert.equal(script.scenes[0].renderer, 'three');
   const portal = script.scenes[0].props.find(p => p.type === 'portal');
   assert.ok(portal?.sprite);
   assert.equal(portal.worldHeight, 2.9);

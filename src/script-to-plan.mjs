@@ -9,7 +9,7 @@ export function scriptToPlan(script) {
   return directScript(script);
 }
 
-const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|transition|duration)\s*:/i;
+const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|renderer|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|transition|duration)\s*:/i;
 
 function parseTiming(text) {
   const match = text.match(/(\d+):(\d+)\s*(?:-|–|—|to)\s*(\d+):(\d+)/i);
@@ -115,6 +115,9 @@ export function parseScriptText(text) {
 
     const backgroundLine = line.match(/^background\s*:\s*(.+)$/i);
     if (backgroundLine) { current.background = backgroundLine[1].trim(); mode = null; continue; }
+
+    const rendererLine = line.match(/^renderer\s*:\s*(2d|three)\s*$/i);
+    if (rendererLine) { current.renderer = rendererLine[1].toLowerCase(); mode = null; continue; }
 
     const characterSprite = line.match(/^character sprite\s*:\s*([^=]+?)\s*=\s*(.+)$/i);
     if (characterSprite) {
