@@ -91,6 +91,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `shirt`, `pants`, `skin`, `hairColor` | Appearance colours. |
 | `hair` / `hairStyle` | Hair shape: `short`, `spiky`, `long`, `bob`, or `none`. |
 | `accessory` | Optional: `glasses`, `antenna`, `headphones`, `beard`, `hat`, `cap`, or `none`. |
+| `bodyType` | Optional build: `normal`, `round`, `tall`, or `small`. |
 | `accent` | Accessory colour. |
 | `sprite` | Optional character image path; replaces the vector character. |
 | `headScale`, `widthScale`, `heightScale` | Fine-tune the drawn proportions (default 1). |

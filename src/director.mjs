@@ -134,7 +134,9 @@ export function createCharacter(spec = {}, index = 0) {
   const role = spec.role || inferRole(name, spec.description || spec.hint || '');
   const look = ROLE_LOOKS[role] || ROLE_LOOKS.lead;
   const seed = hashString(`${name}:${role}`);
+  const bodyForRole = { kid: 'small', robot: 'tall', alien: 'tall', villain: 'tall', adult: 'round' };
   const generated = {
+    bodyType: bodyForRole[role] || 'normal',
     hair: pick(look.hairs, seed),
     hairStyle: pick(look.hairs, seed >>> 3),
     hairColor: pick(look.hairColors, seed >>> 5),
