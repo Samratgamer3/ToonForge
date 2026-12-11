@@ -1,0 +1,4 @@
+{
+  "_help": "Copy this file to assets/manifest.json and list external assets. Paths are relative to the repository root. `node scripts/fetch-assets.mjs` downloads them before rendering (existing files are skipped unless --force).",
+  "files": []
+}

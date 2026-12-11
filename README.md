@@ -102,6 +102,14 @@ Backdrops and sprites can be supplied per scene. Paths are resolved from the rep
 
 SVG, PNG, JPEG, WebP, GIF, and AVIF images load through the static server in both renderers. Sprite characters replace the vector character; sprite props render as depth-sorted billboards; `environment.background` replaces the procedural set while props still layer in 3D. See `examples/garage-lab-assets.script.txt`.
 
+Remote assets (images, voiceover, music) can be listed in `assets/manifest.json` (copy `assets/manifest.example.json`):
+
+```json
+{ "files": [{ "url": "https://example.com/city.png", "path": "assets/backdrops/city.png" }] }
+```
+
+`node scripts/fetch-assets.mjs` downloads them into the repository (existing files are skipped; `--force` re-downloads), and both GitHub workflows run it before rendering. Anything the plan references by path can be fetched this way.
+
 ## Chunked rendering (step 4)
 
 For longer videos, render in scene-boundary chunks and concatenate:

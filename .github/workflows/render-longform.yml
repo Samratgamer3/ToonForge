@@ -109,6 +109,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Fetch external assets
+        run: node scripts/fetch-assets.mjs assets/manifest.json
       - uses: browser-actions/setup-chrome@v2
         id: chrome
         with:
