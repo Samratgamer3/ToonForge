@@ -1,0 +1,27 @@
+name: Choreography validation
+
+on:
+  push:
+    branches:
+      - feat/openbone-choreography
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Run unit tests
+        run: npm test
+      - name: Validate existing example plans
+        run: |
+          node scripts/validate-plan.mjs examples/demo.json
+          node scripts/validate-plan.mjs examples/router-portal.json
