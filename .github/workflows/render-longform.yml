@@ -7,6 +7,14 @@ on:
         description: Path to a scene-plan JSON file committed to the repository
         required: true
         default: examples/demo.json
+      script:
+        description: Optional script file (.txt/.json); when set it is converted to a plan and the plan input is ignored
+        required: false
+        default: ''
+      timings:
+        description: Optional word-timings file (JSON/SRT/VTT) used when converting a script
+        required: false
+        default: ''
       format:
         description: Output aspect ratio
         required: true
@@ -59,10 +67,28 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Resolve plan from script
+        if: inputs.script != ''
+        env:
+          SCRIPT_PATH: ${{ inputs.script }}
+          TIMINGS_PATH: ${{ inputs.timings }}
+          AUDIO_PATH: ${{ inputs.audio }}
+        run: |
+          if [[ -n "$AUDIO_PATH" ]]; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          args=("$SCRIPT_PATH" --out generated-plan.json)
+          if [[ -n "$TIMINGS_PATH" ]]; then args+=(--timings "$TIMINGS_PATH"); fi
+          if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
+          node src/script-to-plan-cli.mjs "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        if: inputs.script != ''
+        with:
+          name: generated-plan
+          path: generated-plan.json
+          retention-days: 1
       - name: Compute frame chunks
         id: chunks
         env:
-          PLAN_PATH: ${{ inputs.plan }}
+          PLAN_PATH: ${{ inputs.script != '' && 'generated-plan.json' || inputs.plan }}
           WORKERS: ${{ inputs.workers }}
         run: |
           node scripts/chunk-plan.mjs "$PLAN_PATH" --workers "$WORKERS" > chunk-plan.json
@@ -70,6 +96,7 @@ jobs:
           node -e "const r=require('./chunk-plan.json'); console.log('matrix='+JSON.stringify(r.matrix.chunk)); console.log('total_frames='+r.totalFrames)" >> "$GITHUB_OUTPUT"
 
   audio:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
@@ -79,12 +106,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - uses: actions/download-artifact@v8
+        if: inputs.script != ''
+        with:
+          name: generated-plan
+          path: .
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Prepare master audio
         id: prepare
         env:
-          PLAN_PATH: ${{ inputs.plan }}
+          PLAN_PATH: ${{ inputs.script != '' && 'generated-plan.json' || inputs.plan }}
           AUDIO_PATH: ${{ inputs.audio }}
           MUSIC_PATH: ${{ inputs.music }}
           OUTPUT_PATH: out/master.m4a
@@ -115,6 +147,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - uses: actions/download-artifact@v8
+        if: inputs.script != ''
+        with:
+          name: generated-plan
+          path: .
       - name: Fetch external assets
         run: node scripts/fetch-assets.mjs assets/manifest.json
       - uses: browser-actions/setup-chrome@v2
@@ -124,7 +161,7 @@ jobs:
       - name: Render frame range
         env:
           CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
-          PLAN_PATH: ${{ inputs.plan }}
+          PLAN_PATH: ${{ inputs.script != '' && 'generated-plan.json' || inputs.plan }}
           OUTPUT_FORMAT: ${{ inputs.format }}
           RENDERER: ${{ matrix.chunk.renderer || inputs.renderer }}
           CAPTURE: ${{ inputs.capture }}
@@ -154,6 +191,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - uses: actions/download-artifact@v8
+        if: inputs.script != ''
+        with:
+          name: generated-plan
+          path: .
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v8
@@ -168,7 +210,7 @@ jobs:
           path: master
       - name: Stitch and mux master audio
         env:
-          PLAN_PATH: ${{ inputs.plan }}
+          PLAN_PATH: ${{ inputs.script != '' && 'generated-plan.json' || inputs.plan }}
           AUDIO_PATH: ${{ inputs.audio }}
           MUSIC_PATH: ${{ inputs.music }}
           OUTPUT_PATH: out/toonforge-longform-${{ github.run_number }}.mp4

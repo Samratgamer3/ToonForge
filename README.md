@@ -71,6 +71,8 @@ The converter (`src/script-to-plan.mjs` + `src/director.mjs`) is deterministic a
 node scripts/validate-plan.mjs examples/router-portal.json
 ```
 
+In GitHub Actions you can skip the local conversion: set the `script` input of either workflow to a committed script path (optionally with `timings` and `audio`) and the cloud job converts it to a plan before rendering. The `plan` input is ignored when `script` is set.
+
 ## Voice alignment
 
 Re-time captions and mouth movement from the real voiceover instead of word-count estimates:

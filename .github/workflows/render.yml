@@ -7,6 +7,14 @@ on:
         description: Path to a scene-plan JSON file committed to the repository
         required: true
         default: examples/demo.json
+      script:
+        description: Optional script file (.txt/.json); when set it is converted to a plan and the plan input is ignored
+        required: false
+        default: ''
+      timings:
+        description: Optional word-timings file (JSON/SRT/VTT) used when converting a script
+        required: false
+        default: ''
       format:
         description: Output aspect ratio
         required: true
@@ -66,6 +74,8 @@ jobs:
         env:
           CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
           PLAN_PATH: ${{ inputs.plan }}
+          SCRIPT_PATH: ${{ inputs.script }}
+          TIMINGS_PATH: ${{ inputs.timings }}
           OUTPUT_FORMAT: ${{ inputs.format }}
           RENDERER: ${{ inputs.renderer }}
           CAPTURE: ${{ inputs.capture }}
@@ -73,7 +83,15 @@ jobs:
           MUSIC_PATH: ${{ inputs.music }}
           OUTPUT_PATH: out/toonforge-${{ github.run_number }}.mp4
         run: |
-          args=("$PLAN_PATH" --format "$OUTPUT_FORMAT" --renderer "$RENDERER" --capture "$CAPTURE" --out "$OUTPUT_PATH")
+          plan_path="$PLAN_PATH"
+          if [[ -n "$SCRIPT_PATH" ]]; then
+            plan_args=("$SCRIPT_PATH" --out generated-plan.json)
+            if [[ -n "$TIMINGS_PATH" ]]; then plan_args+=(--timings "$TIMINGS_PATH"); fi
+            if [[ -n "$AUDIO_PATH" ]]; then plan_args+=(--audio "$AUDIO_PATH"); fi
+            node src/script-to-plan-cli.mjs "${plan_args[@]}"
+            plan_path=generated-plan.json
+          fi
+          args=("$plan_path" --format "$OUTPUT_FORMAT" --renderer "$RENDERER" --capture "$CAPTURE" --out "$OUTPUT_PATH")
           if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
           if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
           node src/render.mjs "${args[@]}"
