@@ -192,14 +192,35 @@ function buildEnvironment(sceneData){
     const left = box(.25,7.2,9, env.wall??'#b49c82'); left.position.set(-7.5,3.6,0); group.add(left);
     const right= box(.25,7.2,9, env.wall??'#b49c82'); right.position.set(7.5,3.6,0); group.add(right);
     const ceil = box(15,.16,9,'#5d5148'); ceil.position.set(0,7.2,0); ceil.receiveShadow=true; group.add(ceil);
+    const baseboard = box(15,.2,.1,'#8a6f5a'); baseboard.position.set(0,.1,-3.87); group.add(baseboard);
+    const rug = new THREE.Mesh(new THREE.PlaneGeometry(5.2,2.6), mat('#7a4f4a',{roughness:1}));
+    rug.rotation.x = -Math.PI/2; rug.position.set(0,.012,.9); rug.receiveShadow = true; group.add(rug);
+    const rugInner = new THREE.Mesh(new THREE.PlaneGeometry(4.4,2.2), mat('#8f625b',{roughness:1}));
+    rugInner.rotation.x = -Math.PI/2; rugInner.position.set(0,.013,.9); group.add(rugInner);
     for(const x of [-4.3,4.3]){
       const frame=box(2.3,2.1,.06,'#557486',{roughness:0.4,metalness:0.1}); frame.position.set(x,2.15,-3.82); group.add(frame);
       const pane=box(2.0,1.8,.04,'#a8d4ea',{transparent:true,opacity:0.25,roughness:0.1,metalness:0.1}); pane.position.set(x,2.15,-3.8); group.add(pane);
       const barV=box(.1,2.2,.08,'#e9dbbc'); barV.position.set(x,2.15,-3.74); group.add(barV);
       const barH=box(2.4,.1,.08,'#e9dbbc'); barH.position.set(x,2.15,-3.74); group.add(barH);
     }
+    for(const [px,py,w,h,c] of [[-2.4,2.9,1.3,1.7,'#e0b56a'],[.9,2.1,1.1,1.4,'#8fb4c9'],[2.9,3.1,.9,1.1,'#c9857a']]){
+      const frame=box(w,h,.06,'#2f2a26'); frame.position.set(px,py,-3.84); group.add(frame);
+      const art=box(w-.14,h-.14,.03,c); art.position.set(px,py,-3.8); group.add(art);
+    }
+    const shelf=box(2.4,.1,.5,'#6b4a2f'); shelf.position.set(-5.6,2.3,-3.8); group.add(shelf);
+    for(const [dx,dy,w,h,c] of [[-.8,.25,.35,.5,'#8fc7b2'],[0,.2,.3,.4,'#e0b56a'],[.7,.3,.45,.6,'#c46a5a']]){
+      const item=box(w,h,.22,c); item.position.set(-5.6+dx,2.35+dy/2,-3.8); group.add(item);
+    }
+    const cord=box(.08,.7,.08,'#3a3632'); cord.position.set(0,6.9,0); group.add(cord);
+    const shade=box(1.0,.28,1.0,'#4a4640'); shade.position.set(0,6.45,0); group.add(shade);
+    const bulb=box(.8,.06,.8,'#fff1c4',{emissive:0xfff1c4,emissiveIntensity:1.4,roughness:.3}); bulb.position.set(0,6.3,0); group.add(bulb);
+    const lampLight=new THREE.PointLight(0xfff1c4, 1.6, 14); lampLight.position.set(0,6.0,0); group.add(lampLight);
   } else if(env.type==='forest'){
     for(let i=0;i<19;i++) addTree(group,(i%7-3)*4.3,-5-Math.floor(i/7)*4,.72+(i%3)*.15);
+    for(const [x,z,r] of [[-6,-3,.6],[-4.6,-4,.45],[5.6,-3.2,.55],[4.6,-4.4,.4]]){
+      const bush = new THREE.Mesh(new THREE.SphereGeometry(r*1.2, 10, 8), mat('#3f6b4a',{roughness:1}));
+      bush.position.set(x, r*.8, z); bush.scale.y = .7; bush.castShadow = true; group.add(bush);
+    }
     for(const [x,z,r] of [[-8,-10,1.4],[7,-13,1.8],[0,-17,2]]){
       const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(r*.8,0), mat('#626d66',{roughness:1}));
       rock.position.set(x,r*.35,z); rock.scale.set(1.2,.5,1); rock.castShadow=true; rock.receiveShadow=true; group.add(rock);
