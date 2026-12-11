@@ -1,0 +1,53 @@
+STYLE: rickclips
+Title: One Bad Choice
+
+SCENE 1 (0:00 - 0:04)
+Background: assets/backdrops/urban-street-night.svg
+Renderer: three
+Visual Prompt: Mid-action wide shot on an urban street at night. A suspect in a dark hoodie is sprinting away from a police officer. Fast punch-in zoom on the suspect's back. Flashing red and blue police lights illuminate the pavement. Heavy bass drop and distant siren SFX.
+Characters: Suspect (runner), Officer (police)
+Sprite: patrol-lights = assets/sprites/police-lights.svg height 2.5
+Character Sprite: Suspect = assets/sprites/character-suspect.svg
+
+SCENE 2 (0:04 - 0:14)
+Background: assets/backdrops/alley-fence.svg
+Renderer: three
+Visual Prompt: Shaky bodycam POV running fast down a dimly lit sidewalk. Quick cuts between the wide chase and tight crops of the suspect hopping a chain-link fence. Dark, gritty atmosphere with heavy footsteps and fast dark synth beat.
+Characters: Suspect (runner), Officer (police)
+Sprite: fence = assets/sprites/chain-link-fence.svg height 3.0
+Character Sprite: Officer = assets/sprites/character-officer.svg
+
+B-ROLL (0:14 - 0:17): Slow-motion close-up (70% speed) of the suspect's boots hitting the wet asphalt as he approaches a blind alley corner.
+
+SCENE 3 (0:17 - 0:25)
+Background: assets/backdrops/brick-alley.svg
+Renderer: three
+Visual Prompt: Smooth digital zoom-in on the suspect's right hand reaching into his waistband near a brick alley wall. Tense, dramatic lighting with a sharp tension riser SFX.
+Characters: Suspect (runner)
+Character Sprite: Suspect = assets/sprites/character-suspect.svg
+
+SCENE 4 (0:25 - 0:32)
+Background: assets/backdrops/brick-alley.svg
+Renderer: three
+Visual Prompt: 1-second freeze-frame as the suspect spins around aiming a handgun. Subtle red vignette and camera flash effect. Heartbeat thump and muffled gunshot SFX.
+Characters: Suspect (shooter), Officer (police)
+Sprite: muzzle-flash = assets/sprites/muzzle-flash.svg height 1.2
+Character Sprite: Suspect = assets/sprites/character-suspect.svg
+
+SCENE 5 (0:32 - 0:44)
+Background: assets/backdrops/brick-alley.svg
+Renderer: three
+Visual Prompt: Snap back to real-time bodycam POV. Rapid 0.5-second cuts showing the officer drawing his service weapon, stepping back for cover, and firing back with slight camera shake on impact. Intense drum hit and police radio chatter SFX.
+Characters: Officer (police), Suspect (shooter)
+Sprite: muzzle-flash = assets/sprites/muzzle-flash.svg height 1.2
+Character Sprite: Officer = assets/sprites/character-officer.svg
+
+SCENE 6 (0:44 - 0:53)
+Background: assets/backdrops/urban-street-night.svg
+Renderer: three
+Visual Prompt: Wide bodycam view as the suspect drops to the ground. The officer maintains distance with weapon drawn while backup patrol cars pull up with bright headlights and loud sirens. Low eerie drone SFX.
+Characters: Officer (police), Suspect (down)
+Sprite: patrol-car = assets/sprites/patrol-car.svg height 2.8
+Character Sprite: Officer = assets/sprites/character-officer.svg
+
+B-ROLL (0:53 - 0:60): Slow zoom-out from the scene with a subtle background blur as flashing police lights reflect off the wet street. Deep boom SFX fading to silence.

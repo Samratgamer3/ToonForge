@@ -1,0 +1,82 @@
+{
+  "title": "Police Chase Shootout - 60s Short",
+  "total_duration": "0:60",
+  "segments": [
+    {
+      "scene": 1,
+      "start": "0:00",
+      "end": "0:04",
+      "voiceover": "He fired first. Big mistake.",
+      "sfx": [
+        "Heavy bass drop",
+        "Sharp whoosh",
+        "Distant siren"
+      ],
+      "music": "None (impact hit)"
+    },
+    {
+      "scene": 2,
+      "start": "0:04",
+      "end": "0:14",
+      "voiceover": "What started as a routine stop turned into a full-speed foot chase in seconds. The suspect thought he could outrun the badge, weaving through alleys and hopping fences.",
+      "sfx": [
+        "Heavy breathing",
+        "Footsteps"
+      ],
+      "music": "Fast-paced dark synth beat"
+    },
+    {
+      "scene": 3,
+      "start": "0:14",
+      "end": "0:25",
+      "voiceover": "But watch closely right here. As he hits the corner, he doesn't keep running. He reaches into his waistband.",
+      "sfx": [
+        "Tension riser SFX"
+      ],
+      "music": "Cuts out abruptly"
+    },
+    {
+      "scene": 4,
+      "start": "0:25",
+      "end": "0:32",
+      "voiceover": "In a split second, he spins around and fires directly at the officer.",
+      "sfx": [
+        "Heartbeat thump",
+        "Muffled gunshot SFX"
+      ],
+      "music": "None"
+    },
+    {
+      "scene": 5,
+      "start": "0:32",
+      "end": "0:44",
+      "voiceover": "Now, most people freeze under that kind of pressure. Not this officer. Within a heartbeat, he draws his weapon, returns fire, and drops the suspect before another round can go off.",
+      "sfx": [
+        "Intense drum hit",
+        "Rapid radio chatter (Shots fired, shots fired!)"
+      ],
+      "music": "High-intensity percussion"
+    },
+    {
+      "scene": 6,
+      "start": "0:44",
+      "end": "0:53",
+      "voiceover": "Backup floods the scene seconds later.",
+      "sfx": [
+        "Sirens getting louder",
+        "Muffled officer commands"
+      ],
+      "music": "Fades to low, eerie drone"
+    },
+    {
+      "scene": 7,
+      "start": "0:53",
+      "end": "0:60",
+      "voiceover": "He had a clear path to run, until he made the one choice you never come back from.",
+      "sfx": [
+        "Final deep boom SFX"
+      ],
+      "music": "Clean cut to silence"
+    }
+  ]
+}
