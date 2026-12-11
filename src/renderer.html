@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToonForge renderer</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
+    #stage { display: block; width: 100vw; height: 100vh; }
+    #caption { position: fixed; left: 7%; right: 7%; bottom: 9%; z-index: 5; text-align: center;
+      color: #fff; font: 800 clamp(18px, 4.5vw, 54px)/1.12 system-ui, sans-serif;
+      letter-spacing: .01em; text-shadow: 0 3px 0 #171717, 0 5px 16px rgba(0,0,0,.85);
+      -webkit-text-stroke: .6px rgba(0,0,0,.65); opacity: 0; transform: translateY(10px); }
+    #fade { position: fixed; inset: 0; z-index: 10; background: #05070c; opacity: 0; pointer-events: none; }
+    #error { display: none; position: fixed; z-index: 20; inset: 0; padding: 24px; color: white; background: #300;
+      font: 16px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div id="caption"></div>
+  <div id="fade"></div>
+  <div id="error"></div>
+  <script type="module" src="renderer.mjs"></script>
+</body>
+</html>

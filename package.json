@@ -1,0 +1,10 @@
+{
+  "name": "toonforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Programmatic 2.5D cartoon-character / 3D-perspective environment animation pipeline",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": { "render": "node src/render.mjs", "check": "node scripts/check-env.mjs", "test": "node --test" }
+}
