@@ -67,6 +67,23 @@ The converter (`src/script-to-plan.mjs` + `src/director.mjs`) is deterministic a
 node scripts/validate-plan.mjs examples/router-portal.json
 ```
 
+## Voice alignment
+
+Re-time captions and mouth movement from the real voiceover instead of word-count estimates:
+
+```bash
+# Word timings from your TTS/ASR step (JSON, SRT, VTT, or "start end word" lines)
+node src/script-to-plan-cli.mjs examples/router-portal.script.txt \
+  --timings examples/router-portal.words.json --out out/router-portal.aligned.json
+
+# Or let FFmpeg detect speech regions in the voiceover
+node src/script-to-plan-cli.mjs script.txt --audio narration.wav --out out/plan.json
+```
+
+- `--timings` accepts `[{ "word", "start", "end" }]` JSON, Whisper-style `{ "segments": [...] }` or `{ "words": [...] }`, SRT/VTT cues, or plain `start end word` lines.
+- `--audio` runs FFmpeg silence detection (`--threshold`, default `-35dB`; `--min-silence`, default `0.25`) and fits lines into detected speech regions.
+- Aligned dialogue timing flows into captions and speech intervals, and a scene is extended when its speech overruns the scripted duration.
+
 ## External assets
 
 Backdrops and sprites can be supplied per scene. Paths are resolved from the repository root:

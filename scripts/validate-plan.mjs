@@ -4,7 +4,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { validateScenePlan, buildTimeline } from '../src/scene-plan.mjs';
-import { STYLE_PRESETS } from '../src/styles.mjs';
+import { resolveStyle } from '../src/styles.mjs';
 import { normalizeAssetPath } from '../src/asset-loader.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,9 +37,9 @@ function checkAsset(label, value) {
   if (!fs.existsSync(local)) warnings.push(`${label}: asset not found on disk: ${value}`);
 }
 
-if (plan.style && !STYLE_PRESETS[plan.style] && !STYLE_PRESETS[String(plan.style).toLowerCase()]) {
-  const known = Object.keys(STYLE_PRESETS).join(', ');
-  warnings.push(`style "${plan.style}" is not a preset (${known}); it will resolve to default`);
+const rawStyle = plan.style ?? plan.stylePreset;
+if (rawStyle && resolveStyle(plan).key === 'default' && String(rawStyle).toLowerCase().trim() !== 'default') {
+  warnings.push(`style "${rawStyle}" does not match a preset; resolving to default`);
 }
 
 for (const [index, scene] of (plan.scenes ?? []).entries()) {

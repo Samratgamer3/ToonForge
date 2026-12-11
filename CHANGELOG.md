@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Voice alignment: re-time dialogue, captions, and mouth intervals from external word timings (JSON/SRT/VTT/plain lines) or FFmpeg-detected speech regions; `--timings` and `--audio` flags on the script CLI.
+
 ## 0.1.0
 
 First public prototype.

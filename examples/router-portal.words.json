@@ -1,0 +1,577 @@
+[
+ {
+  "word": "Why",
+  "start": 0.35,
+  "end": 0.735
+ },
+ {
+  "word": "is",
+  "start": 0.735,
+  "end": 1.119
+ },
+ {
+  "word": "the",
+  "start": 1.119,
+  "end": 1.504
+ },
+ {
+  "word": "living",
+  "start": 1.504,
+  "end": 1.888
+ },
+ {
+  "word": "room",
+  "start": 1.888,
+  "end": 2.273
+ },
+ {
+  "word": "TV",
+  "start": 2.273,
+  "end": 2.658
+ },
+ {
+  "word": "buffering?",
+  "start": 2.658,
+  "end": 3.042
+ },
+ {
+  "word": "I",
+  "start": 3.042,
+  "end": 3.427
+ },
+ {
+  "word": "literally",
+  "start": 3.427,
+  "end": 3.812
+ },
+ {
+  "word": "bent",
+  "start": 3.812,
+  "end": 4.196
+ },
+ {
+  "word": "the",
+  "start": 4.196,
+  "end": 4.581
+ },
+ {
+  "word": "fabric",
+  "start": 4.581,
+  "end": 4.965
+ },
+ {
+  "word": "of",
+  "start": 4.965,
+  "end": 5.35
+ },
+ {
+  "word": "causality",
+  "start": 5.35,
+  "end": 5.735
+ },
+ {
+  "word": "before",
+  "start": 5.735,
+  "end": 6.119
+ },
+ {
+  "word": "breakfast.",
+  "start": 6.119,
+  "end": 6.504
+ },
+ {
+  "word": "Oh",
+  "start": 5.6,
+  "end": 5.985
+ },
+ {
+  "word": "jeez,",
+  "start": 5.985,
+  "end": 6.369
+ },
+ {
+  "word": "I",
+  "start": 6.369,
+  "end": 6.754
+ },
+ {
+  "word": "don't",
+  "start": 6.754,
+  "end": 7.138
+ },
+ {
+  "word": "know,",
+  "start": 7.138,
+  "end": 7.523
+ },
+ {
+  "word": "maybe",
+  "start": 7.523,
+  "end": 7.908
+ },
+ {
+  "word": "the",
+  "start": 7.908,
+  "end": 8.292
+ },
+ {
+  "word": "router",
+  "start": 8.292,
+  "end": 8.677
+ },
+ {
+  "word": "just",
+  "start": 8.677,
+  "end": 9.062
+ },
+ {
+  "word": "needs",
+  "start": 9.062,
+  "end": 9.446
+ },
+ {
+  "word": "to",
+  "start": 9.446,
+  "end": 9.831
+ },
+ {
+  "word": "be",
+  "start": 9.831,
+  "end": 10.215
+ },
+ {
+  "word": "unplugged?",
+  "start": 10.215,
+  "end": 10.6
+ },
+ {
+  "word": "Unplugged.\"",
+  "start": 6.35,
+  "end": 6.621
+ },
+ {
+  "word": "Cute.",
+  "start": 6.621,
+  "end": 6.892
+ },
+ {
+  "word": "Real",
+  "start": 6.892,
+  "end": 7.162
+ },
+ {
+  "word": "primitive",
+  "start": 7.162,
+  "end": 7.433
+ },
+ {
+  "word": "monkey",
+  "start": 7.433,
+  "end": 7.704
+ },
+ {
+  "word": "brain",
+  "start": 7.704,
+  "end": 7.975
+ },
+ {
+  "word": "stuff.",
+  "start": 7.975,
+  "end": 8.246
+ },
+ {
+  "word": "I’m",
+  "start": 8.246,
+  "end": 8.517
+ },
+ {
+  "word": "syncing",
+  "start": 8.517,
+  "end": 8.787
+ },
+ {
+  "word": "it",
+  "start": 8.787,
+  "end": 9.058
+ },
+ {
+  "word": "to",
+  "start": 9.058,
+  "end": 9.329
+ },
+ {
+  "word": "a",
+  "start": 9.329,
+  "end": 9.6
+ },
+ {
+  "word": "quasar",
+  "start": 9.6,
+  "end": 9.871
+ },
+ {
+  "word": "in",
+  "start": 9.871,
+  "end": 10.142
+ },
+ {
+  "word": "Sector",
+  "start": 10.142,
+  "end": 10.412
+ },
+ {
+  "word": "9",
+  "start": 10.412,
+  "end": 10.683
+ },
+ {
+  "word": "so",
+  "start": 10.683,
+  "end": 10.954
+ },
+ {
+  "word": "you",
+  "start": 10.954,
+  "end": 11.225
+ },
+ {
+  "word": "can",
+  "start": 11.225,
+  "end": 11.496
+ },
+ {
+  "word": "watch",
+  "start": 11.496,
+  "end": 11.767
+ },
+ {
+  "word": "Bake-Off",
+  "start": 11.767,
+  "end": 12.037
+ },
+ {
+  "word": "at",
+  "start": 12.037,
+  "end": 12.308
+ },
+ {
+  "word": "8K",
+  "start": 12.308,
+  "end": 12.579
+ },
+ {
+  "word": "resolution.",
+  "start": 12.579,
+  "end": 12.85
+ },
+ {
+  "word": "The",
+  "start": 13.1,
+  "end": 13.485
+ },
+ {
+  "word": "spider-router",
+  "start": 13.485,
+  "end": 13.869
+ },
+ {
+  "word": "is",
+  "start": 13.869,
+  "end": 14.254
+ },
+ {
+  "word": "eating",
+  "start": 14.254,
+  "end": 14.638
+ },
+ {
+  "word": "the",
+  "start": 14.638,
+  "end": 15.023
+ },
+ {
+  "word": "drywall!",
+  "start": 15.023,
+  "end": 15.408
+ },
+ {
+  "word": "Have",
+  "start": 15.35,
+  "end": 15.711
+ },
+ {
+  "word": "you",
+  "start": 15.711,
+  "end": 16.072
+ },
+ {
+  "word": "tried",
+  "start": 16.072,
+  "end": 16.433
+ },
+ {
+  "word": "turning",
+  "start": 16.433,
+  "end": 16.794
+ },
+ {
+  "word": "the",
+  "start": 16.794,
+  "end": 17.156
+ },
+ {
+  "word": "timeline",
+  "start": 17.156,
+  "end": 17.517
+ },
+ {
+  "word": "off",
+  "start": 17.517,
+  "end": 17.878
+ },
+ {
+  "word": "and",
+  "start": 17.878,
+  "end": 18.239
+ },
+ {
+  "word": "back",
+  "start": 18.239,
+  "end": 18.6
+ },
+ {
+  "word": "on",
+  "start": 18.6,
+  "end": 18.961
+ },
+ {
+  "word": "again?!",
+  "start": 18.961,
+  "end": 19.322
+ },
+ {
+  "word": "I",
+  "start": 19.322,
+  "end": 19.683
+ },
+ {
+  "word": "have",
+  "start": 19.683,
+  "end": 20.044
+ },
+ {
+  "word": "four",
+  "start": 20.044,
+  "end": 20.406
+ },
+ {
+  "word": "billion",
+  "start": 20.406,
+  "end": 20.767
+ },
+ {
+  "word": "universes",
+  "start": 20.767,
+  "end": 21.128
+ },
+ {
+  "word": "on",
+  "start": 21.128,
+  "end": 21.489
+ },
+ {
+  "word": "hold!",
+  "start": 21.489,
+  "end": 21.85
+ },
+ {
+  "word": "Don't",
+  "start": 22.1,
+  "end": 22.485
+ },
+ {
+  "word": "talk",
+  "start": 22.485,
+  "end": 22.869
+ },
+ {
+  "word": "back",
+  "start": 22.869,
+  "end": 23.254
+ },
+ {
+  "word": "to",
+  "start": 23.254,
+  "end": 23.638
+ },
+ {
+  "word": "the",
+  "start": 23.638,
+  "end": 24.023
+ },
+ {
+  "word": "guy",
+  "start": 24.023,
+  "end": 24.408
+ },
+ {
+  "word": "paying",
+  "start": 24.408,
+  "end": 24.792
+ },
+ {
+  "word": "you",
+  "start": 24.792,
+  "end": 25.177
+ },
+ {
+  "word": "in",
+  "start": 25.177,
+  "end": 25.562
+ },
+ {
+  "word": "exposure,",
+  "start": 25.562,
+  "end": 25.946
+ },
+ {
+  "word": "Greg.",
+  "start": 25.946,
+  "end": 26.331
+ },
+ {
+  "word": "...Oh.",
+  "start": 24.35,
+  "end": 24.735
+ },
+ {
+  "word": "It",
+  "start": 24.735,
+  "end": 25.119
+ },
+ {
+  "word": "worked.",
+  "start": 25.119,
+  "end": 25.504
+ },
+ {
+  "word": "Yeah,",
+  "start": 25.754,
+  "end": 26.025
+ },
+ {
+  "word": "because",
+  "start": 26.025,
+  "end": 26.296
+ },
+ {
+  "word": "I",
+  "start": 26.296,
+  "end": 26.566
+ },
+ {
+  "word": "tricked",
+  "start": 26.566,
+  "end": 26.837
+ },
+ {
+  "word": "Greg",
+  "start": 26.837,
+  "end": 27.108
+ },
+ {
+  "word": "into",
+  "start": 27.108,
+  "end": 27.379
+ },
+ {
+  "word": "thinking",
+  "start": 27.379,
+  "end": 27.65
+ },
+ {
+  "word": "unplugging",
+  "start": 27.65,
+  "end": 27.921
+ },
+ {
+  "word": "it",
+  "start": 27.921,
+  "end": 28.191
+ },
+ {
+  "word": "was",
+  "start": 28.191,
+  "end": 28.462
+ },
+ {
+  "word": "a",
+  "start": 28.462,
+  "end": 28.733
+ },
+ {
+  "word": "power",
+  "start": 28.733,
+  "end": 29.004
+ },
+ {
+  "word": "move.",
+  "start": 29.004,
+  "end": 29.275
+ },
+ {
+  "word": "Come",
+  "start": 29.275,
+  "end": 29.546
+ },
+ {
+  "word": "on,",
+  "start": 29.546,
+  "end": 29.816
+ },
+ {
+  "word": "adventure—actually",
+  "start": 29.816,
+  "end": 30.087
+ },
+ {
+  "word": "no,",
+  "start": 30.087,
+  "end": 30.358
+ },
+ {
+  "word": "my",
+  "start": 30.358,
+  "end": 30.629
+ },
+ {
+  "word": "back",
+  "start": 30.629,
+  "end": 30.9
+ },
+ {
+  "word": "hurts.",
+  "start": 30.9,
+  "end": 31.171
+ },
+ {
+  "word": "Let's",
+  "start": 31.171,
+  "end": 31.441
+ },
+ {
+  "word": "go",
+  "start": 31.441,
+  "end": 31.712
+ },
+ {
+  "word": "watch",
+  "start": 31.712,
+  "end": 31.983
+ },
+ {
+  "word": "Bake-Off.",
+  "start": 31.983,
+  "end": 32.254
+ }
+]
