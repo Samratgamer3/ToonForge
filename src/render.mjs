@@ -25,7 +25,16 @@ function dimensionsForFormat(format,plan){
 }
 async function freePort(){const s=net.createServer();await new Promise(r=>s.listen(0,'127.0.0.1',r));const p=s.address().port;await new Promise(r=>s.close(r));return p;}
 async function waitFor(fn,{timeout=30000,interval=150}={}){const start=Date.now();let last;while(Date.now()-start<timeout){try{const v=await fn();if(v)return v;}catch(e){last=e;}await new Promise(r=>setTimeout(r,interval));}throw new Error(`Timed out waiting for Chromium DevTools${last?`: ${last.message}`:''}`);}
-function chromiumExecutable(){if(process.env.CHROMIUM_PATH&&fs.existsSync(process.env.CHROMIUM_PATH))return process.env.CHROMIUM_PATH;for(const name of ['chromium','google-chrome','chrome','chromium-browser']){const which=spawnSync('which',[name],{encoding:'utf8'});if(which.status===0&&which.stdout.trim())return which.stdout.trim();}for(const p of ['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/chromium-browser'])if(fs.existsSync(p))return p;throw new Error('Chromium was not found. Set CHROMIUM_PATH or install Chromium.');}
+function which(cmd){const probe=process.platform==='win32'?'where':'which';const r=spawnSync(probe,[cmd],{encoding:'utf8'});if(r.status===0&&r.stdout.trim())return r.stdout.trim().split(/\r?\n/)[0].trim();return null;}
+function chromiumExecutable(){
+  if(process.env.CHROMIUM_PATH&&fs.existsSync(process.env.CHROMIUM_PATH))return process.env.CHROMIUM_PATH;
+  for(const name of ['chromium','google-chrome','chrome','chromium-browser']){const found=which(name);if(found&&fs.existsSync(found))return found;}
+  const candidates=process.platform==='win32'
+    ? [path.join(process.env.PROGRAMFILES||'', 'Google/Chrome/Application/chrome.exe'), path.join(process.env['PROGRAMFILES(X86)']||'', 'Google/Chrome/Application/chrome.exe'), path.join(process.env.LOCALAPPDATA||'', 'Google/Chrome/Application/chrome.exe')]
+    : ['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/chromium-browser'];
+  for(const p of candidates) if(p&&fs.existsSync(p)) return p;
+  throw new Error('Chromium was not found. Set CHROMIUM_PATH or install Chromium.');
+}
 class CDPClient{
   constructor(socket){this.socket=socket;this.nextId=1;this.pending=new Map();socket.addEventListener('message',event=>{let msg;try{msg=JSON.parse(event.data);}catch{return;}if(msg.method==='Runtime.exceptionThrown')console.error('Chromium page exception:',msg.params?.exceptionDetails?.text??msg.params?.exceptionDetails?.exception?.description??'unknown');if(msg.method==='Log.entryAdded'&&msg.params?.entry?.level==='error')console.error('Chromium console:',msg.params.entry.text);if(msg.id&&this.pending.has(msg.id)){const p=this.pending.get(msg.id);this.pending.delete(msg.id);msg.error?p.reject(new Error(msg.error.message)):p.resolve(msg.result??{});}});}
   send(method,params={},sessionId){const id=this.nextId++;return new Promise((resolve,reject)=>{this.pending.set(id,{resolve,reject});this.socket.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));setTimeout(()=>{if(this.pending.has(id)){this.pending.delete(id);reject(new Error(`DevTools command timed out: ${method}`));}},30000).unref?.();});}
@@ -37,8 +46,13 @@ async function startChromium(){
   try{
     const version=await waitFor(async()=>{if(proc.exitCode!==null)throw new Error(`Chromium exited: ${stderr}`);const r=await fetch(`http://127.0.0.1:${port}/json/version`);return r.ok?r.json():null;});
     const socket=new WebSocket(version.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
-    const client=new CDPClient(socket);return{proc,profile,client,close:async()=>{socket.close();proc.kill('SIGTERM');await new Promise(r=>setTimeout(r,150));fs.rmSync(profile,{recursive:true,force:true});}};
-  }catch(e){proc.kill('SIGTERM');fs.rmSync(profile,{recursive:true,force:true});throw e;}
+    const client=new CDPClient(socket);return{proc,profile,client,close:async()=>{
+      try{socket.close();}catch{}
+      try{proc.kill('SIGTERM');}catch{}
+      await new Promise(r=>setTimeout(r,300));
+      try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch(err){console.warn(`Warning: could not remove temp Chrome profile ${profile}: ${err.message}`);}
+    }};
+  }catch(e){try{proc.kill('SIGTERM');}catch{} try{fs.rmSync(profile,{recursive:true,force:true,maxRetries:3,retryDelay:200});}catch{} throw e;}
 }
 async function buildAudioArgs({silentVideo,output,audio,music,soundEvents,planDir,duration}){
   const inputs=[silentVideo];if(audio)inputs.push(audio);if(music)inputs.push(music);
