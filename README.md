@@ -2,7 +2,9 @@
 
 A reusable, programmatic animated-video pipeline. ToonForge accepts a structured scene plan (JSON), optional narration, music, and sound effects, then renders an MP4. The renderer is independent of paid AI video-generation services.
 
-> **Prototype 0.1:** animated 2D cartoon characters staged inside perspective-projected 3D environments; procedural props; walking and mouth movement; moving cameras; scene transitions; timed captions; narration/music/SFX mixing; H.264 MP4 output. The current renderer is a lightweight **2.5D software renderer**: scene objects are modelled in 3D coordinates and perspective-projected by Canvas 2D. It is not yet a full Three.js mesh renderer. This keeps the initial engine deterministic and runnable on CPU-only runners.
+> **Prototype 0.1+:** animated 2D cartoon characters staged inside perspective-projected 3D environments; procedural props; walking and mouth movement; moving cameras; scene transitions; timed captions; narration/music/SFX mixing; H.264 MP4 output. 
+>
+> **Renderers:** `--renderer 2d` (default) is the original lightweight 2.5D Canvas renderer. `--renderer three` is an early Three.js WebGL backend for real 3D environments (procedural geometry, lights/shadows/fog/camera) with a 2D character/caption overlay; it keeps the same scene-plan contract so styles/backends can evolve without changing scene JSON. Target visual direction is RicksClips-style (2D cartoon characters in 3D environments), but styles are intended to be swappable presets.
 
 ## Requirements
 
@@ -24,6 +26,12 @@ The demo renders a 6-second vertical clip at 540×960 and 24 fps. To render a la
 
 ```bash
 npm run render -- examples/demo.json --format 16:9 --out out/demo-landscape.mp4
+```
+
+To try the early Three.js 3D-environment backend (same scene plan):
+
+```bash
+npm run render -- examples/demo.json --renderer three --out out/demo-three.mp4
 ```
 
 Add your recorded voiceover:
@@ -56,7 +64,8 @@ The scene-plan contract is deliberately independent of the renderer. A full Thre
 ## Current limitations
 
 - Scripts are not yet automatically converted into scene plans. For now, create or edit the JSON scene plan.
-- The renderer is 2.5D perspective projection, not a full skeletal 3D animation engine. Characters are vector-drawn 2D figures; complex interaction, true 3D occlusion, and deforming rigs are later milestones.
+- `--renderer three` is an early hybrid backend (real 3D environment + 2D character overlay), not a full skeletal 3D animation engine. Characters are vector-drawn 2D figures; complex interaction, true 3D occlusion, and deforming rigs are later milestones.
+- Visual style is not yet a full preset system; RicksClips-style is the target direction and style swapping is planned (keep scene-plan contract stable).
 - Voiceover is muxed into the final video. Caption and mouth timings are supplied explicitly in scene JSON; automatic transcription/word alignment is not implemented yet.
 - Rendering is sequential in this first prototype. Chunked long-form rendering and stitching will be added after benchmark data is collected.
 

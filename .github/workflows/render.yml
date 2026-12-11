@@ -13,6 +13,12 @@ on:
         type: choice
         options: ['9:16', '16:9']
         default: '9:16'
+      renderer:
+        description: Render backend (2d fallback or three.js 3D environment)
+        required: true
+        type: choice
+        options: ['2d', 'three']
+        default: '2d'
       audio:
         description: Optional path to your narration audio committed to this private repository
         required: false
@@ -33,11 +39,13 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: browser-actions/setup-chrome@v2
         id: chrome
         with:
@@ -53,11 +61,12 @@ jobs:
           CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
           PLAN_PATH: ${{ inputs.plan }}
           OUTPUT_FORMAT: ${{ inputs.format }}
+          RENDERER: ${{ inputs.renderer }}
           AUDIO_PATH: ${{ inputs.audio }}
           MUSIC_PATH: ${{ inputs.music }}
           OUTPUT_PATH: out/toonforge-${{ github.run_number }}.mp4
         run: |
-          args=("$PLAN_PATH" --format "$OUTPUT_FORMAT" --out "$OUTPUT_PATH")
+          args=("$PLAN_PATH" --format "$OUTPUT_FORMAT" --renderer "$RENDERER" --out "$OUTPUT_PATH")
           if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
           if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
           node src/render.mjs "${args[@]}"

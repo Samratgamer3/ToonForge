@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import net from 'node:net';
+import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildTimeline } from './scene-plan.mjs';
@@ -17,6 +18,25 @@ function parseArgs(argv){
     const key=arg.slice(2);if(['keep-frames','help'].includes(key))out[key]=true;
     else{if(!argv[i+1]||argv[i+1].startsWith('--'))throw new Error(`Missing value for --${key}`);out[key]=argv[++i];}
   }return out;
+}
+
+async function startStaticServer(rootDir){
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url || '/', 'http://127.0.0.1');
+    const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+    const file = path.resolve(rootDir, rel);
+    if (!file.startsWith(path.resolve(rootDir))) { res.statusCode = 403; res.end('forbidden'); return; }
+    fs.readFile(file, (err, data) => {
+      if (err) { res.statusCode = 404; res.end('not found'); return; }
+      const ext = path.extname(file).toLowerCase();
+      const type = ext === '.js' || ext === '.mjs' ? 'text/javascript' : ext === '.html' ? 'text/html' : ext === '.json' ? 'application/json' : 'application/octet-stream';
+      res.setHeader('Content-Type', type);
+      res.end(data);
+    });
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const port = server.address().port;
+  return { port, close: () => new Promise(r => server.close(() => r())) };
 }
 function run(command,args){const r=spawnSync(command,args,{encoding:'utf8'});if(r.error)throw r.error;if(r.status!==0)throw new Error(`${command} failed (${r.status}):\n${r.stderr||r.stdout}`);return r.stdout.trim();}
 function dimensionsForFormat(format,plan){
@@ -67,15 +87,35 @@ async function buildAudioArgs({silentVideo,output,audio,music,soundEvents,planDi
   args.push('-filter_complex',filters.join(';'),'-map','0:v:0','-map','[aout]','-c:v','copy','-c:a','aac','-b:a','192k','-t',duration.toFixed(3),'-movflags','+faststart',output);return args;
 }
 async function main(){
-  const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--keep-frames]');process.exit(args.help?0:1);}
+  const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--renderer 2d|three] [--keep-frames]');process.exit(args.help?0:1);}
   const planPath=path.resolve(args.input),plan=JSON.parse(fs.readFileSync(planPath,'utf8')),timeline=buildTimeline(plan);const[width,height]=dimensionsForFormat(args.format,timeline);timeline.width=width;timeline.height=height;
+  const rendererName = (args.renderer ?? '2d').toLowerCase();
+  if (!['2d','three'].includes(rendererName)) throw new Error('--renderer must be 2d or three');
   const fps=timeline.fps,totalFrames=Math.ceil(timeline.duration*fps),output=path.resolve(args.out??`out/${path.basename(planPath,path.extname(planPath))}.mp4`),audio=args.audio?path.resolve(args.audio):null,music=args.music?path.resolve(args.music):null;
   for(const input of[audio,music].filter(Boolean))if(!fs.existsSync(input))throw new Error(`Audio file not found: ${input}`);
-  run('ffmpeg',['-version']);fs.mkdirSync(path.dirname(output),{recursive:true});const tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-frames-')),silentVideo=path.join(tempDir,'silent.mp4');let chrome;
+  run('ffmpeg',['-version']);fs.mkdirSync(path.dirname(output),{recursive:true});const tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-frames-')),silentVideo=path.join(tempDir,'silent.mp4');let chrome;let staticServer;
   try{
     chrome=await startChromium();const tab=await chrome.client.send('Target.createTarget',{url:'about:blank'});const attach=await chrome.client.send('Target.attachToTarget',{targetId:tab.targetId,flatten:true}),sid=attach.sessionId;
     await chrome.client.send('Page.enable',{},sid);await chrome.client.send('Runtime.enable',{},sid);await chrome.client.send('Log.enable',{},sid);await chrome.client.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sid);
-    const encoded=Buffer.from(JSON.stringify(timeline),'utf8').toString('base64');await chrome.client.send('Page.navigate',{url:'about:blank'},sid);const frameTree=await chrome.client.send('Page.getFrameTree',{},sid);const frameId=frameTree.frameTree.frame.id;let html=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');const moduleSource=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.mjs'),'utf8');html=html.replace('<script type="module" src="renderer.mjs"></script>',`<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script><script type="module">${moduleSource}\n</script>`);await chrome.client.send('Page.setDocumentContent',{frameId,html},sid);
+    const encoded=Buffer.from(JSON.stringify(timeline),'utf8').toString('base64');
+    await chrome.client.send('Page.navigate',{url:'about:blank'},sid);
+    const frameTree=await chrome.client.send('Page.getFrameTree',{},sid);
+    const frameId=frameTree.frameTree.frame.id;
+    let html;
+    if (rendererName === 'three') {
+      staticServer = await startStaticServer(PROJECT_ROOT);
+      const base = `http://127.0.0.1:${staticServer.port}`;
+      const template = fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer-three.html'),'utf8');
+      html = template
+        .replace('<script type="importmap">', `<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script>\n  <script type="importmap">`)
+        .replace('"three": "./vendor/three.module.js"', `"three": "${base}/src/vendor/three.module.js"`)
+        .replace('src="renderer-three.mjs"', `src="${base}/src/renderer-three.mjs"`);
+    } else {
+      html=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');
+      const moduleSource=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.mjs'),'utf8');
+      html=html.replace('<script type="module" src="renderer.mjs"></script>',`<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script><script type="module">${moduleSource}\n</script>`);
+    }
+    await chrome.client.send('Page.setDocumentContent',{frameId,html},sid);
     try{await waitFor(async()=>{const res=await chrome.client.send('Runtime.evaluate',{expression:'window.toonforgeReady === true',returnByValue:true},sid);return res.result?.value===true;});}catch(error){const debug=await chrome.client.send('Runtime.evaluate',{expression:'JSON.stringify({href:location.href,ready:document.readyState,title:document.title,body:document.body?.innerText,renderer:typeof window.renderFrame,readyFlag:window.toonforgeReady})',returnByValue:true},sid).catch(e=>({result:{value:e.message}}));console.error('Renderer load diagnostic:',debug.result?.value);throw error;}
     console.log(`Rendering ${totalFrames} frames at ${width}x${height}, ${fps} fps (${timeline.duration.toFixed(2)} s)`);
     for(let frame=0;frame<totalFrames;frame++){
@@ -90,6 +130,10 @@ async function main(){
     run('ffmpeg',await buildAudioArgs({silentVideo,output,audio,music,soundEvents,planDir:path.dirname(planPath),duration:timeline.duration}));
     console.log(`\nVideo ready: ${output}`);console.log(run('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',output]));
     if(args['keep-frames'])console.log(`Frames retained at ${tempDir}`);else fs.rmSync(tempDir,{recursive:true,force:true});
-  }finally{if(chrome)await chrome.close().catch(()=>{});if(!args['keep-frames']&&fs.existsSync(tempDir))fs.rmSync(tempDir,{recursive:true,force:true});}
+  }finally{
+    if(staticServer) await staticServer.close().catch(()=>{});
+    if(chrome)await chrome.close().catch(()=>{});
+    if(!args['keep-frames']&&fs.existsSync(tempDir))fs.rmSync(tempDir,{recursive:true,force:true});
+  }
 }
 main().catch(e=>{console.error(e.stack??e);process.exit(1);});
