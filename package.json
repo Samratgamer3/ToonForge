@@ -8,8 +8,11 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "render": "node src/render.mjs",
-    "plan": "node src/script-to-plan-cli.mjs",
+    "render:parallel": "node scripts/render-parallel.mjs",
     "render:chunked": "node src/render-chunked.mjs",
+    "stitch": "node src/stitch-frames.mjs",
+    "plan": "node src/script-to-plan-cli.mjs",
+    "validate": "node scripts/validate-plan.mjs",
     "check": "node scripts/check-env.mjs",
     "test": "node --test"
   }

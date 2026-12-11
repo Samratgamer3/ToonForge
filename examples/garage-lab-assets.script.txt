@@ -1,0 +1,19 @@
+STYLE: rickclips
+Title: Router Portal Incident
+
+SCENE 1 (0:00 - 0:06)
+Background: assets/backdrops/garage-lab.svg
+Visual Prompt: Wide shot in a cluttered garage lab. A glowing green portal hovers beside a workbench with an old TV and a router.
+Characters: Rick (scientist), Morty (teen)
+Sprite: portal = assets/sprites/portal-swirl.svg height 2.9
+Character Sprite: Rick = assets/sprites/character-scientist.svg
+Dialogue:
+Rick (excited): Morty, the portal buffer overflowed into the Wi-Fi!
+Morty: Aw geez Rick, is that why the TV is showing ancient dimension cable?
+
+SCENE 2 (0:06 - 0:11)
+Visual Prompt: Medium tight shot near the workbench. A flask bubbles next to the router and TV screen.
+Characters: Rick (scientist), Morty (teen)
+Dialogue:
+Rick: Precisely! Unplug the router before the timeline drops to 240p!
+Morty: I tried, but it asked for admin permissions!

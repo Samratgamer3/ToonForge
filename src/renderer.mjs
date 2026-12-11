@@ -1,5 +1,6 @@
 import { resolveStyle } from './styles.mjs';
 import { drawCharacter2D, drawCaption2D } from './character-2d.mjs';
+import { collectImageAssets, preloadImages, imageFor, drawCover, drawBillboard } from './asset-loader.mjs';
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
 const params = new URLSearchParams(location.search);
@@ -8,6 +9,7 @@ const planBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
 const plan = JSON.parse(new TextDecoder().decode(planBytes));
 const timeline = buildTimeline(plan);
 const style = resolveStyle(plan);
+const assetImages = await preloadImages(collectImageAssets(plan));
 const canvas = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 const captionFont = '800 46px system-ui, sans-serif';
@@ -122,16 +124,41 @@ function addProp(faces,prop){
     cylinder(faces,x,y,z,.045,1.5,'#55504a',7);box(faces,x,y+1.72,z,1,.55,.1,prop.color??'#34566d');
   }else if(prop.type==='table'){
     box(faces,x,y+.8,z,1.5,.14,.9,'#8b5e3d');for(const dx of [-.62,.62])for(const dz of [-.32,.32])box(faces,x+dx,y+.4,z+dz,.1,.8,.1,'#765035');
+  }else if(prop.type==='portal'){
+    const c=prop.color??'#58f7a8';
+    box(faces,x,y+1.35,z,1.7,2.7,.16,shade(c,.45));
+    pushFace(faces,[V(x-.66,y+.18,z+.09),V(x+.66,y+.18,z+.09),V(x+.66,y+2.46,z+.09),V(x-.66,y+2.46,z+.09)],c,V(0,0,1));
+    pushFace(faces,[V(x-.34,y+.52,z+.1),V(x+.34,y+.52,z+.1),V(x+.34,y+2.08,z+.1),V(x-.34,y+2.08,z+.1)],shade(c,1.28),V(0,0,1));
+  }else if(prop.type==='router'){
+    box(faces,x,y+.11,z,.52,.18,.32,'#262b33');
+    for(const dx of [-.16,.16])cylinder(faces,x+dx,y+.2,z-.03,.018,.38,'#262b33',5);
+    pushFace(faces,[V(x-.2,y+.08,z+.161),V(x-.14,y+.08,z+.161),V(x-.14,y+.13,z+.161),V(x-.2,y+.13,z+.161)],'#70ff9a',V(0,0,1));
+    pushFace(faces,[V(x-.05,y+.08,z+.161),V(x+.01,y+.08,z+.161),V(x+.01,y+.13,z+.161),V(x-.05,y+.13,z+.161)],'#ffd166',V(0,0,1));
+  }else if(prop.type==='flask'){
+    cylinder(faces,x,y+.06,z,.24,.42,'#b7e4f2',10);
+    cylinder(faces,x,y+.06,z,.2,.2,'#6be2b0',10);
+    cylinder(faces,x,y+.48,z,.08,.3,'#b7e4f2',8);
+  }else if(prop.type==='tv'){
+    box(faces,x,y+.4,z,.95,.62,.16,'#22262c');
+    pushFace(faces,[V(x-.4,y+.14,z+.081),V(x+.4,y+.14,z+.081),V(x+.4,y+.66,z+.081),V(x-.4,y+.66,z+.081)],prop.color??'#7fd4ff',V(0,0,1));
+    for(const dx of [-.2,.2])box(faces,x+dx,y+.03,z,.08,.06,.08,'#15181c');
+  }else if(prop.type==='desk'){
+    box(faces,x,y+.78,z,1.6,.1,.8,prop.color??'#8b5e3d');
+    for(const dx of [-.66,.66])box(faces,x+dx,y+.39,z,.09,.78,.72,shade(prop.color??'#8b5e3d',.72));
+    box(faces,x,y+1.3,z-.34,1.6,.9,.08,shade(prop.color??'#8b5e3d',1.12));
   }else box(faces,x,y+.35,z,.7,.7,.7,prop.color??'#bd8450');
 }
 const prepared=timeline.scenes.map(scene=>{
-  const faces=[];addEnvironment(faces,scene);(scene.props??[]).forEach(p=>addProp(faces,p));
-  return {data:scene,faces};
+  for(const character of scene.characters??[]) character.spriteImage=imageFor(assetImages,character.sprite);
+  for(const prop of scene.props??[]) prop.spriteImage=imageFor(assetImages,prop.sprite);
+  const envFaces=[];addEnvironment(envFaces,scene);
+  const propFaces=[];(scene.props??[]).filter(p=>!p.spriteImage).forEach(p=>addProp(propFaces,p));
+  return {data:scene,envFaces,propFaces,backgroundImage:imageFor(assetImages,scene.environment?.background)};
 });
 
-function drawWorld(scene, camera){
+function drawWorld(faces, camera, propSprites){
   const projected=[];
-  for(const face of scene.faces){
+  for(const face of faces){
     const points=face.points.map(p=>project(p,camera));
     if(points.some(p=>!p))continue;
     const depth=points.reduce((sum,p)=>sum+p.depth,0)/points.length;
@@ -139,8 +166,15 @@ function drawWorld(scene, camera){
     const factor=.62+Math.max(0,dot(norm(face.normal),light))*.55;
     projected.push({points,color:shade(face.color,factor),depth});
   }
+  for(const prop of propSprites){
+    const [x,y,z]=prop.position??[0,0,-1];
+    const p=project(V(x,y,z),camera);
+    if(!p)continue;
+    projected.push({sprite:prop.spriteImage,projected:p,worldHeight:prop.worldHeight??prop.scale??2.4,depth:p.depth});
+  }
   projected.sort((a,b)=>b.depth-a.depth);
   for(const p of projected){
+    if(p.sprite){ drawBillboard(ctx,p.sprite,p.projected,p.worldHeight); continue; }
     ctx.beginPath();ctx.moveTo(p.points[0].x,p.points[0].y);for(let i=1;i<p.points.length;i++)ctx.lineTo(p.points[i].x,p.points[i].y);
     ctx.closePath();ctx.fillStyle=p.color;ctx.fill();ctx.strokeStyle='rgba(20,26,30,.11)';ctx.lineWidth=1;ctx.stroke();
   }
@@ -171,7 +205,9 @@ function renderFrame(time){
   const sky=hexRgb(d.environment?.sky??'#9aaeb8');
   const gradient=ctx.createLinearGradient(0,0,0,canvas.height);gradient.addColorStop(0,shade(sky,1.08));gradient.addColorStop(.66,shade(sky,.86));gradient.addColorStop(1,shade(sky,.65));
   ctx.fillStyle=gradient;ctx.fillRect(0,0,canvas.width,canvas.height);
-  drawWorld(scene,camera);
+  if(scene.backgroundImage)drawCover(ctx,scene.backgroundImage,canvas.width,canvas.height);
+  const propSprites=(d.props??[]).filter(p=>p.spriteImage);
+  drawWorld(scene.backgroundImage?scene.propFaces:[...scene.envFaces,...scene.propFaces],camera,propSprites);
   const caption=(d.captions??[]).find(c=>local>=Number(c.start)&&local<Number(c.end));
   d.characters?.forEach(character=>drawCharacter(character,local,t,camera,caption));
   drawCaption(caption);

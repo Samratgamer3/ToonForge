@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2c5c55"/>
+      <stop offset="0.55" stop-color="#4d867b"/>
+      <stop offset="1" stop-color="#6fa79a"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d7b78"/>
+      <stop offset="1" stop-color="#4d4c4b"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a8" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffb84d" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff4ce"/>
+      <stop offset="1" stop-color="#ffcf6a"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1080" height="1920" fill="url(#wall)"/>
+  <rect y="1280" width="1080" height="640" fill="url(#floor)"/>
+
+  <!-- floor perspective -->
+  <g stroke="#3b3a39" stroke-width="6" opacity="0.55">
+    <path d="M120 1920 L455 1280"/>
+    <path d="M360 1920 L500 1280"/>
+    <path d="M720 1920 L580 1280"/>
+    <path d="M960 1920 L625 1280"/>
+    <path d="M0 1430 H1080"/>
+    <path d="M0 1600 H1080"/>
+    <path d="M0 1780 H1080"/>
+  </g>
+
+  <!-- back wall panels -->
+  <g stroke="#1f3e39" stroke-width="8" fill="none" opacity="0.9">
+    <rect x="60" y="120" width="960" height="1120" rx="10" fill="none"/>
+    <path d="M60 760 H1020"/>
+    <path d="M600 120 V760"/>
+  </g>
+
+  <!-- window with night sky -->
+  <g>
+    <rect x="660" y="210" width="280" height="360" rx="10" fill="#12263f" stroke="#d8c9a5" stroke-width="16"/>
+    <rect x="676" y="226" width="248" height="328" fill="#183a5c"/>
+    <circle cx="760" cy="320" r="34" fill="#f4e8bd"/>
+    <circle cx="748" cy="310" r="34" fill="#183a5c"/>
+    <g fill="#dce8f2">
+      <circle cx="830" cy="280" r="4"/><circle cx="870" cy="360" r="3"/>
+      <circle cx="720" cy="420" r="3"/><circle cx="880" cy="470" r="4"/>
+    </g>
+    <path d="M746 226 V554 M826 226 V554 M676 390 H924" stroke="#d8c9a5" stroke-width="10"/>
+  </g>
+
+  <!-- shelves -->
+  <g>
+    <rect x="90" y="260" width="470" height="26" rx="6" fill="#6b4a2f" stroke="#241a12" stroke-width="8"/>
+    <rect x="90" y="520" width="470" height="26" rx="6" fill="#6b4a2f" stroke="#241a12" stroke-width="8"/>
+    <rect x="110" y="190" width="54" height="70" rx="6" fill="#8fc7b2" stroke="#241a12" stroke-width="7"/>
+    <rect x="180" y="170" width="44" height="90" rx="6" fill="#e0b56a" stroke="#241a12" stroke-width="7"/>
+    <rect x="240" y="200" width="62" height="60" rx="6" fill="#c46a5a" stroke="#241a12" stroke-width="7"/>
+    <rect x="320" y="180" width="50" height="80" rx="8" fill="#9d8ad8" stroke="#241a12" stroke-width="7"/>
+    <rect x="400" y="205" width="70" height="55" rx="6" fill="#79b4c9" stroke="#241a12" stroke-width="7"/>
+    <rect x="120" y="450" width="96" height="70" rx="6" fill="#d8c9a5" stroke="#241a12" stroke-width="7"/>
+    <rect x="250" y="430" width="70" height="90" rx="6" fill="#8fc7b2" stroke="#241a12" stroke-width="7"/>
+    <rect x="350" y="455" width="110" height="65" rx="6" fill="#c46a5a" stroke="#241a12" stroke-width="7"/>
+  </g>
+
+  <!-- wall pipes and cables -->
+  <g stroke="#24443f" stroke-width="14" fill="none" stroke-linecap="round">
+    <path d="M80 180 V1180 H260"/>
+    <path d="M180 180 V980"/>
+    <path d="M1010 240 V1080 H900"/>
+  </g>
+  <g fill="none" stroke="#d8c9a5" stroke-width="7" stroke-linecap="round">
+    <path d="M560 500 C640 560, 620 660, 540 720 S470 860, 540 920"/>
+    <path d="M570 500 C680 580, 660 700, 590 760"/>
+  </g>
+
+  <!-- poster -->
+  <g transform="rotate(-3 900 900)">
+    <rect x="840" y="800" width="220" height="280" fill="#e8d6a8" stroke="#241a12" stroke-width="10"/>
+    <path d="M870 1040 L920 880 L960 970 L1000 860 L1040 1040" fill="none" stroke="#c4553f" stroke-width="12" stroke-linejoin="round"/>
+    <circle cx="960" cy="860" r="18" fill="#e0b56a"/>
+    <rect x="870" y="1050" width="150" height="10" fill="#241a12"/>
+  </g>
+
+  <!-- workbench -->
+  <g>
+    <rect x="120" y="1030" width="620" height="40" rx="8" fill="#8a5a35" stroke="#241a12" stroke-width="10"/>
+    <rect x="140" y="1070" width="34" height="240" fill="#6b4a2f" stroke="#241a12" stroke-width="8"/>
+    <rect x="686" y="1070" width="34" height="240" fill="#6b4a2f" stroke="#241a12" stroke-width="8"/>
+    <rect x="150" y="1150" width="560" height="24" fill="#6b4a2f" stroke="#241a12" stroke-width="7"/>
+    <!-- toolbox -->
+    <rect x="200" y="940" width="150" height="90" rx="8" fill="#c4553f" stroke="#241a12" stroke-width="9"/>
+    <rect x="250" y="912" width="50" height="30" rx="8" fill="none" stroke="#241a12" stroke-width="9"/>
+    <path d="M210 980 H340" stroke="#241a12" stroke-width="6"/>
+    <!-- monitor / terminal -->
+    <rect x="400" y="900" width="250" height="130" rx="10" fill="#20262b" stroke="#241a12" stroke-width="10"/>
+    <rect x="420" y="918" width="210" height="94" rx="4" fill="#71e3b4" opacity="0.85"/>
+    <path d="M440 940 H590 M440 964 H560 M440 988 H610" stroke="#20443a" stroke-width="7"/>
+    <rect x="500" y="1030" width="50" height="26" fill="#20262b" stroke="#241a12" stroke-width="8"/>
+  </g>
+
+  <!-- hanging lamp -->
+  <g>
+    <path d="M300 0 V180" stroke="#1c1a18" stroke-width="10"/>
+    <path d="M240 260 Q300 160 360 260 Z" fill="#3c4a4d" stroke="#1c1a18" stroke-width="10"/>
+    <circle cx="300" cy="268" r="36" fill="url(#lamp)"/>
+    <path d="M240 270 L120 520 L480 520 L360 270 Z" fill="url(#glow)" opacity="0.35"/>
+  </g>
+
+  <!-- crates -->
+  <g>
+    <rect x="780" y="1150" width="180" height="150" fill="#8a5a35" stroke="#241a12" stroke-width="10"/>
+    <path d="M780 1210 H960 M840 1150 V1300" stroke="#241a12" stroke-width="9"/>
+    <rect x="840" y="1080" width="130" height="70" fill="#a06a3f" stroke="#241a12" stroke-width="9"/>
+  </g>
+
+  <!-- vignette -->
+  <rect width="1080" height="1920" fill="none" stroke="#0d1a18" stroke-width="60" opacity="0.35"/>
+</svg>

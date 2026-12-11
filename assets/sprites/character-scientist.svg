@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000" width="600" height="1000">
+  <!-- Cartoon scientist sprite (RicksClips-inspired bold outline) -->
+  <g stroke="#1a1412" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+    <!-- legs -->
+    <path d="M245 670 L225 940" stroke-width="46"/>
+    <path d="M355 670 L375 940" stroke-width="46"/>
+    <path d="M245 670 L225 940" stroke="#42516b" stroke-width="28"/>
+    <path d="M355 670 L375 940" stroke="#42516b" stroke-width="28"/>
+    <!-- shoes -->
+    <ellipse cx="215" cy="952" rx="46" ry="20" fill="#23242b"/>
+    <ellipse cx="385" cy="952" rx="46" ry="20" fill="#23242b"/>
+
+    <!-- arms -->
+    <path d="M200 430 L125 560" stroke-width="42"/>
+    <path d="M400 430 L485 480" stroke-width="42"/>
+    <path d="M200 430 L125 560" stroke="#e9f2f4" stroke-width="24"/>
+    <path d="M400 430 L485 480" stroke="#e9f2f4" stroke-width="24"/>
+    <circle cx="122" cy="565" r="24" fill="#f1dfcf"/>
+    <circle cx="490" cy="482" r="24" fill="#f1dfcf"/>
+
+    <!-- lab coat torso -->
+    <path d="M205 385 L395 385 L418 710 L182 710 Z" fill="#eef4f6"/>
+    <path d="M275 385 L325 385 L312 695 L288 695 Z" fill="#68b6c2" stroke-width="10"/>
+    <!-- lapel -->
+    <path d="M245 385 L285 480 L235 470 Z" fill="#d9e5e8" stroke-width="10"/>
+    <path d="M355 385 L315 480 L365 470 Z" fill="#d9e5e8" stroke-width="10"/>
+
+    <!-- neck -->
+    <rect x="275" y="340" width="50" height="55" fill="#f1dfcf"/>
+
+    <!-- spiky hair behind -->
+    <path d="M180 230 L130 140 L215 160 L235 55 L300 130 L365 55 L385 160 L470 140 L420 230 Z" fill="#b9d6e8"/>
+
+    <!-- head -->
+    <ellipse cx="300" cy="240" rx="108" ry="122" fill="#f1dfcf"/>
+
+    <!-- unibrow -->
+    <path d="M225 182 Q300 164 375 182" fill="none" stroke="#8aa8bd" stroke-width="16"/>
+
+    <!-- eyes -->
+    <ellipse cx="255" cy="222" rx="28" ry="30" fill="#ffffff" stroke-width="10"/>
+    <ellipse cx="345" cy="222" rx="28" ry="30" fill="#ffffff" stroke-width="10"/>
+    <circle cx="258" cy="222" r="8" fill="#17171b" stroke="none"/>
+    <circle cx="342" cy="222" r="8" fill="#17171b" stroke="none"/>
+
+    <!-- glasses bridge -->
+    <path d="M283 222 H317" fill="none" stroke-width="10"/>
+
+    <!-- nose & mouth -->
+    <path d="M296 242 Q314 256 296 270" fill="none" stroke-width="10"/>
+    <path d="M262 302 Q300 322 340 298" fill="none" stroke-width="11"/>
+  </g>
+</svg>

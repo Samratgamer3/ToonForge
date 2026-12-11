@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { resolveStyle } from './styles.mjs';
 import { drawCharacter2D, drawCaption2D } from './character-2d.mjs';
+import { collectImageAssets, preloadImages, imageFor } from './asset-loader.mjs';
 
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
@@ -9,6 +10,15 @@ const planBytes = Uint8Array.from(binary, char => char.charCodeAt(0));
 const plan = JSON.parse(new TextDecoder().decode(planBytes));
 const timeline = buildTimeline(plan);
 const style = resolveStyle(plan);
+const assetImages = await preloadImages(collectImageAssets(plan));
+const imageTexture = image => {
+  const texture = new THREE.Texture(image);
+  texture.needsUpdate = true;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+};
+const assetTextures = new Map([...assetImages].map(([path, image]) => [path, imageTexture(image)]));
+for (const s of timeline.scenes) for (const c of s.characters ?? []) c.spriteImage = imageFor(assetImages, c.sprite);
 
 const webgl = document.querySelector('#stage3d');
 const overlay = document.querySelector('#stage2d');
@@ -61,6 +71,16 @@ function addTree(group,x,z,scale=1){
 
 function addProp(group, prop){
   const [x,y,z]=prop.position??[0,0,-1];
+  const spriteTexture = prop.sprite ? imageFor(assetTextures, prop.sprite) : null;
+  if (spriteTexture) {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTexture, transparent: true, depthWrite: false }));
+    const image = spriteTexture.image;
+    const h = prop.worldHeight ?? prop.scale ?? 2.4;
+    sprite.scale.set(h * (image.width / image.height), h, 1);
+    sprite.position.set(x, y + h/2, z);
+    group.add(sprite);
+    return;
+  }
   if(prop.type==='crate'){
     const b=box(1,.86,.86, prop.color??'#987044'); b.position.set(x,y+.43,z); group.add(b);
     const s1=box(1.04,.08,.07,'#57402d'); s1.position.set(x,y+.2,z+.445); group.add(s1);
@@ -82,6 +102,30 @@ function addProp(group, prop){
   } else if(prop.type==='table'){
     const top=box(1.5,.14,.9,'#8b5e3d'); top.position.set(x,y+.8,z); group.add(top);
     for(const dx of [-.62,.62]) for(const dz of [-.32,.32]){ const leg=box(.1,.8,.1,'#765035'); leg.position.set(x+dx,y+.4,z+dz); group.add(leg); }
+  } else if(prop.type==='portal'){
+    const c=prop.color??'#58f7a8';
+    const frame=box(1.7,2.7,.16,c); frame.position.set(x,y+1.35,z); group.add(frame);
+    const glow=box(1.32,2.28,.06,c,{emissive:c,emissiveIntensity:1.1,roughness:0.25}); glow.position.set(x,y+1.35,z+.09); group.add(glow);
+    const core=box(.68,1.56,.04,'#eafff2',{emissive:'#eafff2',emissiveIntensity:1.4,roughness:0.2,transparent:true,opacity:0.8}); core.position.set(x,y+1.3,z+.13); group.add(core);
+    const light=new THREE.PointLight(c, 2.2, 9); light.position.set(x,y+1.4,z+.4); group.add(light);
+  } else if(prop.type==='router'){
+    const body=box(.52,.18,.32,'#262b33'); body.position.set(x,y+.11,z); group.add(body);
+    for(const dx of [-.16,.16]){ const ant=cyl(.018,.018,.38,'#262b33'); ant.position.set(x+dx,y+.39,z-.03); group.add(ant); }
+    for(const [dx,color] of [[-.2,'#70ff9a'],[-.05,'#ffd166']]){
+      const led=box(.06,.05,.02,color,{emissive:color,emissiveIntensity:1.4,roughness:0.3}); led.position.set(x+dx,y+.105,z+.165); group.add(led);
+    }
+  } else if(prop.type==='flask'){
+    const glass=cyl(.24,.24,.42,'#b7e4f2',{transparent:true,opacity:0.55,roughness:0.15,metalness:0.05}); glass.position.set(x,y+.27,z); group.add(glass);
+    const liquid=cyl(.2,.2,.2,'#6be2b0',{emissive:'#6be2b0',emissiveIntensity:0.45,roughness:0.3}); liquid.position.set(x,y+.16,z); group.add(liquid);
+    const neck=cyl(.08,.08,.3,'#b7e4f2',{transparent:true,opacity:0.55,roughness:0.15}); neck.position.set(x,y+.63,z); group.add(neck);
+  } else if(prop.type==='tv'){
+    const body=box(.95,.62,.16,'#22262c'); body.position.set(x,y+.4,z); group.add(body);
+    const screen=box(.8,.52,.02,prop.color??'#7fd4ff',{emissive:prop.color??'#7fd4ff',emissiveIntensity:0.9,roughness:0.3}); screen.position.set(x,y+.4,z+.09); group.add(screen);
+    for(const dx of [-.2,.2]){ const foot=box(.08,.06,.08,'#15181c'); foot.position.set(x+dx,y+.03,z); group.add(foot); }
+  } else if(prop.type==='desk'){
+    const top=box(1.6,.1,.8,prop.color??'#8b5e3d'); top.position.set(x,y+.78,z); group.add(top);
+    for(const dx of [-.66,.66]){ const panel=box(.09,.78,.72,prop.color??'#8b5e3d'); panel.position.set(x+dx,y+.39,z); group.add(panel); }
+    const back=box(1.6,.9,.08,prop.color??'#8b5e3d'); back.position.set(x,y+1.3,z-.34); group.add(back);
   } else {
     const b=box(.7,.7,.7,prop.color??'#bd8450'); b.position.set(x,y+.35,z); group.add(b);
   }
@@ -90,6 +134,13 @@ function addProp(group, prop){
 function buildEnvironment(sceneData){
   const group = new THREE.Group();
   const env = sceneData.environment ?? {};
+  const background = imageFor(assetTextures, env.background);
+  if (background) {
+    group.userData.background = background;
+    // External backdrop replaces the procedural set; props still layer in 3D.
+    (sceneData.props ?? []).forEach(p => addProp(group, p));
+    return group;
+  }
   const groundColor = env.ground ?? '#858b78';
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(90,90), mat(groundColor,{roughness:1}));
   ground.rotation.x = -Math.PI/2;
@@ -194,8 +245,9 @@ function renderFrame(time){
   camera.updateProjectionMatrix();
 
   const sky = hex(d.environment?.sky ?? '#9aaeb8');
-  scene.background = new THREE.Color(sky);
-  scene.fog = new THREE.Fog(sky, 18, 55);
+  const background = sceneEntry.group.userData.background;
+  scene.background = background ?? new THREE.Color(sky);
+  scene.fog = background ? null : new THREE.Fog(sky, 18, 55);
 
   renderer.render(scene, camera);
 

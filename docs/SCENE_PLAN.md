@@ -62,13 +62,14 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `id` | Stable scene ID. |
 | `duration` | Scene duration in seconds. Must be greater than zero. |
 | `environment.type` | `forest`, `street`, `room`, or `studio` (default procedural outdoor set). `sky`, `ground`, and `wall` are colour overrides. |
+| `environment.background` | Optional image path (SVG/PNG/JPEG/WebP/GIF/AVIF) resolved from the repository root. Replaces the procedural set as a full-frame backdrop; props still layer in 3D. |
 | `camera.from`, `camera.to` | Camera position and look-at target as `[x,y,z]`. |
 | `camera.endFrom`, `camera.endTo` | Optional ending position and target for smooth movement. |
 | `camera.duration` | Seconds over which the camera travels. |
 | `camera.fov` | Vertical field of view in degrees; default 42. |
 | `camera.drift` | Optional small continuous camera drift. |
 | `characters` | Characters present in the scene. IDs are required. |
-| `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, and `table`. Each takes `position`; some accept `color` or `scale`. |
+| `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, `table`, `portal`, `router`, `flask`, `tv`, and `desk`. Each takes `position`; some accept `color`, `scale`, or `worldHeight`. A prop may instead set `sprite` (image path) to render as a depth-sorted billboard. |
 | `captions` | Relative scene-time intervals with `start`, `end`, and `text`. They are drawn near the bottom safe area. |
 | `sounds` | Relative scene-time cues: `time`, `file`, and optional `volume` (0-2). Sound files are mixed into the final MP4. |
 | `transition.duration` | Fade-to-dark duration at scene changes; default 0.2 seconds. |
@@ -86,7 +87,11 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `look` | Horizontal look direction (-1 to 1). |
 | `expression` | Face pose label; supported prototype values include `neutral`, `happy`, `curious`, `angry`, `sad`, `scared`, `excited`, `surprised`, and `sleepy`. |
 | `shirt`, `pants`, `skin`, `hairColor` | Appearance colours. |
-| `hair` | `none` to omit the hair cap; other values draw hair. |
+| `hair` / `hairStyle` | Hair shape: `short`, `spiky`, `long`, `bob`, or `none`. |
+| `accessory` | Optional: `glasses`, `antenna`, `headphones`, `beard`, `hat`, `cap`, or `none`. |
+| `accent` | Accessory colour. |
+| `sprite` | Optional character image path; replaces the vector character. |
+| `headScale`, `widthScale`, `heightScale` | Fine-tune the drawn proportions (default 1). |
 | `speech` | Array of `{ "start": seconds, "end": seconds }` intervals relative to the scene. Mouth movement is active only during these intervals. |
 | `speaking` | Optional boolean to keep the mouth active for the entire scene. `speech` intervals take precedence. |
 | `autoSpeak` | Set `false` to turn off fallback idle mouth motion when no explicit speaking setting is given. |

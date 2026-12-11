@@ -20,7 +20,6 @@ function parseArgs(argv){
     else{if(!argv[i+1]||argv[i+1].startsWith('--'))throw new Error(`Missing value for --${key}`);out[key]=argv[++i];}
   }return out;
 }
-
 async function startStaticServer(rootDir, routes = {}){
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
@@ -42,7 +41,13 @@ async function startStaticServer(rootDir, routes = {}){
     fs.readFile(file, (err, data) => {
       if (err) { console.error(`Static server 404: ${url.pathname} -> ${file}`); res.statusCode = 404; res.end('not found'); return; }
       const ext = path.extname(file).toLowerCase();
-      const type = ext === '.js' || ext === '.mjs' ? 'text/javascript' : ext === '.html' ? 'text/html' : ext === '.json' ? 'application/json' : 'application/octet-stream';
+      const types = {
+        '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json',
+        '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+        '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif',
+        '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
+      };
+      const type = types[ext] || 'application/octet-stream';
       res.setHeader('Content-Type', type);
       res.setHeader('Access-Control-Allow-Origin', '*');
       res.end(data);
@@ -94,6 +99,11 @@ async function main(){
   const rendererName = (args.renderer ?? '2d').toLowerCase();
   if (!['2d','three'].includes(rendererName)) throw new Error('--renderer must be 2d or three');
   const fps=timeline.fps,totalFrames=Math.ceil(timeline.duration*fps),output=path.resolve(args.out??`out/${path.basename(planPath,path.extname(planPath))}.mp4`),audio=args.audio?path.resolve(args.audio):null,music=args.music?path.resolve(args.music):null;
+  const frameStart=args['frame-start']!=null?Number(args['frame-start']):0;
+  const frameEnd=args['frame-end']!=null?Number(args['frame-end']):totalFrames;
+  if(!Number.isInteger(frameStart)||!Number.isInteger(frameEnd)||frameStart<0||frameEnd>totalFrames||frameEnd<=frameStart)throw new Error(`Invalid frame range [${frameStart}, ${frameEnd}) for ${totalFrames} total frames`);
+  const framesOnlyDir=args['frames-only']?path.resolve(args['frames-only']):null;
+  if(framesOnlyDir)fs.mkdirSync(framesOnlyDir,{recursive:true});
   for(const input of[audio,music].filter(Boolean))if(!fs.existsSync(input))throw new Error(`Audio file not found: ${input}`);
   run('ffmpeg',['-version']);fs.mkdirSync(path.dirname(output),{recursive:true});const tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-frames-')),silentVideo=path.join(tempDir,'silent.mp4');let chrome;let staticServer;
   try{
@@ -124,22 +134,27 @@ async function main(){
       }, { timeout: 10000, interval: 100 });
     }
     try{await waitFor(async()=>{const res=await chrome.client.send('Runtime.evaluate',{expression:'window.toonforgeReady === true',returnByValue:true},sid);return res.result?.value===true;});}catch(error){const debug=await chrome.client.send('Runtime.evaluate',{expression:'JSON.stringify({href:location.href,ready:document.readyState,title:document.title,body:document.body?.innerText,renderer:typeof window.renderFrame,readyFlag:window.toonforgeReady})',returnByValue:true},sid).catch(e=>({result:{value:e.message}}));console.error('Renderer load diagnostic:',debug.result?.value);throw error;}
-    console.log(`Rendering ${totalFrames} frames at ${width}x${height}, ${fps} fps (${timeline.duration.toFixed(2)} s)`);
-    for(let frame=0;frame<totalFrames;frame++){
+    console.log(`Rendering frames ${frameStart}-${frameEnd-1} of ${totalFrames} at ${width}x${height}, ${fps} fps (${timeline.duration.toFixed(2)} s)`);
+    const frameDir=framesOnlyDir??tempDir;
+    for(let frame=frameStart;frame<frameEnd;frame++){
       const seconds=frame/fps;const evalRes=await chrome.client.send('Runtime.evaluate',{expression:`window.renderFrame(${seconds})`,returnByValue:true},sid);if(evalRes.exceptionDetails)throw new Error(evalRes.exceptionDetails.text);
       const shot=await chrome.client.send('Page.captureScreenshot',{format:'png',fromSurface:true,captureBeyondViewport:false},sid);
-      fs.writeFileSync(path.join(tempDir,`frame_${String(frame).padStart(6,'0')}.png`),Buffer.from(shot.data,'base64'));
-      if((frame+1)%fps===0||frame===totalFrames-1)process.stdout.write(`\rFrames: ${frame+1}/${totalFrames}`);
+      fs.writeFileSync(path.join(frameDir,`frame_${String(frame).padStart(6,'0')}.png`),Buffer.from(shot.data,'base64'));
+      if((frame-frameStart+1)%fps===0||frame===frameEnd-1)process.stdout.write(`\rFrames: ${frame-frameStart+1}/${frameEnd-frameStart}`);
     }
     process.stdout.write('\n');await chrome.close();chrome=null;
-    run('ffmpeg',['-y','-framerate',String(fps),'-i',path.join(tempDir,'frame_%06d.png'),'-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',silentVideo]);
+    if(framesOnlyDir){
+      console.log(`Frames written to ${framesOnlyDir}`);
+      return;
+    }
+    run('ffmpeg',['-y','-framerate',String(fps),'-start_number',String(frameStart),'-i',path.join(tempDir,'frame_%06d.png'),'-an','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',silentVideo]);
     run('ffmpeg',await buildAudioArgs({silentVideo,output,audio,music,soundEvents:collectSoundEvents(plan),planDir:path.dirname(planPath),duration:timeline.duration}));
     console.log(`\nVideo ready: ${output}`);console.log(run('ffprobe',['-v','error','-show_entries','format=duration,size:stream=codec_name,width,height,r_frame_rate','-of','json',output]));
     if(args['keep-frames'])console.log(`Frames retained at ${tempDir}`);else fs.rmSync(tempDir,{recursive:true,force:true});
   }finally{
     if(staticServer) await staticServer.close().catch(()=>{});
     if(chrome)await chrome.close().catch(()=>{});
-    if(!args['keep-frames']&&fs.existsSync(tempDir))fs.rmSync(tempDir,{recursive:true,force:true});
+    if(!args['keep-frames']&&!framesOnlyDir&&fs.existsSync(tempDir))fs.rmSync(tempDir,{recursive:true,force:true});
   }
 }
 main().catch(e=>{console.error(e.stack??e);process.exit(1);});

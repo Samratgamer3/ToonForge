@@ -1,189 +1,208 @@
-import { buildTimeline } from './scene-plan.mjs';
+import { directScript } from './director.mjs';
 
-const PRESET_ENVS = {
-  garage: { type: 'room', sky: '#7db7a8', ground: '#7a7f86', wall: '#8ea39a' },
-  lab: { type: 'room', sky: '#7ab8c8', ground: '#7a8088', wall: '#9aaab2' },
-  street: { type: 'street', sky: '#9fb4c0', ground: '#858b78' },
-  forest: { type: 'forest', sky: '#8db3c7', ground: '#6f8a63' },
-  room: { type: 'room', sky: '#c9d7df', ground: '#8b8477', wall: '#b49c82' },
-  outdoor: { type: 'outdoor', sky: '#9cc2d8', ground: '#7f9a72' },
-};
-
-const CAMERA_PRESETS = {
-  wide: { from: [4.2, 3.0, 8.2], to: [0, 1.2, 0], endFrom: [3.6, 2.8, 7.6], endTo: [0, 1.2, 0], fov: 44 },
-  medium: { from: [2.8, 2.2, 6.2], to: [-0.1, 1.2, 0.1], endFrom: [2.3, 2.0, 5.4], endTo: [-0.2, 1.25, 0.1], fov: 42 },
-  tight: { from: [1.8, 1.9, 4.6], to: [-0.3, 1.35, 0.1], endFrom: [1.3, 1.8, 3.9], endTo: [-0.4, 1.4, 0.0], fov: 40 },
-  closeup: { from: [1.2, 1.8, 3.4], to: [-0.2, 1.45, 0.1], endFrom: [1.0, 1.75, 3.1], endTo: [-0.2, 1.45, 0.1], fov: 38 },
-};
-
-function pickEnv(location = 'room') {
-  const key = String(location).toLowerCase();
-  for (const [name, env] of Object.entries(PRESET_ENVS)) if (key.includes(name)) return structuredClone(env);
-  return structuredClone(PRESET_ENVS.room);
+/**
+ * Convert a script JSON object into a render scene plan.
+ * The deterministic director fills in characters, sets, props, blocking, shot choice,
+ * and acting when the script does not specify them. Explicit fields always win.
+ */
+export function scriptToPlan(script) {
+  return directScript(script);
 }
 
-function pickCamera(shot = 'medium') {
-  const key = String(shot).toLowerCase();
-  return structuredClone(CAMERA_PRESETS[key] || CAMERA_PRESETS.medium);
+const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|transition|duration)\s*:/i;
+
+function parseTiming(text) {
+  const match = text.match(/(\d+):(\d+)\s*(?:-|–|—|to)\s*(\d+):(\d+)/i);
+  if (!match) return null;
+  const start = Number(match[1]) * 60 + Number(match[2]);
+  const end = Number(match[3]) * 60 + Number(match[4]);
+  return { start, end, duration: Math.max(1, end - start) };
 }
 
-function normalizeCharacter(c, i) {
-  const id = c.id || c.name?.toLowerCase().replace(/[^a-z0-9]+/g, '_') || `char_${i+1}`;
-  return {
-    id,
-    name: c.name || id,
-    position: c.position || [-1.2 + i * 1.4, 0, 0.4 + (i % 2) * 0.3],
-    endPosition: c.endPosition,
-    travelDuration: c.travelDuration,
-    action: c.action || 'idle',
-    pose: c.pose || 'idle',
-    look: c.look ?? 0,
-    hair: c.hair || 'short',
-    hairColor: c.hairColor || '#4a372d',
-    skin: c.skin || '#f1dfcf',
-    shirt: c.shirt || '#5a7ea8',
-    pants: c.pants || '#445066',
-    expression: c.expression || 'neutral',
-    phase: c.phase ?? i * 0.7,
-    speech: c.speech || [],
-  };
-}
-
-function dialogueToCaptionsAndSpeech(dialogue = [], characters = []) {
-  const captions = [];
-  const byChar = new Map();
-  for (const line of dialogue) {
-    const start = Number(line.start ?? 0);
-    const end = Number(line.end ?? Math.max(start + 0.5, start + 2));
-    const text = String(line.text || '').trim();
-    if (!text) continue;
-    captions.push({ start, end, text });
-    const charKey = String(line.character || line.speaker || '').toLowerCase();
-    const match = characters.find(c => c.id.toLowerCase() === charKey || (c.name||'').toLowerCase() === charKey);
-    if (match) {
-      if (!byChar.has(match.id)) byChar.set(match.id, []);
-      byChar.get(match.id).push([start, end]);
+function parseCastLine(line) {
+  const body = line.replace(/^(characters?|cast)\s*:\s*/i, '');
+  return body.split(/[;,]/).map(part => part.trim()).filter(Boolean).map(entry => {
+    const parenthetical = entry.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+    if (parenthetical) {
+      const name = parenthetical[1].trim();
+      const role = parenthetical[2].trim();
+      return { name, role, description: `${name} ${role}` };
     }
-  }
-  return { captions, byChar };
+    const dashed = entry.match(/^(.+?)\s+-\s+(.+)$/);
+    if (dashed) return { name: dashed[1].trim(), role: dashed[2].trim(), description: entry };
+    return { name: entry, description: entry };
+  });
 }
 
 /**
- * Convert a simple "story script" JSON into a ToonForge scene-plan JSON.
- * Input shape (flexible):
- * { title, style, fps, width, height, scenes:[{ id,duration,location,shot,camera,props,characters:[...], dialogue:[{character,text,start,end}] }] }
+ * Starter parser for a readable screenplay format:
+ *   SCENE 1 (0:00 - 0:05)
+ *   Visual Prompt: ...
+ *   Characters: Rick (scientist), Morty (teen)
+ *   Background: assets/backdrops/garage.svg
+ *   Sprite: portal = assets/sprites/portal.svg
+ *   Dialogue:
+ *   Rick: Turn it off and on again.
+ *
+ * An external AI can generate the JSON scene plan directly; this parser is only a convenience.
  */
-export function scriptToPlan(script) {
-  const fps = Number(script.fps ?? 24);
-  const width = Number(script.width ?? 540);
-  const height = Number(script.height ?? 960);
-  const scenes = (script.scenes || []).map((s, idx) => {
-    const duration = Number(s.duration ?? 6);
-    const characters = (s.characters || []).map(normalizeCharacter);
-    const { captions, byChar } = dialogueToCaptionsAndSpeech(s.dialogue || s.lines || [], characters);
-    for (const c of characters) {
-      const spans = byChar.get(c.id);
-      if (spans && spans.length) c.speech = spans;
-    }
-    // allow explicit captions/speech to override
-    const finalCaptions = Array.isArray(s.captions) && s.captions.length ? s.captions : captions;
-    return {
-      id: s.id || `scene-${idx + 1}`,
-      duration,
-      environment: s.environment || pickEnv(s.location || s.setting || 'room'),
-      camera: s.camera || pickCamera(s.shot || s.cameraShot || (idx === 0 ? 'medium' : 'tight')),
-      props: Array.isArray(s.props) ? s.props : [],
-      characters,
-      captions: finalCaptions,
-      transition: s.transition || { type: 'cut', duration: 0.2 },
-      ...(Array.isArray(s.sounds) ? { sounds: s.sounds } : {}),
-    };
-  });
-
-  const plan = {
-    title: script.title || 'Untitled ToonForge Script',
-    style: script.style || 'default',
-    fps, width, height,
-    scenes,
-  };
-  // validate
-  buildTimeline(plan);
-  return plan;
-}
-
 export function parseScriptText(text) {
-  // Minimal parser for the user's SCENE/DIALOGUE format.
   const lines = String(text).replace(/\r\n/g, '\n').split('\n');
   const scenes = [];
+  let topStyle = null;
+  let topTitle = null;
   let current = null;
   let mode = null;
-  let topStyle = null;
+  let lastDialogue = null;
+
+  const finish = () => { if (current) scenes.push(current); current = null; mode = null; lastDialogue = null; };
+
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
-    const topStyleMatch = line.match(/^STYLE:\s*(.+)$/i);
-    if (topStyleMatch && !current) { topStyle = topStyleMatch[1].trim(); continue; }
-    const sceneMatch = line.match(/^SCENE\s+(\d+)\s*(?:\(([^)]+)\))?/i);
+
+    if (!current) {
+      const style = line.match(/^style\s*:\s*(.+)$/i);
+      if (style) { topStyle = style[1].trim(); continue; }
+      const title = line.match(/^title\s*:\s*(.+)$/i);
+      if (title) { topTitle = title[1].trim(); continue; }
+    }
+
+    const sceneMatch = line.match(/^\[?\s*scene\s+(\d+)\s*\]?\s*[:\-–—]?\s*(.*)$/i);
     if (sceneMatch) {
-      if (current) scenes.push(current);
-      const timing = sceneMatch[2] || '';
-      const tm = timing.match(/(\d+):(\d+)\s*-\s*(\d+):(\d+)/);
-      let duration = 6;
-      if (tm) {
-        const start = Number(tm[1]) * 60 + Number(tm[2]);
-        const end = Number(tm[3]) * 60 + Number(tm[4]);
-        duration = Math.max(1, end - start);
-      }
-      current = { id: `scene-${sceneMatch[1]}`, duration, location: 'room', shot: 'medium', characters: [], dialogue: [], props: [], _dialogueCursor: 0 };
+      finish();
+      const rest = sceneMatch[2] || '';
+      const timing = parseTiming(rest);
+      const title = rest.replace(/(\d+):(\d+)\s*(?:-|–|—|to)\s*(\d+):(\d+)/i, '').replace(/^[\s:–—-]+|[\s:–—-]+$/g, '');
+      current = {
+        id: `scene-${sceneMatch[1]}`,
+        title: title || undefined,
+        duration: timing?.duration ?? 6,
+        location: '',
+        shot: '',
+        visual: '',
+        characters: [],
+        dialogue: [],
+        props: [],
+        sprites: [],
+        characterSprites: {},
+      };
       mode = null;
       continue;
     }
+
     if (!current) continue;
-    if (/^Visual Prompt:/i.test(line)) { current.visual = line.replace(/^Visual Prompt:\s*/i,'').trim(); mode = 'visual'; continue; }
-    if (/^Dialogue:/i.test(line)) { mode = 'dialogue'; continue; }
-    if (mode === 'visual') { current.visual = (current.visual ? current.visual + ' ' : '') + line; continue; }
+
+    const styleLine = line.match(/^style\s*:\s*(.+)$/i);
+    if (styleLine) { current.style = styleLine[1].trim(); continue; }
+
+    const visualLine = line.match(/^(visual prompt|visual|action|description)\s*:\s*(.*)$/i);
+    if (visualLine) {
+      current.visual = [current.visual, visualLine[2].trim()].filter(Boolean).join(' ');
+      mode = 'visual';
+      continue;
+    }
+
+    const shotLine = line.match(/^shot\s*:\s*(.+)$/i);
+    if (shotLine) { current.shot = shotLine[1].trim(); mode = null; continue; }
+
+    const castLine = line.match(/^(characters?|cast)\s*:\s*(.+)$/i);
+    if (castLine) {
+      current.characters.push(...parseCastLine(line));
+      mode = null;
+      continue;
+    }
+
+    const backgroundLine = line.match(/^background\s*:\s*(.+)$/i);
+    if (backgroundLine) { current.background = backgroundLine[1].trim(); mode = null; continue; }
+
+    const characterSprite = line.match(/^character sprite\s*:\s*([^=]+?)\s*=\s*(.+)$/i);
+    if (characterSprite) {
+      current.characterSprites[characterSprite[1].trim().toLowerCase()] = characterSprite[2].trim();
+      mode = null;
+      continue;
+    }
+
+    const spriteLine = line.match(/^sprite\s*:\s*([\w-]+)\s*=\s*(.+?)(?:\s+height\s+([\d.]+))?$/i);
+    if (spriteLine) {
+      current.sprites.push({ type: spriteLine[1], sprite: spriteLine[2].trim(), worldHeight: spriteLine[3] ? Number(spriteLine[3]) : undefined });
+      mode = null;
+      continue;
+    }
+
+    const locationLine = line.match(/^(setting|location|place)\s*:\s*(.+)$/i);
+    if (locationLine) { current.location = locationLine[2].trim(); mode = null; continue; }
+
+    if (/^dialogue\s*:/i.test(line)) { mode = 'dialogue'; lastDialogue = null; continue; }
+
+    if (mode === 'visual') {
+      if (SCENE_KEYS.test(line)) { mode = null; }
+      else { current.visual = [current.visual, line].filter(Boolean).join(' '); continue; }
+    }
+
     if (mode === 'dialogue') {
-      const m = line.match(/^([^:]+?)(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/);
-      if (m) {
-        const speaker = m[1].trim();
-        const text = m[3].trim().replace(/^"|"$/g,'');
-        const start = current._dialogueCursor;
-        const est = Math.max(1.2, Math.min(6, text.split(/\s+/).length / 2.6));
-        const end = Math.min(current.duration - 0.1, start + est);
-        current.dialogue.push({ character: speaker.toLowerCase().replace(/[^a-z0-9]+/g,'_'), text, start: Number(start.toFixed(2)), end: Number(end.toFixed(2)) });
-        current._dialogueCursor = Math.min(current.duration - 0.5, end + 0.2);
-        if (!current.characters.find(c => c.id === speaker.toLowerCase().replace(/[^a-z0-9]+/g,'_'))) {
-          current.characters.push({ id: speaker.toLowerCase().replace(/[^a-z0-9]+/g,'_'), name: speaker, expression: /angry|deadpan/i.test(m[2]||'') ? 'angry' : 'neutral' });
+      const speaker = line.match(/^([^:()]{1,48}?)(?:\s*\(([^)]*)\))?\s*:\s*(.+)$/);
+      if (speaker) {
+        const name = speaker[1].trim();
+        const emotion = (speaker[2] || '').trim();
+        const dialogueText = speaker[3].trim().replace(/^["']|["']$/g, '');
+        lastDialogue = {
+          character: name,
+          speaker: name,
+          text: dialogueText,
+          ...(emotion ? { emotion } : {}),
+        };
+        current.dialogue.push(lastDialogue);
+        if (!current.characters.some(c => (c.name || '').toLowerCase() === name.toLowerCase())) {
+          current.characters.push({ name, description: `${name} ${emotion}` });
         }
+      } else if (lastDialogue && !SCENE_KEYS.test(line)) {
+        lastDialogue.text = `${lastDialogue.text} ${line}`.trim();
       }
       continue;
     }
-    // metadata
-    const styleMatch = line.match(/^STYLE:\s*(.+)$/i);
-    if (styleMatch) { current._style = styleMatch[1].trim(); }
+
+    if (/^(sfx|sound)\s*:/i.test(line)) continue;
+    if (/^(transition|music|duration)\s*:/i.test(line)) continue;
   }
-  if (current) scenes.push(current);
-  // infer location/shot from visual
-  for (const s of scenes) {
-    const v = (s.visual || '').toLowerCase();
-    if (v.includes('garage') || v.includes('lab')) s.location = 'garage';
-    if (v.includes('street')) s.location = 'street';
-    if (v.includes('forest')) s.location = 'forest';
-    if (v.includes('tight') || v.includes('close')) s.shot = 'tight';
-    else if (v.includes('wide')) s.shot = 'wide';
-    else s.shot = 'medium';
-    // basic props
-    if (v.includes('portal')) s.props.push({ type:'sign', position:[2.6,0,-2.8], color:'#53f28f' });
-    if (v.includes('table') || v.includes('desk') || v.includes('cubicle')) s.props.push({ type:'table', position:[1.4,0,-0.5] });
-    if (v.includes('crate') || v.includes('clutter')) s.props.push({ type:'crate', position:[-2.2,0,-1.2], color:'#6b5b4a' });
-    // ensure characters have positions
-    s.characters = s.characters.map((c, i) => ({ ...c, position: c.position || [-1.0 + i*1.2, 0, 0.4 + i*0.2], shirt: c.shirt || (c.name.toLowerCase().includes('teen') ? '#f2d34a' : c.name.toLowerCase().includes('alien') ? '#d9f7d9' : '#e7f0f2'), skin: c.skin || (c.name.toLowerCase().includes('alien') ? '#8fe58f' : '#f2dfcf'), hair: c.hair || (c.name.toLowerCase().includes('alien') ? 'none' : c.name.toLowerCase().includes('teen') ? 'short' : 'spiky'), hairColor: c.hairColor || (c.name.toLowerCase().includes('scientist') ? '#cfd7ea' : '#5a3a2a') }));
-    delete s._dialogueCursor;
+  finish();
+
+  for (const scene of scenes) {
+    const v = `${scene.location} ${scene.visual}`.toLowerCase();
+    if (!scene.location) {
+      if (/garage|workshop/.test(v)) scene.location = 'garage';
+      else if (/lab|laboratory/.test(v)) scene.location = 'lab';
+      else if (/street|alley|road/.test(v)) scene.location = 'street';
+      else if (/forest|woods|trees/.test(v)) scene.location = 'forest';
+      else if (/space|ship|cockpit/.test(v)) scene.location = 'spaceship';
+      else if (/office|cubicle/.test(v)) scene.location = 'office';
+      else if (/outdoor|park|field/.test(v)) scene.location = 'outdoor';
+      else scene.location = 'room';
+    }
+    if (!scene.shot) {
+      if (/close ?up|face|eyes/.test(v)) scene.shot = 'closeup';
+      else if (/tight|portrait/.test(v)) scene.shot = 'tight';
+      else if (/wide|establishing/.test(v)) scene.shot = 'wide';
+      else scene.shot = 'medium';
+    }
+    if (scene.background) scene.environment = { ...(scene.environment || {}), background: scene.background };
+    for (const sprite of scene.sprites) scene.props.push(sprite);
+    for (const character of scene.characters) {
+      const key = (character.name || character.id || '').toLowerCase();
+      const sprite = scene.characterSprites[key];
+      if (sprite) character.sprite = sprite;
+    }
+    delete scene.sprites;
+    delete scene.characterSprites;
+    delete scene.background;
   }
+
   return {
-    title: 'Script import',
-    style: topStyle || scenes.find(s=>s._style)?._style || 'default',
-    fps: 24, width: 540, height: 960,
-    scenes: scenes.map(({_style, visual, ...rest}) => rest),
+    title: topTitle || 'Script import',
+    ...(topStyle ? { style: topStyle } : scenes.find(s => s.style)?.style ? { style: scenes.find(s => s.style).style } : {}),
+    fps: 24,
+    width: 540,
+    height: 960,
+    scenes: scenes.map(({ style, ...scene }) => scene),
   };
 }

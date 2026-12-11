@@ -61,6 +61,26 @@ node src/script-to-plan-cli.mjs examples/router-portal.script.txt --out out/rout
 node src/render.mjs out/router-portal.generated.json --renderer 2d --out out/router-portal.mp4
 ```
 
+The converter (`src/script-to-plan.mjs` + `src/director.mjs`) is deterministic and AI-free: it infers characters, looks, sets, props, blocking, shot choice, camera moves, expressions, poses, captions, and mouth timing from the script. An external AI can also write the scene-plan JSON directly; validate it with:
+
+```bash
+node scripts/validate-plan.mjs examples/router-portal.json
+```
+
+## External assets
+
+Backdrops and sprites can be supplied per scene. Paths are resolved from the repository root:
+
+```json
+{
+  "environment": { "background": "assets/backdrops/garage-lab.svg" },
+  "characters": [{ "id": "rick", "sprite": "assets/sprites/character-scientist.svg" }],
+  "props": [{ "type": "portal", "sprite": "assets/sprites/portal-swirl.svg", "worldHeight": 2.9 }]
+}
+```
+
+SVG, PNG, JPEG, WebP, GIF, and AVIF images load through the static server in both renderers. Sprite characters replace the vector character; sprite props render as depth-sorted billboards; `environment.background` replaces the procedural set while props still layer in 3D. See `examples/garage-lab-assets.script.txt`.
+
 ## Chunked rendering (step 4)
 
 For longer videos, render in scene-boundary chunks and concatenate:
@@ -69,13 +89,23 @@ For longer videos, render in scene-boundary chunks and concatenate:
 node src/render-chunked.mjs examples/router-portal.json --chunk-seconds 20 --renderer 2d --format 9:16 --out out/router-portal-chunked.mp4
 ```
 
+## Parallel rendering (step 5)
+
+Split a video into frame ranges, render them in parallel, then stitch and mux the master audio once:
+
+```bash
+node scripts/render-parallel.mjs examples/router-portal.json --workers 4 --out out/final.mp4
+```
+
+The same split is available to CI: `.github/workflows/render-longform.yml` computes the frame matrix, runs one job per chunk, downloads all frame artifacts, and stitches them in a final job. Benchmark `--workers 1/2/4/8` before raising the default; parallel jobs are only faster when runner concurrency and artifact overhead allow it.
+
 ## Architecture
 
 - `src/scene-plan.mjs` validates scene plans and creates a global scene timeline.
 - `src/renderer.mjs` creates the procedural environment and 2D character animation, with perspective camera projection.
 - `src/render.mjs` drives headless Chromium through the Chrome DevTools Protocol, captures frames, and encodes/mixes the final MP4 through FFmpeg. It does not require Playwright.
-- `assets/` is the extension point for reusable character, environment, and prop packages. The first demo uses procedural geometry only.
-- `.github/workflows/render.yml` is a manual GitHub Actions workflow. It validates the plan, renders the MP4, and uploads a seven-day artifact.
+- `assets/` holds reusable backdrops and sprites. External images can be referenced from any scene through `environment.background`, `character.sprite`, or `prop.sprite`.
+- `.github/workflows/render.yml` renders a whole video in one job. `.github/workflows/render-longform.yml` splits frames across parallel jobs and stitches them, following the reference long-form architecture.
 
 The scene-plan contract is deliberately independent of the renderer. A full Three.js or Blender backend can be introduced later without changing how scripts, captions, character definitions, and shot plans are represented.
 
@@ -86,7 +116,7 @@ The scene-plan contract is deliberately independent of the renderer. A full Thre
 - Visual styles are preset-based now (`default`, `rickclips`, `scifi_comedy`, `noir`); custom per-project preset files and deeper art-direction controls are later milestones.
 - Voiceover is muxed into the final video. Caption and mouth timings are supplied explicitly or estimated by the script parser; automatic transcription/word alignment is not implemented yet.
 - Chunked rendering splits at scene boundaries, so cross-scene fades may be simplified at chunk edges.
-- Rendering is sequential in this first prototype. Chunked long-form rendering and stitching will be added after benchmark data is collected.
+- Parallel rendering is implemented (`scripts/render-parallel.mjs` and the long-form workflow), but default worker counts still need benchmarking on real hardware; `--workers 4` is a conservative default.
 
 ## GitHub Actions and quotas
 

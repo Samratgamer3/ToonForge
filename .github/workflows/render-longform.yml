@@ -1,0 +1,137 @@
+name: Render ToonForge long-form (parallel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: Path to a scene-plan JSON file committed to the repository
+        required: true
+        default: examples/demo.json
+      format:
+        description: Output aspect ratio
+        required: true
+        type: choice
+        options: ['9:16', '16:9']
+        default: '9:16'
+      renderer:
+        description: Render backend (2d fallback or three.js 3D environment)
+        required: true
+        type: choice
+        options: ['2d', 'three']
+        default: '2d'
+      workers:
+        description: Parallel render jobs (benchmark 1/2/4/8 before raising the default)
+        required: true
+        type: choice
+        options: ['1', '2', '4', '8']
+        default: '4'
+      audio:
+        description: Optional narration audio path committed to the repository
+        required: false
+        default: ''
+      music:
+        description: Optional background music path committed to the repository
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toonforge-longform-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.chunks.outputs.matrix }}
+      total_frames: ${{ steps.chunks.outputs.total_frames }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Compute frame chunks
+        id: chunks
+        env:
+          PLAN_PATH: ${{ inputs.plan }}
+          WORKERS: ${{ inputs.workers }}
+        run: |
+          node scripts/chunk-plan.mjs "$PLAN_PATH" --workers "$WORKERS" > chunk-plan.json
+          cat chunk-plan.json
+          node -e "const r=require('./chunk-plan.json'); console.log('matrix='+JSON.stringify(r.matrix.chunk)); console.log('total_frames='+r.totalFrames)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          install-dependencies: true
+      - name: Render frame range
+        env:
+          CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          PLAN_PATH: ${{ inputs.plan }}
+          OUTPUT_FORMAT: ${{ inputs.format }}
+          RENDERER: ${{ inputs.renderer }}
+          FRAME_START: ${{ matrix.chunk.start }}
+          FRAME_END: ${{ matrix.chunk.end }}
+        run: |
+          node src/render.mjs "$PLAN_PATH" \
+            --format "$OUTPUT_FORMAT" \
+            --renderer "$RENDERER" \
+            --frame-start "$FRAME_START" \
+            --frame-end "$FRAME_END" \
+            --frames-only frames
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frames-${{ matrix.chunk.index }}
+          path: frames/
+          if-no-files-found: error
+          retention-days: 1
+
+  stitch:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - name: Stitch and mux master audio
+        env:
+          PLAN_PATH: ${{ inputs.plan }}
+          AUDIO_PATH: ${{ inputs.audio }}
+          MUSIC_PATH: ${{ inputs.music }}
+          OUTPUT_PATH: out/toonforge-longform-${{ github.run_number }}.mp4
+        run: |
+          args=("$PLAN_PATH" frames --out "$OUTPUT_PATH")
+          if [[ -n "$AUDIO_PATH" ]]; then args+=(--audio "$AUDIO_PATH"); fi
+          if [[ -n "$MUSIC_PATH" ]]; then args+=(--music "$MUSIC_PATH"); fi
+          node src/stitch-frames.mjs "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: toonforge-longform-${{ github.run_number }}
+          path: out/toonforge-longform-${{ github.run_number }}.mp4
+          if-no-files-found: error
+          retention-days: 7

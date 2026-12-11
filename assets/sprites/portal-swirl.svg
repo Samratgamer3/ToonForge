@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000" width="600" height="1000">
+  <defs>
+    <radialGradient id="portalGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f2fff7"/>
+      <stop offset="0.32" stop-color="#9effbd"/>
+      <stop offset="0.68" stop-color="#35e87a"/>
+      <stop offset="0.88" stop-color="#179447" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#0b4f26" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="portalInner" cx="0.48" cy="0.48" r="0.5">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#b9ffd0"/>
+      <stop offset="1" stop-color="#1cc95f"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="300" cy="500" rx="280" ry="470" fill="url(#portalGlow)"/>
+  <ellipse cx="300" cy="500" rx="220" ry="395" fill="url(#portalInner)" stroke="#0f5c2d" stroke-width="10"/>
+
+  <!-- swirl bands -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M140 420 C180 210, 420 200, 450 430 C480 650, 260 800, 160 660" stroke="#0d7a39" stroke-width="26" opacity="0.55"/>
+    <path d="M190 480 C210 300, 390 290, 405 470 C420 630, 270 720, 200 600" stroke="#e9fff0" stroke-width="18" opacity="0.8"/>
+    <path d="M235 490 C245 385, 355 380, 365 485 C375 585, 280 630, 245 550" stroke="#ffffff" stroke-width="14" opacity="0.9"/>
+  </g>
+
+  <!-- energy speckles -->
+  <g fill="#eafff2">
+    <circle cx="150" cy="240" r="10"/><circle cx="465" cy="290" r="12"/>
+    <circle cx="485" cy="690" r="9"/><circle cx="120" cy="720" r="11"/>
+    <circle cx="295" cy="145" r="8"/><circle cx="315" cy="855" r="9"/>
+  </g>
+</svg>
