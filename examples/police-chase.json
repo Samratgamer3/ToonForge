@@ -1,0 +1,875 @@
+{
+  "title": "Police Chase Shootout - 60s Short",
+  "style": "rickclips",
+  "fps": 24,
+  "width": 540,
+  "height": 960,
+  "scenes": [
+    {
+      "id": "segment-1",
+      "duration": 2.74,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "night",
+      "camera": {
+        "from": [
+          4.175,
+          3.08,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.575,
+          2.88,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 44,
+        "shot": "wide"
+      },
+      "props": [
+        {
+          "type": "tree",
+          "position": [
+            2.1,
+            0,
+            -0.6
+          ],
+          "color": "#426c50",
+          "worldHeight": 3.4
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner"
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [],
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.31,
+          "text": "He fired first."
+        },
+        {
+          "start": 1.37,
+          "end": 2.51,
+          "text": "Big mistake."
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/boom.wav",
+          "volume": 0.7
+        },
+        {
+          "time": 1.2,
+          "file": "../assets/sfx/whoosh.wav",
+          "volume": 0.7
+        },
+        {
+          "time": 2.1,
+          "file": "../assets/sfx/riser.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-2",
+      "duration": 6.85,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "night",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          -0.4,
+          1.4,
+          0
+        ],
+        "fov": 55,
+        "shot": "tight",
+        "angle": "pov"
+      },
+      "props": [],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "idle",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner"
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "think",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [],
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.68,
+          "text": "What started as a routine stop turned into"
+        },
+        {
+          "start": 1.76,
+          "end": 3.26,
+          "text": "a full-speed foot chase in seconds."
+        },
+        {
+          "start": 3.42,
+          "end": 4.84,
+          "text": "The suspect thought he could outrun the badge,"
+        },
+        {
+          "start": 5.09,
+          "end": 6.42,
+          "text": "weaving through alleys and hopping fences."
+        }
+      ],
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/click.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-3",
+      "duration": 7.53,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          1.8,
+          1.98,
+          4.6
+        ],
+        "to": [
+          -0.3,
+          1.35,
+          0.1
+        ],
+        "endFrom": [
+          1.3,
+          1.8800000000000001,
+          3.9
+        ],
+        "endTo": [
+          -0.4,
+          1.4,
+          0
+        ],
+        "fov": 40,
+        "shot": "tight"
+      },
+      "props": [],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "idle",
+          "look": 0,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.84,
+          "text": "But watch closely right here."
+        },
+        {
+          "start": 1.93,
+          "end": 3.58,
+          "text": "As he hits the corner, he doesn't keep"
+        },
+        {
+          "start": 3.77,
+          "end": 5.32,
+          "text": "running."
+        },
+        {
+          "start": 5.6,
+          "end": 7.06,
+          "text": "He reaches into his waistband."
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/riser.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-4",
+      "duration": 4.79,
+      "environment": {
+        "type": "room",
+        "sky": "#c9d7df",
+        "ground": "#8b8477",
+        "wall": "#b49c82",
+        "location": "room"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          4.25,
+          3.04,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.65,
+          2.84,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 44,
+        "shot": "wide"
+      },
+      "props": [],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "idle",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect shooter"
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "think",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [],
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 2.28,
+          "text": "In a split second, he spins around and"
+        },
+        {
+          "start": 2.4,
+          "end": 4.46,
+          "text": "fires directly at the officer."
+        }
+      ],
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/boom.wav",
+          "volume": 0.7
+        },
+        {
+          "time": 1.2,
+          "file": "../assets/sfx/boom.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-5",
+      "duration": 8.22,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          -0.4,
+          1.4,
+          0
+        ],
+        "fov": 55,
+        "shot": "tight",
+        "angle": "pov"
+      },
+      "props": [
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police"
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect shooter"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.37,
+          "text": "Now, most people freeze under that kind of"
+        },
+        {
+          "start": 1.44,
+          "end": 2.64,
+          "text": "pressure."
+        },
+        {
+          "start": 2.77,
+          "end": 3.91,
+          "text": "Not this officer."
+        },
+        {
+          "start": 4.11,
+          "end": 5.18,
+          "text": "Within a heartbeat, he draws his weapon, returns"
+        },
+        {
+          "start": 5.45,
+          "end": 6.45,
+          "text": "fire, and drops the suspect before another round"
+        },
+        {
+          "start": 6.78,
+          "end": 7.72,
+          "text": "can go off."
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/boom.wav",
+          "volume": 0.7
+        },
+        {
+          "time": 1.2,
+          "file": "../assets/sfx/static.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-6",
+      "duration": 6.16,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          4.2250000000000005,
+          3,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.625,
+          2.8,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 43,
+        "shot": "wide"
+      },
+      "props": [
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "speech": [],
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police"
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "speech": [],
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect down"
+        }
+      ],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 5.76,
+          "text": "Backup floods the scene seconds later."
+        }
+      ],
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/riser.wav",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "segment-7",
+      "duration": 4.79,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          4.175,
+          3.08,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.575,
+          2.88,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 43,
+        "shot": "wide"
+      },
+      "broll": true,
+      "props": [
+        {
+          "type": "tree",
+          "position": [
+            2.1,
+            0,
+            -0.6
+          ],
+          "color": "#426c50",
+          "worldHeight": 3.4
+        }
+      ],
+      "characters": [],
+      "captions": [
+        {
+          "start": 0.1,
+          "end": 1.55,
+          "text": "He had a clear path to run, until"
+        },
+        {
+          "start": 1.63,
+          "end": 3.01,
+          "text": "he made the one choice you never come"
+        },
+        {
+          "start": 3.16,
+          "end": 4.46,
+          "text": "back from."
+        }
+      ],
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "sounds": [
+        {
+          "time": 0.3,
+          "file": "../assets/sfx/boom.wav",
+          "volume": 0.7
+        }
+      ]
+    }
+  ]
+}

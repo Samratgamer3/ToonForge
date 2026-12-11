@@ -71,6 +71,14 @@ The converter (`src/script-to-plan.mjs` + `src/director.mjs`) is deterministic a
 node scripts/validate-plan.mjs examples/router-portal.json
 ```
 
+If your narration arrives as a timestamped segments file (`{ segments: [{ scene, start: "0:04", end: "0:14", voiceover, sfx, music }] }`), import it together with the script:
+
+```bash
+node scripts/import-timestamps.mjs my-script.txt audio_timestamps.json --audio voice.mp3 --out examples/my-plan.json
+```
+
+It keeps the segment spine, scales it to the real audio duration, merges the visual prompts from overlapping script scenes, turns `voiceover` text into captions, and maps listed SFX names to the synthesized catalog. See `examples/police-chase.json`.
+
 In GitHub Actions you can skip the local conversion: set the `script` input of either workflow to a committed script path (optionally with `timings` and `audio`) and the cloud job converts it to a plan before rendering. The `plan` input is ignored when `script` is set.
 
 ## Voice alignment
