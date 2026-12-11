@@ -105,7 +105,7 @@ async function main(){
   const framesOnlyDir=args['frames-only']?path.resolve(args['frames-only']):null;
   if(framesOnlyDir)fs.mkdirSync(framesOnlyDir,{recursive:true});
   for(const input of[audio,music].filter(Boolean))if(!fs.existsSync(input))throw new Error(`Audio file not found: ${input}`);
-  run('ffmpeg',['-version']);fs.mkdirSync(path.dirname(output),{recursive:true});const tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-frames-')),silentVideo=path.join(tempDir,'silent.mp4');let chrome;let staticServer;
+  if(!framesOnlyDir)run('ffmpeg',['-version']);fs.mkdirSync(path.dirname(output),{recursive:true});const tempDir=fs.mkdtempSync(path.join(os.tmpdir(),'toonforge-frames-')),silentVideo=path.join(tempDir,'silent.mp4');let chrome;let staticServer;
   try{
     chrome=await startChromium();const tab=await chrome.client.send('Target.createTarget',{url:'about:blank'});const attach=await chrome.client.send('Target.attachToTarget',{targetId:tab.targetId,flatten:true}),sid=attach.sessionId;
     await chrome.client.send('Page.enable',{},sid);await chrome.client.send('Runtime.enable',{},sid);await chrome.client.send('Log.enable',{},sid);await chrome.client.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sid);

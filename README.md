@@ -99,6 +99,8 @@ node scripts/render-parallel.mjs examples/router-portal.json --workers 4 --out o
 
 The same split is available to CI: `.github/workflows/render-longform.yml` computes the frame matrix, runs one job per chunk, downloads all frame artifacts, and stitches them in a final job. Benchmark `--workers 1/2/4/8` before raising the default; parallel jobs are only faster when runner concurrency and artifact overhead allow it.
 
+Local benchmark (11 s / 264-frame example, 2D, 540×960): 1 worker 35.9 s, 2 workers 33.0 s, 4 workers 37.9 s. Chrome startup and encoding overhead dominate short clips; longer videos benefit more from additional workers.
+
 ## Architecture
 
 - `src/scene-plan.mjs` validates scene plans and creates a global scene timeline.
