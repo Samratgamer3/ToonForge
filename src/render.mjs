@@ -20,9 +20,16 @@ function parseArgs(argv){
   }return out;
 }
 
-async function startStaticServer(rootDir){
+async function startStaticServer(rootDir, routes = {}){
   const server = http.createServer((req, res) => {
     const url = new URL(req.url || '/', 'http://127.0.0.1');
+    if (Object.hasOwn(routes, url.pathname)) {
+      const route = routes[url.pathname];
+      res.setHeader('Content-Type', route.type);
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.end(route.body);
+      return;
+    }
     const rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
     const file = path.resolve(rootDir, rel);
     if (!file.startsWith(path.resolve(rootDir))) { res.statusCode = 403; res.end('forbidden'); return; }
@@ -31,6 +38,7 @@ async function startStaticServer(rootDir){
       const ext = path.extname(file).toLowerCase();
       const type = ext === '.js' || ext === '.mjs' ? 'text/javascript' : ext === '.html' ? 'text/html' : ext === '.json' ? 'application/json' : 'application/octet-stream';
       res.setHeader('Content-Type', type);
+      res.setHeader('Access-Control-Allow-Origin', '*');
       res.end(data);
     });
   });
@@ -98,24 +106,27 @@ async function main(){
     chrome=await startChromium();const tab=await chrome.client.send('Target.createTarget',{url:'about:blank'});const attach=await chrome.client.send('Target.attachToTarget',{targetId:tab.targetId,flatten:true}),sid=attach.sessionId;
     await chrome.client.send('Page.enable',{},sid);await chrome.client.send('Runtime.enable',{},sid);await chrome.client.send('Log.enable',{},sid);await chrome.client.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false},sid);
     const encoded=Buffer.from(JSON.stringify(timeline),'utf8').toString('base64');
-    await chrome.client.send('Page.navigate',{url:'about:blank'},sid);
-    const frameTree=await chrome.client.send('Page.getFrameTree',{},sid);
-    const frameId=frameTree.frameTree.frame.id;
-    let html;
     if (rendererName === 'three') {
-      staticServer = await startStaticServer(PROJECT_ROOT);
-      const base = `http://127.0.0.1:${staticServer.port}`;
       const template = fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer-three.html'),'utf8');
-      html = template
+      const html = template
         .replace('<script type="importmap">', `<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script>\n  <script type="importmap">`)
-        .replace('"three": "./vendor/three.module.js"', `"three": "${base}/src/vendor/three.module.js"`)
-        .replace('src="renderer-three.mjs"', `src="${base}/src/renderer-three.mjs"`);
+        .replace('"three": "./vendor/three.module.js"', '"three": "/src/vendor/three.module.js"')
+        .replace('src="renderer-three.mjs"', 'src="/src/renderer-three.mjs"');
+      staticServer = await startStaticServer(PROJECT_ROOT, { '/__toonforge__.html': { type: 'text/html; charset=utf-8', body: html } });
+      await chrome.client.send('Page.navigate',{url:`http://127.0.0.1:${staticServer.port}/__toonforge__.html`},sid);
+      await waitFor(async () => {
+        const res = await chrome.client.send('Runtime.evaluate',{expression:'document.readyState',returnByValue:true},sid);
+        return res.result?.value === 'complete' || res.result?.value === 'interactive';
+      }, { timeout: 10000, interval: 100 });
     } else {
-      html=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');
+      await chrome.client.send('Page.navigate',{url:'about:blank'},sid);
+      const frameTree=await chrome.client.send('Page.getFrameTree',{},sid);
+      const frameId=frameTree.frameTree.frame.id;
+      let html=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.html'),'utf8');
       const moduleSource=fs.readFileSync(path.join(PROJECT_ROOT,'src/renderer.mjs'),'utf8');
       html=html.replace('<script type="module" src="renderer.mjs"></script>',`<script>window.__TOONFORGE_PLAN_B64__="${encoded}";</script><script type="module">${moduleSource}\n</script>`);
+      await chrome.client.send('Page.setDocumentContent',{frameId,html},sid);
     }
-    await chrome.client.send('Page.setDocumentContent',{frameId,html},sid);
     try{await waitFor(async()=>{const res=await chrome.client.send('Runtime.evaluate',{expression:'window.toonforgeReady === true',returnByValue:true},sid);return res.result?.value===true;});}catch(error){const debug=await chrome.client.send('Runtime.evaluate',{expression:'JSON.stringify({href:location.href,ready:document.readyState,title:document.title,body:document.body?.innerText,renderer:typeof window.renderFrame,readyFlag:window.toonforgeReady})',returnByValue:true},sid).catch(e=>({result:{value:e.message}}));console.error('Renderer load diagnostic:',debug.result?.value);throw error;}
     console.log(`Rendering ${totalFrames} frames at ${width}x${height}, ${fps} fps (${timeline.duration.toFixed(2)} s)`);
     for(let frame=0;frame<totalFrames;frame++){
