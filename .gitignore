@@ -4,3 +4,5 @@ out/*
 .tmp/
 *.mp4
 .DS_Store
+
+src/vendor/openbone-three.bundle.js

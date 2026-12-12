@@ -259,7 +259,7 @@ if (hasOpenBone) {
     for (const character of sceneEntry.data.characters ?? []) {
       const spec = getOpenBoneSpec(character);
       if (!spec) continue;
-      const source = new URL(`/${spec.src.replace(/^\\/+/, '')}`, location.origin).href;
+      const source = new URL(`/${spec.src.replace(/^\/+/, '')}`, location.origin).href;
       const rig = await OpenBoneObject3D.from(source, {
         ...(spec.stateMachine ? { stateMachine: spec.stateMachine } : {}),
         ...(spec.animation ? { animation: spec.animation } : {}),
