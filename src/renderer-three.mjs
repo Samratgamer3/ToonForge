@@ -437,8 +437,8 @@ function drawCharacter(character,localTime,globalTime,activeCaption){
   const projected=projectPoint(wx,(origin[1]??0)+bob,wz);
   drawCharacter2D(octx, projected, character, localTime, globalTime, activeCaption, style);
 }
-function drawCaption(caption){
-  drawCaption2D(octx, overlay.width, overlay.height, caption, style);
+function drawCaption(caption, time = 0){
+  drawCaption2D(octx, overlay.width, overlay.height, caption, style, time);
 }
 function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration, time));
@@ -527,7 +527,7 @@ function renderFrame(time){
   });
   drawGrade2D(octx, overlay.width, overlay.height, lighting);
   drawEffects2D(octx, overlay.width, overlay.height, d.effects ?? [], local);
-  drawCaption(caption);
+  drawCaption(caption, local);
   const fd = Number(d.transition?.duration ?? .22);
   const fi = d.index===0 ? 0 : Math.max(0, 1-local/fd);
   const fo = d.index===timeline.scenes.length-1 ? 0 : Math.max(0, 1-(d.duration-local)/fd);

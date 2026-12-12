@@ -36,7 +36,7 @@ function speechRegions(file, duration) {
   return speechRegionsFromSilenceLog(detect.stderr, duration);
 }
 
-function chunkText(text, maxWords = 6) {
+function chunkText(text, maxWords = 4) {
   const chunks = [];
   for (const sentence of String(text ?? '').split(/(?<=[.!?])\s+/).filter(Boolean)) {
     const words = sentence.split(/\s+/).filter(Boolean);

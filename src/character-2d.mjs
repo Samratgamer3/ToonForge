@@ -389,19 +389,48 @@ export function drawGrade2D(ctx, width, height, lighting){
   }
 }
 
-export function drawCaption2D(ctx, canvasW, canvasH, caption, style){
+export function drawCaption2D(ctx, canvasW, canvasH, caption, style, time = 0){
   if(!caption) return;
   const s = style?.caption || {};
   const fontFamily = s.fontFamily || 'system-ui, sans-serif';
   const fontWeight = s.fontWeight || 900;
   const fill = s.fill || '#fff';
+  const highlight = s.highlight || '#ffe14d';
   const stroke = s.stroke || 'rgba(10,12,15,.9)';
   const sizeFactor = s.sizeFactor || 0.062;
   const maxWidth=canvasW*.84; let fontSize=Math.round(canvasW*sizeFactor);
-  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=`${fontWeight} ${fontSize}px ${fontFamily}`;
-  while(ctx.measureText(caption.text).width>maxWidth&&fontSize>20){fontSize-=2; ctx.font=`${fontWeight} ${fontSize}px ${fontFamily}`;}
-  const lines=[]; let line=''; for(const word of String(caption.text).split(/\s+/)){const test=line?`${line} ${word}`:word; if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;} else line=test;} if(line) lines.push(line);
-  const lineHeight=fontSize*1.15,y=canvasH*.84-(lines.length-1)*lineHeight/2;
-  ctx.lineJoin='round'; ctx.strokeStyle=stroke; ctx.lineWidth=Math.max(4,fontSize*.12); ctx.fillStyle=fill;
-  lines.forEach((text,i)=>{ctx.strokeText(text,canvasW/2,y+i*lineHeight,maxWidth); ctx.fillText(text,canvasW/2,y+i*lineHeight,maxWidth);});
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font=`${fontWeight} ${fontSize}px ${fontFamily}`;
+  const words=String(caption.text).split(/\s+/).filter(Boolean);
+  const space=ctx.measureText(' ').width;
+  let lines=[]; let line=[];
+  for(const word of words){
+    const test=[...line, word];
+    const width=test.reduce((sum, value, i)=>sum+ctx.measureText(value).width+(i?space:0), 0);
+    if(line.length && width>maxWidth){ lines.push(line); line=[word]; } else line.push(word);
+  }
+  if(line.length) lines.push(line);
+  const start=Number(caption.start ?? 0), end=Number(caption.end ?? start+1);
+  const progress=end>start?Math.max(0,Math.min(1,(time-start)/(end-start))):0;
+  const activeIndex=Math.min(words.length-1, Math.floor(progress*words.length));
+  const lineHeight=fontSize*1.15, y=canvasH*.84-(lines.length-1)*lineHeight/2;
+  let index=0;
+  lines.forEach((lineWords, lineIndex)=>{
+    const widths=lineWords.map(word=>ctx.measureText(word).width);
+    const totalWidth=widths.reduce((sum, value)=>sum+value, 0)+space*(lineWords.length-1);
+    let x=canvasW/2-totalWidth/2;
+    lineWords.forEach((word, wordIndex)=>{
+      const active=index===activeIndex;
+      const scale=active?1.12:1;
+      ctx.save();
+      ctx.translate(x+widths[wordIndex]/2, y+lineIndex*lineHeight);
+      ctx.scale(scale, scale);
+      ctx.fillStyle=active?highlight:fill;
+      ctx.lineJoin='round'; ctx.strokeStyle=stroke; ctx.lineWidth=Math.max(4,fontSize*.12);
+      ctx.strokeText(word, -widths[wordIndex]/2, 0);
+      ctx.fillText(word, -widths[wordIndex]/2, 0);
+      ctx.restore();
+      x+=widths[wordIndex]+space;
+      index++;
+    });
+  });
 }

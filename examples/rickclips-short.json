@@ -30,7 +30,7 @@
         "endFrom": [
           3.575,
           2.88,
-          7.6
+          6.231999999999999
         ],
         "endTo": [
           0,
@@ -440,13 +440,18 @@
       },
       "captions": [
         {
-          "text": "What started as a routine stop",
+          "text": "What started as a",
           "start": 0.103,
-          "end": 1.526
+          "end": 1.052
         },
         {
-          "text": "turned into a full-speed foot chase",
-          "start": 1.526,
+          "text": "routine stop turned into",
+          "start": 1.052,
+          "end": 2.001
+        },
+        {
+          "text": "a full-speed foot chase",
+          "start": 2.001,
           "end": 2.95
         },
         {
@@ -657,13 +662,18 @@
       },
       "captions": [
         {
-          "text": "The suspect thought he could outrun",
+          "text": "The suspect thought he",
           "start": 0,
-          "end": 1.358
+          "end": 0.906
         },
         {
-          "text": "the badge, weaving through alleys and",
-          "start": 1.358,
+          "text": "could outrun the badge,",
+          "start": 0.906,
+          "end": 2.066
+        },
+        {
+          "text": "weaving through alleys and",
+          "start": 2.066,
           "end": 2.971
         },
         {
@@ -788,13 +798,23 @@
       },
       "captions": [
         {
-          "text": "But watch closely right here.",
+          "text": "But watch closely right",
           "start": 0,
-          "end": 1.595
+          "end": 1.08
         },
         {
-          "text": "As he hits the corner, he",
-          "start": 1.595,
+          "text": "here.",
+          "start": 1.08,
+          "end": 1.35
+        },
+        {
+          "text": "As he hits the",
+          "start": 1.35,
+          "end": 2.43
+        },
+        {
+          "text": "corner, he doesn't keep",
+          "start": 2.43,
           "end": 3.7166349416666673
         }
       ],
@@ -921,13 +941,18 @@
       },
       "captions": [
         {
-          "text": "doesn't keep running.",
+          "text": "running.",
           "start": 0,
-          "end": 1.471
+          "end": 0.511
         },
         {
-          "text": "He reaches into his waistband.",
-          "start": 1.471,
+          "text": "He reaches into his",
+          "start": 0.511,
+          "end": 2.876
+        },
+        {
+          "text": "waistband.",
+          "start": 2.876,
           "end": 3.7166349416666673
         }
       ],
@@ -1105,13 +1130,18 @@
       },
       "captions": [
         {
-          "text": "In a split second, he spins",
+          "text": "In a split second,",
           "start": 0,
-          "end": 2.361
+          "end": 1.39
         },
         {
-          "text": "around and fires directly at the",
-          "start": 2.361,
+          "text": "he spins around and",
+          "start": 1.39,
+          "end": 3.056
+        },
+        {
+          "text": "fires directly at the",
+          "start": 3.056,
           "end": 4.446
         },
         {
@@ -1318,23 +1348,28 @@
       },
       "captions": [
         {
-          "text": "Now, most people freeze under that",
+          "text": "Now, most people freeze",
           "start": 0,
-          "end": 1.547
+          "end": 1.263
         },
         {
-          "text": "kind of pressure.",
-          "start": 1.547,
+          "text": "under that kind of",
+          "start": 1.263,
           "end": 2.116
         },
         {
-          "text": "Not this officer.",
+          "text": "pressure.",
           "start": 2.116,
-          "end": 2.685
+          "end": 2.329
         },
         {
-          "text": "Within a heartbeat, he draws his",
-          "start": 2.685,
+          "text": "Not this officer.",
+          "start": 2.329,
+          "end": 2.969
+        },
+        {
+          "text": "Within a heartbeat, he",
+          "start": 2.969,
           "end": 3.822
         }
       ],
@@ -1536,18 +1571,23 @@
       },
       "captions": [
         {
-          "text": "weapon, returns fire, and drops the",
+          "text": "draws his weapon, returns",
           "start": 0.043,
-          "end": 2.089
+          "end": 1.358
         },
         {
-          "text": "suspect before another round can go",
-          "start": 2.089,
-          "end": 3.82
+          "text": "fire, and drops the",
+          "start": 1.358,
+          "end": 2.358
         },
         {
-          "text": "off.",
-          "start": 3.82,
+          "text": "suspect before another round",
+          "start": 2.358,
+          "end": 3.359
+        },
+        {
+          "text": "can go off.",
+          "start": 3.359,
           "end": 4.059056300000001
         }
       ],
@@ -1739,7 +1779,7 @@
       },
       "captions": [
         {
-          "text": "Backup floods the scene seconds later.",
+          "text": "Backup floods the scene",
           "start": 0,
           "end": 3.0317922250000007
         }
@@ -1937,7 +1977,13 @@
           }
         ]
       },
-      "captions": [],
+      "captions": [
+        {
+          "text": "seconds later.",
+          "start": 0,
+          "end": 3.0317922250000007
+        }
+      ],
       "transition": {
         "type": "fade",
         "duration": 0.28
@@ -2018,18 +2064,28 @@
       },
       "captions": [
         {
-          "text": "He had a clear path to",
+          "text": "He had a clear",
           "start": 0,
-          "end": 1.749
+          "end": 0.926
         },
         {
-          "text": "run, until he made the one",
-          "start": 1.749,
+          "text": "path to run, until",
+          "start": 0.926,
+          "end": 2.212
+        },
+        {
+          "text": "he made the one",
+          "start": 2.212,
           "end": 3.138
         },
         {
-          "text": "choice you never come back from.",
+          "text": "choice you never come",
           "start": 3.138,
+          "end": 4.064
+        },
+        {
+          "text": "back from.",
+          "start": 4.064,
           "end": 4.527
         }
       ],

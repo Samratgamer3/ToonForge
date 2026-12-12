@@ -262,8 +262,8 @@ function drawCharacter(character,localTime,globalTime,camera,activeCaption){
   const projected=project(V(wx,(origin[1]??0)+bob,wz),camera);
   drawCharacter2D(ctx, projected, character, localTime, globalTime, activeCaption, style);
 }
-function drawCaption(caption){
-  drawCaption2D(ctx, canvas.width, canvas.height, caption, style);
+function drawCaption(caption, time = 0){
+  drawCaption2D(ctx, canvas.width, canvas.height, caption, style, time);
 }
 function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration,time));
@@ -287,7 +287,7 @@ function renderFrame(time){
   });
   drawGrade2D(ctx,canvas.width,canvas.height,lighting);
   drawEffects2D(ctx,canvas.width,canvas.height,d.effects??[],local);
-  drawCaption(caption);
+  drawCaption(caption, local);
   // Short fade between scenes; no static slideshow transitions.
   const fd=Number(d.transition?.duration??.22);
   const fi=d.index===0?0:Math.max(0,1-local/fd);

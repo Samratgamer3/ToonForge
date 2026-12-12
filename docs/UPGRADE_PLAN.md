@@ -43,9 +43,9 @@ Every item is listed. Status values: **done**, **partial**, **next**, **needs ex
 
 ## Chunk 4 - High-retention captions
 
-- 2-4 word dynamic chunks. **partial** - importer chunks at 6 words.
-- Active-word highlight color. **next**
-- Power-word emphasis (`FIRED`, `MISTAKE`, `HEARTBEAT`). **next**
+- 2-4 word dynamic chunks. **done** (importer chunks at 4 words)
+- Active-word highlight color. **done** (active word scales and turns yellow)
+- Power-word emphasis (`FIRED`, `MISTAKE`, `HEARTBEAT`). **partial** - active-word emphasis only; per-word power colours are **next**.
 - 9:16 safe zone placement. **done** (caption y at 84% with wrapping)
 
 ## Chunk 5 - Audio
