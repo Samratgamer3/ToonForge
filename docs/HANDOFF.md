@@ -1,6 +1,6 @@
 # ToonForge — AI continuation handoff
 
-Last updated: 2026-12-12
+Last updated: 2026-12-12 (second assistant session, Claude)
 
 ## Repository state
 
@@ -10,6 +10,24 @@ Last updated: 2026-12-12
 - `main` must remain untouched; do not merge PR #1 without the owner's explicit approval.
 - Latest known commit before this handoff work: `df576fda7be6c038fefeedd2e589bff17e87a484`. Read the live branch head after this handoff commit.
 - Owner explicitly asked for this handoff now because the current assistant session is ending. All intended changes should be committed before stopping.
+
+## Verified in the latest session (local clone at commit d97c116)
+
+Done and confirmed by running it, not assumed:
+
+- `npm install` succeeds; `package-lock.json` is generated and pins `@openbone/three` 0.4.20 (exists on npm). **Commit the lockfile** (it was untracked).
+- `npm test`: 67/67 pass, including the tolerance fix for the OpenBone transform tests.
+- `npm run build:openbone` succeeds. The bundle exports `OpenBoneObject3D`; its prototype has `setInput(name, value)`, `play(animation, loop = true, fade = 0)`, `update(dt)` and `dispose()`, matching how `src/renderer-three.mjs` calls them.
+- `npm run validate` passes for demo, mixed-renderer, police-chase and router-portal. `npm run quality -- examples/demo.json` scores 100/100.
+- `src/vendor/openbone-three.bundle.js` is generated, untracked and not in `.gitignore`. Decide: gitignore it (CI rebuilds it) or commit it.
+
+Still NOT verified (no Chromium or GitHub credentials in that session):
+
+- GitHub Actions result for the live branch head. Check Actions for the exact SHA.
+- Three.js capture, storyboard and any real OpenBone rig rendering in Chromium.
+- Items 5-8 in the task list below are all still open.
+
+Note: the repo root contains a large ElevenLabs mp3, `audio_timestamps.json` and `rickclips_ai_script (1).txt`; consider moving them under `examples/` or `assets/` and renaming the script file.
 
 ## Product goal
 
