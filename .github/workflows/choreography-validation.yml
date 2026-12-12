@@ -36,3 +36,10 @@ jobs:
           node src/render.mjs examples/demo.json --renderer three --capture jpeg --frame-start 0 --frame-end 12 --frames-only smoke-frames
           test -s smoke-frames/frame_000000.jpg
           test -s smoke-frames/frame_000011.jpg
+      - name: Run visual quality preflight
+        run: npm run quality -- examples/demo.json --min-score 0
+      - name: Smoke-test storyboard generation
+        run: |
+          node --check scripts/storyboard.mjs
+          node scripts/storyboard.mjs examples/demo.json --out /tmp/toonforge-storyboard.jpg
+          test -s /tmp/toonforge-storyboard.jpg
