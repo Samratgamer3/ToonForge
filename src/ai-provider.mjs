@@ -66,7 +66,7 @@ export async function generateImage(prompt, { config, fetchImpl = fetch, size = 
   const response = await fetchImpl(`${config.baseUrl}/images/generations`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.apiKey}` },
-    body: JSON.stringify({ model: config.model, prompt, size, n: 1, response_format: 'b64_json' }),
+    body: JSON.stringify({ model: config.model, prompt, size, n: 1 }),
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
