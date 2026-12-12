@@ -60,7 +60,7 @@ Every item is listed. Status values: **done**, **partial**, **next**, **needs ex
 These need npm/binary/model downloads. Nothing below is integrated yet.
 
 - Mixamo / Quaternius rigged GLBs with named clips (Sprint, ReachWaistband, AimPistol, Recoil, FallDown). **needs external**
-- `crossFadeTo` clip blending in the GLB mixer. **next**
+- `crossFadeTo` clip blending in the GLB mixer. **done** (deterministic 0.25 s weight blend)
 - Kalidokit / MediaPipe pose-to-keyframes. **needs external**
 - Rive (`@rive-app/canvas`) or Spine runtime for 2D rigs + visemes. **needs external**
 - GSAP or Theatre.js camera timelines. **needs external**

@@ -501,7 +501,17 @@ function renderFrame(time){
       : 'idle';
     const action = entry.actions[key] ?? entry.actions.idle;
     if (action) {
-      if (entry.active !== action) { if (entry.active) entry.active.stop(); action.reset().play(); entry.active = action; }
+      if (entry.active !== action) {
+        entry.previous = entry.active;
+        entry.active = action;
+        entry.switchedAt = local;
+        action.reset().play();
+        if (entry.previous) entry.previous.play();
+      }
+      const blend = entry.previous ? Math.min(1, Math.max(0, (local - entry.switchedAt) / 0.25)) : 1;
+      if (entry.previous) entry.previous.setEffectiveWeight(1 - blend);
+      action.setEffectiveWeight(blend);
+      if (entry.previous && blend >= 1) { entry.previous.stop(); entry.previous = null; }
       entry.mixer.setTime(Math.max(0, local));
     }
   }
