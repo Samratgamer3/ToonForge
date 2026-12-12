@@ -151,3 +151,45 @@ Rick: Back.
   assert.equal(plan.scenes[1].characters.length, 0);
   assert.equal(plan.scenes[1].camera.shot, 'wide');
 });
+
+
+test('director creates automatic walk, pose, expression and speech choreography', () => {
+  const plan = directScript({
+    style: 'rickclips',
+    scenes: [{
+      duration: 6,
+      visual: 'A scientist walks toward the camera and points at a flickering portal.',
+      characters: [{ id: 'scientist', name: 'Scientist', role: 'scientist' }],
+      dialogue: [
+        { character: 'Scientist', text: 'Look at that portal!', start: 0.5, end: 2.0 },
+        { character: 'Scientist', text: 'It is getting closer!', start: 3.0, end: 4.2 },
+      ],
+    }],
+  });
+  const scene = plan.scenes[0];
+  const track = scene.choreography.tracks.find(item => item.characterId === 'scientist');
+  assert.ok(track);
+  assert.ok(track.cues.some(cue => cue.type === 'animation' && cue.name === 'walk'));
+  assert.ok(track.cues.some(cue => cue.type === 'move'));
+  assert.ok(track.cues.some(cue => cue.type === 'input' && cue.name === 'pose' && cue.value === 'point'));
+  assert.ok(track.cues.some(cue => cue.type === 'input' && cue.name === 'talking' && cue.value === true));
+  assert.ok(track.cues.some(cue => cue.type === 'input' && cue.name === 'talking' && cue.value === false));
+  assert.ok(track.cues.every((cue, index) => index === 0 || cue.at >= track.cues[index - 1].at));
+});
+
+test('explicit choreography tracks override generated defaults for that character', () => {
+  const explicit = {
+    version: 1,
+    tracks: [{ characterId: 'rick', cues: [{ at: 0, type: 'animation', name: 'run', loop: true }] }],
+  };
+  const plan = directScript({
+    scenes: [{
+      duration: 4,
+      visual: 'Rick walks into the room.',
+      characters: [{ id: 'rick', name: 'Rick' }],
+      choreography: explicit,
+    }],
+  });
+  const track = plan.scenes[0].choreography.tracks.find(item => item.characterId === 'rick');
+  assert.deepEqual(track.cues, explicit.tracks[0].cues);
+});
