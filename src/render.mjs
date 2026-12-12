@@ -98,7 +98,7 @@ async function main(){
   const args=parseArgs(process.argv.slice(2));if(args.help||!args.input){console.log('Usage: node src/render.mjs <scene-plan.json> [--out out/video.mp4] [--audio voice.wav] [--music bed.mp3] [--format 9:16|16:9] [--renderer 2d|three] [--capture png|jpeg] [--quality 85] [--crf 20] [--frame-start N --frame-end N --frames-only DIR] [--keep-frames]');process.exit(args.help?0:1);}
   const planPath=path.resolve(args.input),plan=JSON.parse(fs.readFileSync(planPath,'utf8')),timeline=buildTimeline(plan);const[width,height]=dimensionsForFormat(args.format,timeline);timeline.width=width;timeline.height=height;
   const hasOpenBone = timeline.scenes.some(scene => (scene.characters ?? []).some(character => character.openbone?.src));
-  const rendererName = (args.renderer ?? 'three').toLowerCase();
+  const rendererName = (args.renderer ?? '2d').toLowerCase();
   if (!['2d','three'].includes(rendererName)) throw new Error('--renderer must be 2d or three');
   if (rendererName === 'three' && hasOpenBone) {
     const built = spawnSync(process.execPath, [path.join(PROJECT_ROOT, 'scripts/build-openbone.mjs')], { cwd: PROJECT_ROOT, encoding: 'utf8' });

@@ -59,7 +59,7 @@ for (const [index, scene] of (plan.scenes ?? []).entries()) {
     if (character.accessory && !['none', 'glasses', 'antenna', 'headphones', 'beard', 'hat', 'cap'].includes(character.accessory)) {
       warnings.push(`${label}.characters[${cIndex}].accessory "${character.accessory}" is not drawn; using none`);
     }
-    if (character.pose && !['idle', 'walk', 'run', 'wave', 'point', 'think', 'celebrate', 'sit'].includes(character.pose)) {
+    if (character.pose && !['idle', 'walk', 'run', 'wave', 'point', 'think', 'celebrate', 'sit', 'reach', 'pickup', 'hold', 'aim', 'jump', 'land', 'react', 'fall', 'punch', 'block', 'throw', 'climb', 'get_up', 'stand', 'turn', 'look'].includes(character.pose)) {
       warnings.push(`${label}.characters[${cIndex}].pose "${character.pose}" is not a known pose; using idle`);
     }
   }

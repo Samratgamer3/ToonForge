@@ -1,3 +1,5 @@
+import { sampleStickman, drawStickman } from './stickman.mjs';
+
 const EXPRESSIONS = {
   neutral:   { brow: 0,     browTilt: 0,     eyeOpen: 1,    eyeSquint: 0 },
   happy:     { brow: -0.02, browTilt: -0.03, eyeOpen: 1,    eyeSquint: 0.25 },
@@ -186,6 +188,17 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   const bounce = walk ? Math.abs(Math.sin(phase)) : Math.sin(localTime * 2.4) * .5 + .5;
   ctx.scale(1 - bounce * .03, 1 + bounce * .045);
   ctx.lineCap='round'; ctx.lineJoin='round';
+
+  if (character.rig === 'stickman' || s.artStyle === 'stickman') {
+    const joints = sampleStickman({
+      action, pose, time: localTime,
+      phase: character.phase ?? 0,
+      intensity: run ? 1 : 0.6,
+    });
+    drawStickman(ctx, joints, { ink, skin, shirt, accent: character.accent, lineWidth: .05 * lineMul });
+    ctx.restore();
+    return;
+  }
 
   // Legs
   for(const side of [-1,1]){
