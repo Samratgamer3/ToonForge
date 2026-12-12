@@ -9,7 +9,7 @@ export function scriptToPlan(script, options = {}) {
   return directScript(script, options);
 }
 
-const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|renderer|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|transition|duration)\s*:/i;
+const SCENE_KEYS = /^(style|title|visual|visual prompt|action|shot|camera|renderer|dialogue|characters?|cast|background|setting|sprite|character sprite|sfx|sound|music|text|transition|duration)\s*:/i;
 
 function parseTiming(text) {
   const match = text.match(/(\d+):(\d+)\s*(?:-|–|—|to)\s*(\d+):(\d+)/i);
@@ -157,6 +157,19 @@ export function parseScriptText(text) {
 
     const locationLine = line.match(/^(setting|location|place)\s*:\s*(.+)$/i);
     if (locationLine) { current.location = locationLine[2].trim(); mode = null; continue; }
+
+    const sfxLine = line.match(/^(sfx|sound)\s*:\s*(.+)$/i);
+    if (sfxLine) {
+      current.sfx = [...(current.sfx ?? []), ...sfxLine[2].split(/[,;]/).map(value => value.trim()).filter(Boolean)];
+      mode = null;
+      continue;
+    }
+    const musicLine = line.match(/^music\s*:\s*(.+)$/i);
+    if (musicLine) { current.music = musicLine[1].trim(); mode = null; continue; }
+    const cameraLine = line.match(/^camera\s*:\s*(.+)$/i);
+    if (cameraLine) { current.cameraEffect = cameraLine[1].trim(); mode = null; continue; }
+    const textLine = line.match(/^text\s*:\s*(.+)$/i);
+    if (textLine) { current.overlayText = textLine[1].trim(); mode = null; continue; }
 
     if (/^dialogue\s*:/i.test(line)) { mode = 'dialogue'; lastDialogue = null; continue; }
 

@@ -226,6 +226,21 @@ function addGltfCharacters(group, sceneData) {
     object.scale.setScalar(scale);
     object.position.y = -bounds.min.y * scale;
     object.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
+    if (character.holding === 'gun') {
+      const hand = object.getObjectByName('handR') ?? object.getObjectByName('handL');
+      if (hand) {
+        const gunMaterial = new THREE.MeshStandardMaterial({ color: 0x22252b, roughness: 0.6, metalness: 0.2 });
+        const gun = new THREE.Group();
+        const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.18, 0.05), gunMaterial);
+        barrel.position.set(0, 0.09, 0);
+        const grip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.05), gunMaterial);
+        grip.position.set(0, -0.04, 0.035);
+        grip.rotation.x = 0.25;
+        gun.add(barrel, grip);
+        gun.position.set(0, -0.02, 0.02);
+        hand.add(gun);
+      }
+    }
     group.add(object);
     entries.push({ character, object, mixer, actions, active: null, baseY: object.position.y });
   }

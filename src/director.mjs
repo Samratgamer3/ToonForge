@@ -602,6 +602,32 @@ export function directScene(scene = {}, index = 0, context = {}) {
   const camera = scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed, scene.shot);
   if (effects.some(effect => effect.type === 'impact' || effect.type === 'muzzle') && camera.shake == null) camera.shake = 0.045;
 
+  const SFX_NAME_MAP = [[/whoosh/i,'whoosh'],[/muffled.*(shot|gun)|gunshot_muffled/i,'gunshot_muffled'],[/gun|shot|bang/i,'boom'],[/heart/i,'heartbeat'],[/siren/i,'siren'],[/footstep|steps/i,'footsteps'],[/radio|chatter/i,'radio_chatter'],[/drone|synth/i,'synth_drone'],[/riser|tension/i,'riser'],[/bass|boom|impact/i,'boom'],[/static/i,'static'],[/pop/i,'pop']];
+  const explicitSounds = context.sfxBase
+    ? (scene.sfx ?? []).map((label, i) => {
+        const match = SFX_NAME_MAP.find(([pattern]) => pattern.test(label));
+        return match ? { time: Number((0.3 + i * 0.8).toFixed(2)), file: `${context.sfxBase.replace(/\/+$/, '')}/${match[1]}.wav`, volume: 0.5 } : null;
+      }).filter(Boolean)
+    : [];
+  const mergedSounds = Array.isArray(scene.sounds)
+    ? scene.sounds
+    : [...explicitSounds, ...inferredSounds].sort((a, b) => a.time - b.time).slice(0, 4);
+
+  const cameraEffect = String(scene.cameraEffect ?? '').toLowerCase();
+  if (cameraEffect) {
+    if (/punch|zoom in|push/.test(cameraEffect)) camera.endFrom = camera.from.map((value, i) => i === 2 ? Number(value) * 0.75 : value);
+    if (/shake/.test(cameraEffect)) camera.shake = Math.max(Number(camera.shake ?? 0), 0.06);
+    if (/freeze/.test(cameraEffect)) { camera.drift = 0; camera.endFrom = [...camera.from]; camera.endTo = [...camera.to]; }
+    if (/dutch/.test(cameraEffect)) camera.roll = 0.16;
+    if (/orbit/.test(cameraEffect)) camera.orbit = 0.5;
+  }
+  // Hook: the opening shot always punches in.
+  if (index === 0 && !scene.camera && camera.endFrom && camera.from) {
+    camera.endFrom = camera.endFrom.map((value, i) => i === 2 ? Number(value) * 0.82 : value);
+  }
+  const overlayCaptions = [...(Array.isArray(scene.captions) && scene.captions.length ? scene.captions : timed.captions)];
+  if (scene.overlayText) overlayCaptions.unshift({ start: 0, end: Math.min(2.4, timed.duration), text: scene.overlayText });
+
   return {
     id: scene.id || `scene-${index + 1}`,
     duration: Number(timed.duration.toFixed(2)),
@@ -613,9 +639,9 @@ export function directScene(scene = {}, index = 0, context = {}) {
     props,
     characters,
     choreography,
-    captions: Array.isArray(scene.captions) && scene.captions.length ? scene.captions : timed.captions,
+    captions: overlayCaptions,
     transition: scene.transition || { type: index % 2 ? 'fade' : 'cut', duration: index % 2 ? 0.28 : 0.18 },
-    ...(Array.isArray(scene.sounds) ? { sounds: scene.sounds } : inferredSounds.length ? { sounds: inferredSounds } : {}),
+    ...(mergedSounds.length ? { sounds: mergedSounds } : {}),
   };
 }
 

@@ -149,6 +149,62 @@ const EFFECTS = {
       return Math.sin(phase) * Math.exp(-t * 6) + noise * 0.5;
     });
   },
+
+  heartbeat: () => synth(0.9, t => {
+    const beat = (offset, amp) => {
+      const local = t - offset;
+      return local >= 0 && local < 0.3 ? Math.sin(TAU * (70 - local * 80) * local) * Math.exp(-local * 18) * amp : 0;
+    };
+    return beat(0, 1) + beat(0.32, 0.6);
+  }),
+
+  siren: () => {
+    let phase = 0;
+    return synth(1.6, t => {
+      const frequency = 620 + 260 * Math.sin(TAU * 1.1 * t);
+      phase += TAU * frequency / SAMPLE_RATE;
+      return Math.sin(phase) * 0.35 * Math.min(1, t / 0.1) * (1 - t / 1.6);
+    });
+  },
+
+  footsteps: () => {
+    const random = seededRandom(23);
+    return synth(1.2, t => {
+      const local = t - Math.floor(t / 0.3) * 0.3;
+      return local < 0.12 ? (random() * 2 - 1) * Math.exp(-local * 40) * 0.5 : 0;
+    });
+  },
+
+  gunshot_muffled: () => {
+    const random = seededRandom(29);
+    let phase = 0, lowpass = 0;
+    return synth(0.6, t => {
+      const frequency = 40 + 100 * Math.exp(-t * 8);
+      phase += TAU * frequency / SAMPLE_RATE;
+      lowpass += ((random() * 2 - 1) - lowpass) * 0.08;
+      return (Math.sin(phase) * 0.8 + lowpass * 0.6) * Math.exp(-t * 7);
+    });
+  },
+
+  radio_chatter: () => {
+    const random = seededRandom(31);
+    let lowpass = 0;
+    return synth(1.1, t => {
+      const gate = Math.sin(TAU * 6 * t) > 0 ? 1 : 0.15;
+      lowpass += ((random() * 2 - 1) - lowpass) * 0.25;
+      return lowpass * gate * 0.55 * (1 - t / 1.1);
+    });
+  },
+
+  synth_drone: () => {
+    let p1 = 0, p2 = 0;
+    return synth(2.4, t => {
+      p1 += TAU * 55 / SAMPLE_RATE;
+      p2 += TAU * 82.5 / SAMPLE_RATE;
+      const envelope = Math.min(1, t / 0.4) * Math.min(1, (2.4 - t) / 0.5);
+      return (Math.sin(p1) * 0.3 + Math.sin(p2) * 0.18 + Math.sin(p1 * 2) * 0.05) * envelope;
+    });
+  },
 };
 
 export const SOUND_NAMES = Object.keys(EFFECTS);
