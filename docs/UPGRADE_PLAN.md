@@ -51,8 +51,8 @@ Every item is listed. Status values: **done**, **partial**, **next**, **needs ex
 ## Chunk 5 - Audio
 
 - New SFX presets: heartbeat, siren, footsteps, gunshot_muffled, radio_chatter, synth_drone. **done**
-- Voiceover 0 dB / SFX -6 dB / music -18 dB. **partial** - voice 1.0, SFX 0.5, music 0.12.
-- Sidechain ducking of music under narration. **next**
+- Voiceover 0 dB / SFX -6 dB / music -18 dB. **done** (voice 1.0, SFX 0.5, music 0.12 with ducking).
+- Sidechain ducking of music under narration. **done** (sidechaincompress)
 - Automatic ambience/synth bed under scenes. **partial** - `synth_drone` exists, is not auto-mixed.
 
 ## Chunk 6 - External libraries and repos

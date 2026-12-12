@@ -7,17 +7,28 @@ function mixGraph({ audio, music, soundEvents = [], planDir = process.cwd(), dur
   const filters = [];
   const labels = [];
   let idx = startIndex;
+  let voiceLabel = null;
+  let musicLabel = null;
   if (audio) {
     inputs.push(audio);
     filters.push(`[${idx}:a]volume=1.0,apad=pad_dur=${dur},atrim=0:${dur}[voice]`);
-    labels.push('[voice]');
+    voiceLabel = '[voice]';
     idx++;
   }
   if (music) {
     inputs.push(music);
     filters.push(`[${idx}:a]aloop=loop=-1:size=2e+09,volume=0.12,atrim=0:${dur}[music]`);
-    labels.push('[music]');
+    musicLabel = '[music]';
     idx++;
+  }
+  // Duck the music under the narrator with a sidechain compressor.
+  if (voiceLabel && musicLabel) {
+    filters.push('[voice]asplit=2[voiceout][voicekey]');
+    filters.push('[music][voicekey]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=500[musicduck]');
+    labels.push('[voiceout]', '[musicduck]');
+  } else {
+    if (voiceLabel) labels.push(voiceLabel);
+    if (musicLabel) labels.push(musicLabel);
   }
   soundEvents.forEach((event, i) => {
     const file = path.resolve(planDir, event.file);
