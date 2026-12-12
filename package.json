@@ -17,6 +17,13 @@
     "validate": "node scripts/validate-plan.mjs",
     "check": "node scripts/check-env.mjs",
     "test": "node --test",
-    "quality": "node scripts/quality-check.mjs"
+    "quality": "node scripts/quality-check.mjs",
+    "build:openbone": "node scripts/build-openbone.mjs"
+  },
+  "dependencies": {
+    "@openbone/three": "0.4.20"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.2"
   }
 }

@@ -202,3 +202,38 @@ References:
 ToonForge's original code is MIT. The prototype uses procedural drawings and geometry; no third-party models, fonts, textures, music, or sound effects are bundled. Track every imported asset and exact licence in [`ASSET_CREDITS.md`](ASSET_CREDITS.md).
 
 The research notes in [`docs/RESEARCH.md`](docs/RESEARCH.md) record the inspected public repositories and their licence boundaries. In particular, the RicksClips-related repository currently reports CC BY 4.0, the `claude-3d-animated-shorts` repository reports MIT, and `studio-anime` has no repository licence displayed. ToonForge does not copy their source code or assets in this prototype.
+
+## Skeletal characters with OpenBone
+
+To use a real OpenBone rig, install dependencies and build the browser runtime once:
+
+```bash
+npm install
+npm run build:openbone
+```
+
+Add an `openbone` object to a character in your scene plan. The source path is relative to the ToonForge project root:
+
+```json
+{
+  "id": "mira",
+  "name": "Mira",
+  "position": [0, 0, 0],
+  "openbone": {
+    "src": "assets/characters/mira.obone",
+    "stateMachine": "Mira",
+    "worldHeight": 1.35,
+    "inputs": {
+      "walk": "walk",
+      "run": "run",
+      "talking": "talking",
+      "pose": "pose",
+      "expression": "expression"
+    }
+  }
+}
+```
+
+Export the rig as a runtime-ready `.obone` document from the OpenBone editor. The configured input names must exist in that rig's selected state machine. If the rig has no state machine, use `animation` and/or an `animations` map (for example `{"idle":"Idle","walk":"Walk","run":"Run"}`) instead. Set `openbone.scale` to override automatic artboard scaling, and `openbone.offset` to fine-tune its world placement. Characters without an `openbone.src` continue to use ToonForge's procedural 2D renderer.
+
+The Three.js renderer loads rigs once per scene character, disables rig audio/scripts for predictable video rendering, and advances each rig from scene time zero in fixed 1/60-second steps. This supports deterministic frame-range and parallel renders. OpenBone's renderer needs a stencil buffer, which ToonForge enables when any rig is present. The 2D fallback renderer does not load OpenBone rigs.
