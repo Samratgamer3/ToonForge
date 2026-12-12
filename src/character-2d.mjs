@@ -196,6 +196,18 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
       intensity: run ? 1 : 0.6,
     });
     drawStickman(ctx, joints, { ink, skin, shirt, accent: character.accent, lineWidth: .05 * lineMul });
+    if (character.holding === 'gun') {
+      const angle = Math.atan2(joints.handR.y - joints.elbowR.y, joints.handR.x - joints.elbowR.x);
+      ctx.save();
+      ctx.translate(joints.handR.x, joints.handR.y);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#22252b';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = .02;
+      ctx.beginPath(); ctx.roundRect(0, -.02, .12, .04, .01); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-.01, .01, .035, .08, .01); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
     ctx.restore();
     return;
   }
