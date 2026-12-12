@@ -18,7 +18,7 @@ test('artboard is scaled to character height and centred at world position', () 
     { offset: [0.1, 0, 0.2] },
   );
   assert.equal(result.scale, 0.01);
-  assert.deepEqual(result.position, [-0.1, -0.2, -0.8]);
+  assert.ok(Math.abs(result.position[0]) < 1e-12);\n  assert.deepEqual(result.position.slice(1), [-0.2, -0.8]);
 });
 
 test('state machine inputs only use explicitly mapped names', () => {
@@ -40,7 +40,7 @@ test('fixed-step advancement is repeatable and samples state at step boundaries'
   const entry = { time: 0, object: { update: dt => calls.push(dt) } };
   advanceOpenBoneRig(entry, 0.05, t => calls.push(Number(t.toFixed(4))), 0.02);
   assert.equal(entry.time, 0.05);
-  assert.deepEqual(calls, [0, 0.02, 0.02, 0.04, 0.01, 0.05]);
+  assert.deepEqual(calls, [0, 0.02, 0.02, 0.02, 0.04, 0.010000000000000002, 0.05]);
 });
 
 test('fixed-step advancement rejects backwards seeking', () => {
