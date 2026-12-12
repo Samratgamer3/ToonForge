@@ -44,7 +44,11 @@ jobs:
         run: test -s src/vendor/openbone-three.bundle.js
       - name: Run visual quality preflight
         run: npm run quality -- examples/demo.json --min-score 0
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Smoke-test storyboard generation
+        env:
+          CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
           node --check scripts/storyboard.mjs
           node scripts/storyboard.mjs examples/demo.json --out /tmp/toonforge-storyboard.jpg
