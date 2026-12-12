@@ -3,7 +3,7 @@
 // Usage: node scripts/ai-assets.mjs <plan.json> --out assets/generated [--mock]
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadAiConfig, generateImage, requireKey } from '../src/ai-provider.mjs';
+import { loadAiConfig, loadEnvFile, generateImage, requireKey } from '../src/ai-provider.mjs';
 
 function parseArgs(argv) {
   const out = {};
@@ -42,7 +42,7 @@ plan.scenes.forEach((scene, index) => {
   for (const type of props) add(`prop-${type}`, 'prop', `2D cartoon prop: ${type}, transparent background, flat cel colours, bold outline, centred`);
 });
 
-const config = loadAiConfig();
+const config = loadAiConfig({ ...loadEnvFile(), ...process.env });
 const mock = args.mock || !config.image.apiKey;
 if (!mock) requireKey(config.image.apiKey, 'TOONFORGE_IMAGE_API_KEY');
 

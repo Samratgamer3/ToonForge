@@ -1,6 +1,19 @@
 // Provider-independent AI adapters for LLM script directing and image generation.
 // Configure with environment variables; never hard-code keys.
+import fs from 'node:fs';
+
 const trim = value => String(value ?? '').replace(/\/+$/, '');
+
+/** Read KEY=value pairs from a local .env file (gitignored). Returns {} when absent. */
+export function loadEnvFile(file = '.env') {
+  if (!fs.existsSync(file)) return {};
+  const out = {};
+  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (match) out[match[1]] = match[2].replace(/^["']|["']$/g, '');
+  }
+  return out;
+}
 
 export function loadAiConfig(env = process.env) {
   return {

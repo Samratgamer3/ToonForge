@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseScriptText, scriptToPlan } from '../src/script-to-plan.mjs';
 import { buildTimeline } from '../src/scene-plan.mjs';
-import { loadAiConfig, chatJson, requireKey } from '../src/ai-provider.mjs';
+import { loadAiConfig, loadEnvFile, chatJson, requireKey } from '../src/ai-provider.mjs';
 
 function parseArgs(argv) {
   const out = {};
@@ -42,7 +42,7 @@ const draft = scriptToPlan(script);
 const output = path.resolve(args.out ?? 'out/ai-plan.json');
 fs.mkdirSync(path.dirname(output), { recursive: true });
 
-const config = loadAiConfig();
+const config = loadAiConfig({ ...loadEnvFile(), ...process.env });
 if (args.mock || !config.llm.apiKey) {
   if (!args.mock) requireKey(config.llm.apiKey, 'TOONFORGE_LLM_API_KEY');
   fs.writeFileSync(output, JSON.stringify(draft, null, 2));

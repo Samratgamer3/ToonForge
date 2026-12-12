@@ -6,3 +6,5 @@ out/*
 .DS_Store
 
 src/vendor/openbone-three.bundle.js
+
+.env
