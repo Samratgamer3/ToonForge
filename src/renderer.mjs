@@ -3,6 +3,7 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor, drawCover, drawBillboard } from './asset-loader.mjs';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
+import { sampleCharacterChoreography } from './choreography.mjs';
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
 const params = new URLSearchParams(location.search);
@@ -258,7 +259,10 @@ function renderFrame(time){
   const propSprites=(d.props??[]).filter(p=>p.spriteImage);
   drawWorld(scene.backgroundImage?scene.propFaces:[...scene.envFaces,...scene.propFaces],camera,propSprites,lighting);
   const caption=(d.captions??[]).find(c=>local>=Number(c.start)&&local<Number(c.end));
-  d.characters?.forEach(character=>drawCharacter(character,local,t,camera,caption));
+  d.characters?.forEach(character=>{
+    const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
+    drawCharacter(sampled,local,t,camera,caption);
+  });
   drawGrade2D(ctx,canvas.width,canvas.height,lighting);
   drawCaption(caption);
   // Short fade between scenes; no static slideshow transitions.

@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseScriptText, scriptToPlan } from '../src/script-to-plan.mjs';
 import { parseTimestamp } from '../src/align.mjs';
+import { makeWordCaptions } from '../src/captions.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -28,15 +29,6 @@ function audioDuration(file) {
   const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' });
   if (probe.status !== 0) throw new Error(`ffprobe failed for ${file}: ${probe.error?.message || probe.stderr}`);
   return Number(probe.stdout.trim());
-}
-
-function chunkText(text, maxWords = 8) {
-  const chunks = [];
-  for (const sentence of String(text ?? '').split(/(?<=[.!?])\s+/).filter(Boolean)) {
-    const words = sentence.split(/\s+/).filter(Boolean);
-    for (let i = 0; i < words.length; i += maxWords) chunks.push(words.slice(i, i + maxWords).join(' '));
-  }
-  return chunks;
 }
 
 const SFX_MAP = [
@@ -85,14 +77,28 @@ const scenes = segments.map((segment, index) => {
   const renderer = overlapping.some(scene => scene.renderer === 'three') ? 'three' : overlapping.find(scene => scene.renderer)?.renderer;
   const duration = Number(((segEnd - segStart) * scale).toFixed(2));
 
-  const chunks = chunkText(segment.voiceover);
-  const usable = Math.max(0.5, duration - 0.2);
-  const per = usable / Math.max(1, chunks.length);
-  const captions = chunks.map((text, i) => ({
-    start: Number((0.1 + i * per).toFixed(2)),
-    end: Number(Math.min(duration - 0.05, 0.1 + (i + 1) * per * 0.95).toFixed(2)),
-    text,
-  }));
+  const toSeconds = value => typeof value === 'string' && value.includes(':') ? parseTimestamp(value) : Number(value);
+  let wordTimings = [];
+  if (Array.isArray(segment.words)) {
+    // Segment-local word boundaries.
+    wordTimings = segment.words.map(item => ({
+      word: item.word ?? item.text,
+      start: 0.1 + toSeconds(item.start) * scale,
+      end: 0.1 + toSeconds(item.end) * scale,
+    }));
+  } else if (Array.isArray(timings.words)) {
+    // Top-level word boundaries are absolute audio timestamps.
+    wordTimings = timings.words.filter(item => {
+      const start = toSeconds(item.start ?? item.begin);
+      return Number.isFinite(start) && start >= segStart && start < segEnd;
+    }).map(item => ({
+      word: item.word ?? item.text,
+      start: 0.1 + (toSeconds(item.start ?? item.begin) - segStart) * scale,
+      end: 0.1 + (toSeconds(item.end ?? item.finish) - segStart) * scale,
+    }));
+  }
+  // Exact word times win. Otherwise use a visible word-by-word estimate across the segment.
+  const captions = makeWordCaptions(segment.voiceover, 0.1, duration - 0.05, wordTimings);
 
   const sounds = [];
   for (const label of segment.sfx ?? []) {

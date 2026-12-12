@@ -35,7 +35,8 @@ function drawSpriteCharacter(ctx, projected, character, localTime, style){
   const iw = image.naturalWidth || image.width, ih = image.naturalHeight || image.height;
   if(!iw || !ih) return;
   const s = style?.character || {};
-  const scale = projected.scale * 2.65 * (character.heightScale ?? 1);
+  const worldHeight = Number(character.worldHeight ?? s.worldHeight ?? 1.35);
+  const scale = projected.scale * worldHeight * (character.heightScale ?? 1);
   const height = scale * 1.18 * (character.spriteScale ?? 1);
   const width = height * (iw / ih);
   const flip = (character.look ?? 0) < -0.15;
@@ -149,7 +150,8 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   const run = action === 'run';
   const pose = character.pose || action || 'idle';
   const phase = localTime * (run ? 10.5 : 6.2) + (character.phase ?? 0);
-  const scale = projected.scale * 2.65 * heightMul;
+  const worldHeight = Number(character.worldHeight ?? s.worldHeight ?? 1.35);
+  const scale = projected.scale * worldHeight * heightMul;
   const charHeight = scale;
   const skin = character.skin ?? '#f4eadc';
   const shirt = character.shirt ?? '#3e7896';
@@ -161,9 +163,11 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   const exp = EXPRESSIONS[expression];
   const mouthLibrary = MOUTHS[expression] || MOUTHS.neutral;
   const talking = (()=>{
-    const speaking = Array.isArray(character.speech)
-      ? character.speech.some(span => localTime >= Number(Array.isArray(span)?span[0]:span.start) && localTime < Number(Array.isArray(span)?span[1]:span.end))
-      : typeof character.speaking === 'boolean' ? character.speaking : activeCaption ? true : (character.autoSpeak !== false && Math.sin(globalTime*11.5)>.25);
+    const speaking = typeof character.speaking === 'boolean'
+      ? character.speaking
+      : Array.isArray(character.speech) && character.speech.length
+        ? character.speech.some(span => localTime >= Number(Array.isArray(span)?span[0]:span.start) && localTime < Number(Array.isArray(span)?span[1]:span.end))
+        : activeCaption ? true : (character.autoSpeak !== false && Math.sin(globalTime*11.5)>.25);
     return speaking && Math.abs(Math.sin(globalTime*15.7)) > .15;
   })();
 

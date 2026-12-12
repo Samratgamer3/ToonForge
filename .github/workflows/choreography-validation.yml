@@ -1,0 +1,55 @@
+name: Choreography validation
+
+on:
+  push:
+    branches:
+      - improve/rickclips-visuals-audio
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install
+      - name: Run unit tests
+        run: npm test
+      - name: Build OpenBone browser runtime
+        run: npm run build:openbone
+      - name: Validate existing example plans
+        run: |
+          node scripts/validate-plan.mjs examples/demo.json
+          node scripts/validate-plan.mjs examples/router-portal.json
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          install-dependencies: true
+      - name: Smoke-test Three.js frame capture
+        env:
+          CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node src/render.mjs examples/demo.json --renderer three --capture jpeg --frame-start 0 --frame-end 12 --frames-only smoke-frames
+          test -s smoke-frames/frame_000000.jpg
+          test -s smoke-frames/frame_000011.jpg
+      - name: Smoke-test OpenBone browser bundle
+        run: test -s src/vendor/openbone-three.bundle.js
+      - name: Run visual quality preflight
+        run: npm run quality -- examples/demo.json --min-score 0
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Smoke-test storyboard generation
+        env:
+          CHROMIUM_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node --check scripts/storyboard.mjs
+          node scripts/storyboard.mjs examples/demo.json --out /tmp/toonforge-storyboard.jpg
+          test -s /tmp/toonforge-storyboard.jpg

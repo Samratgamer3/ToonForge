@@ -4,6 +4,8 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor } from './asset-loader.mjs';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
+import { sampleCharacterChoreography } from './choreography.mjs';
+import { getOpenBoneSpec, getOpenBoneTransform, getOpenBoneInputs, getOpenBoneAnimation, advanceOpenBoneRig } from './openbone-adapter.mjs';
 
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
@@ -28,7 +30,8 @@ const octx = overlay.getContext('2d');
 webgl.width = overlay.width = timeline.width;
 webgl.height = overlay.height = timeline.height;
 
-const renderer = new THREE.WebGLRenderer({ canvas: webgl, antialias: true, preserveDrawingBuffer: true });
+const hasOpenBone = timeline.scenes.some(s => (s.characters ?? []).some(c => getOpenBoneSpec(c)));
+const renderer = new THREE.WebGLRenderer({ canvas: webgl, antialias: true, preserveDrawingBuffer: true, stencil: hasOpenBone });
 renderer.setSize(timeline.width, timeline.height, false);
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true;
@@ -242,6 +245,77 @@ const sceneGroups = timeline.scenes.map(s => {
   return { data: s, group: g };
 });
 
+// Load optional skeletal characters after the scene environments exist.
+const openBoneEntries = [];
+const openBoneBySceneCharacter = new Map();
+if (hasOpenBone) {
+  let OpenBoneObject3D;
+  try {
+    ({ OpenBoneObject3D } = await import('./vendor/openbone-three.bundle.js'));
+  } catch (error) {
+    throw new Error(`OpenBone rigs were requested but the runtime bundle is missing. Run "npm install" and "npm run build:openbone" first. Original error: ${error.message}`);
+  }
+  for (const sceneEntry of sceneGroups) {
+    for (const character of sceneEntry.data.characters ?? []) {
+      const spec = getOpenBoneSpec(character);
+      if (!spec) continue;
+      const source = new URL(`/${spec.src.replace(/^\/+/, '')}`, location.origin).href;
+      const rig = await OpenBoneObject3D.from(source, {
+        ...(spec.stateMachine ? { stateMachine: spec.stateMachine } : {}),
+        ...(spec.animation ? { animation: spec.animation } : {}),
+        loop: true,
+        audio: false,
+        scripts: 'none',
+      });
+      const transform = getOpenBoneTransform(character, rig.artboard, spec);
+      rig.scale.setScalar(transform.scale);
+      rig.position.set(...transform.position);
+      rig.visible = false;
+      rig.renderOrder = 20;
+      scene.add(rig);
+      const entry = { object: rig, character, spec, time: 0, inputs: {}, animation: null, sceneIndex: sceneEntry.data.index };
+      openBoneEntries.push(entry);
+      openBoneBySceneCharacter.set(`${sceneEntry.data.index}:${character.id}`, entry);
+    }
+  }
+}
+
+function updateOpenBoneEntry(entry, character, sceneCharacters, localTime, caption) {
+  const sceneData = sceneGroups[entry.sceneIndex].data;
+  const applyState = at => {
+    const sampled = sampleCharacterChoreography(
+      sceneData.choreography, character, sceneCharacters, at,
+    );
+    const speech = Array.isArray(character.speech)
+      ? character.speech.some(span => {
+          const start = Number(Array.isArray(span) ? span[0] : span.start);
+          const end = Number(Array.isArray(span) ? span[1] : span.end);
+          return at >= start && at < end;
+        })
+      : (sceneData.captions ?? []).some(item => at >= Number(item.start) && at < Number(item.end));
+    if (sampled.speaking == null) sampled.speaking = speech;
+    const mappedInputs = getOpenBoneInputs(sampled, entry.spec);
+    for (const [name, value] of Object.entries(mappedInputs)) {
+      if (entry.inputs[name] !== value) {
+        entry.object.setInput(name, value);
+        entry.inputs[name] = value;
+      }
+    }
+    const animation = getOpenBoneAnimation(sampled, entry.spec);
+    if (animation && animation !== entry.animation) {
+      entry.object.play(animation, true);
+      entry.animation = animation;
+    }
+  };
+  advanceOpenBoneRig(entry, localTime, applyState);
+  const sampled = sampleCharacterChoreography(
+    sceneData.choreography, character, sceneCharacters, localTime,
+  );
+  const transform = getOpenBoneTransform(sampled, entry.object.artboard, entry.spec);
+  entry.object.position.set(...transform.position);
+  entry.object.scale.setScalar(transform.scale);
+}
+
 // ---- 2D overlay: characters/captions/fade (same visual language as 2.5D) ----
 function projectPoint(wx,wy,wz){
   const v = new THREE.Vector3(wx,wy,wz);
@@ -270,6 +344,7 @@ function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration, time));
   const sceneEntry = sceneGroups.find(s=>t>=s.data.start&&t<s.data.end) ?? sceneGroups.at(-1);
   sceneGroups.forEach(s => { s.group.visible = (s === sceneEntry); });
+  openBoneEntries.forEach(entry => { entry.object.visible = false; });
   const d = sceneEntry.data;
   const local = t - d.start;
   const cam = d.camera ?? {};
@@ -293,12 +368,27 @@ function renderFrame(time){
   sun.position.set(lighting.key[0] * 12, Math.max(2, lighting.key[1] * 12), lighting.key[2] * 12);
   stars.visible = moon.visible = lighting.name === 'night';
 
+  // Update skeletal rigs before drawing the WebGL scene; updating them in
+  // the overlay pass would make captured WebGL frames one frame late.
+  const caption = (d.captions ?? []).find(c => local >= Number(c.start) && local < Number(c.end));
+  d.characters?.forEach(character => {
+    const entry = openBoneBySceneCharacter.get(`${d.index}:${character.id}`);
+    if (entry) {
+      updateOpenBoneEntry(entry, character, d.characters ?? [], local, caption);
+      entry.object.visible = true;
+    }
+  });
+
   renderer.render(scene, camera);
 
   // overlay
   octx.clearRect(0,0,overlay.width,overlay.height);
-  const caption = (d.captions ?? []).find(c => local >= Number(c.start) && local < Number(c.end));
-  d.characters?.forEach(character => drawCharacter(character, local, t, caption));
+  d.characters?.forEach(character => {
+    if (!openBoneBySceneCharacter.has(`${d.index}:${character.id}`)) {
+      const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
+      drawCharacter(sampled, local, t, caption);
+    }
+  });
   drawGrade2D(octx, overlay.width, overlay.height, lighting);
   drawCaption(caption);
   const fd = Number(d.transition?.duration ?? .22);

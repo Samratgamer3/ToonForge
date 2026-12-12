@@ -4,7 +4,27 @@ A reusable, programmatic animated-video pipeline. ToonForge accepts a structured
 
 > **Prototype 0.1+:** animated 2D cartoon characters staged inside perspective-projected 3D environments; procedural props; walking and mouth movement; moving cameras; scene transitions; timed captions; narration/music/SFX mixing; H.264 MP4 output. 
 >
-> **Renderers:** `--renderer 2d` (default) is the original lightweight 2.5D Canvas renderer. `--renderer three` is an early Three.js WebGL backend for real 3D environments (procedural geometry, lights/shadows/fog/camera) with a 2D character/caption overlay; it keeps the same scene-plan contract so styles/backends can evolve without changing scene JSON. Target visual direction is RicksClips-style (2D cartoon characters in 3D environments), but styles are intended to be swappable presets.
+> **Renderers:** `--renderer three` is now the default: real Three.js environments (procedural geometry, lights/shadows/fog/camera) with animated 2D cartoon characters/captions. Use `--renderer 2d` for the lighter 2.5D Canvas fallback. The scene-plan contract is shared by both renderers. Target visual direction is RicksClips-style (2D cartoon characters in 3D environments), but styles are intended to be swappable presets.
+
+Create a storyboard contact sheet with one representative frame from the middle of each scene:
+
+```bash
+node scripts/storyboard.mjs examples/demo.json --out out/demo-storyboard.jpg
+```
+
+Use `--renderer 2d` for the lightweight fallback or `--columns 4` for a wider contact sheet. This renders preview frames only; it does not render or encode the full video.
+
+## Visual quality preflight
+
+Run a static quality pass before spending time rendering:
+
+```bash
+node scripts/quality-check.mjs examples/demo.json
+node scripts/quality-check.mjs examples/demo.json --json
+node scripts/quality-check.mjs examples/demo.json --min-score 75
+```
+
+The checker scores a plan and flags likely issues such as repeated shot sizes, static long shots, sparse sets, crowded close-ups, overlapping character placements, long/dense captions, and overlapping subtitle intervals. Findings are advisory and do not rewrite your plan; use them as a shot-list review before rendering. A score threshold exits with status 2 when the plan falls below the requested minimum.
 
 ## Requirements
 
@@ -19,10 +39,10 @@ No npm packages, Python packages, GPU, paid API, or external asset downloads are
 ```bash
 npm test
 npm run check
-npm run render -- examples/demo.json --out out/demo.mp4
+npm run render -- examples/demo.json --renderer three --out out/demo.mp4
 ```
 
-The demo renders a 6-second vertical clip at 540×960 and 24 fps. To render a landscape video:
+The demo renders a 6-second vertical clip at 540×960 and 24 fps using the Three.js environment renderer by default. Use `--renderer 2d` for the fallback. To render a landscape video:
 
 ```bash
 npm run render -- examples/demo.json --format 16:9 --out out/demo-landscape.mp4
@@ -54,7 +74,7 @@ The scene plan is the rendering contract. Each scene defines a duration, environ
 - Camera supports angles and moves via `roll`, `orbit`, `shake`, and `endFrom`/`endTo`: low/high/overhead/shoulder/POV angles, push-in, pull-out, pan, tilt, whip-pan, orbit, and handheld.
 - `B-ROLL (0:04 - 0:07): description` lines create visual-only cutaways with no characters or dialogue.
 - Sound effects are synthesized by the repo (`assets/sfx/*.wav`) and inferred from script keywords, so no downloads or third-party licences are needed.
-- Captions and speech intervals are timed in seconds relative to their scene. For accurate voice synchronisation, provide timings from your script/audio alignment process.
+- Captions and speech intervals are timed in seconds relative to their scene. Timestamp imports now display one word at a time. Provide `words: [{ "word": "hello", "start": 1.2, "end": 1.55 }]` at the top level (absolute audio seconds) or inside a segment (segment-local seconds) for exact timing. Without word-level timestamps, word intervals are estimated across the segment; this is not phoneme-accurate ASR alignment. Script conversion now generates scene-local choreography cues for walk/run movement, poses, expressions and talking, with explicit tracks taking priority.
 
 ## Script to scene plan (step 3)
 
@@ -161,7 +181,7 @@ The scene-plan contract is deliberately independent of the renderer. A full Thre
 ## Current limitations
 
 - Script conversion is a deterministic starter parser (`SCENE` / `Visual Prompt` / `Dialogue` text or structured JSON). It produces timed captions, character speaking intervals, camera presets, and basic props; it is not an LLM script director yet.
-- `--renderer three` is an early hybrid backend (real 3D environment + 2D character overlay), not a full skeletal 3D animation engine. Characters are vector-drawn 2D figures; complex interaction, true 3D occlusion, and deforming rigs are later milestones.
+- `--renderer three` is a hybrid backend (real 3D environment + procedural 2D cartoon overlay), not a full skeletal 3D animation engine. Character height defaults to 1.35 world units and may be overridden per character with `worldHeight`. Complex 3D character interaction and full skeletal rigs are later milestones. The current choreography schema is ToonForge's own lightweight cue format; it is not the OpenBone runtime and does not load `.obone` rigs yet.
 - Visual styles are preset-based now (`default`, `rickclips`, `scifi_comedy`, `noir`); custom per-project preset files and deeper art-direction controls are later milestones.
 - Voiceover is muxed into the final video. Caption and mouth timings are supplied explicitly or estimated by the script parser; automatic transcription/word alignment is not implemented yet.
 - Chunked rendering splits at scene boundaries, so cross-scene fades may be simplified at chunk edges.
@@ -182,3 +202,38 @@ References:
 ToonForge's original code is MIT. The prototype uses procedural drawings and geometry; no third-party models, fonts, textures, music, or sound effects are bundled. Track every imported asset and exact licence in [`ASSET_CREDITS.md`](ASSET_CREDITS.md).
 
 The research notes in [`docs/RESEARCH.md`](docs/RESEARCH.md) record the inspected public repositories and their licence boundaries. In particular, the RicksClips-related repository currently reports CC BY 4.0, the `claude-3d-animated-shorts` repository reports MIT, and `studio-anime` has no repository licence displayed. ToonForge does not copy their source code or assets in this prototype.
+
+## Skeletal characters with OpenBone
+
+To use a real OpenBone rig, install dependencies and build the browser runtime once:
+
+```bash
+npm install
+npm run build:openbone
+```
+
+Add an `openbone` object to a character in your scene plan. The source path is relative to the ToonForge project root:
+
+```json
+{
+  "id": "mira",
+  "name": "Mira",
+  "position": [0, 0, 0],
+  "openbone": {
+    "src": "assets/characters/mira.obone",
+    "stateMachine": "Mira",
+    "worldHeight": 1.35,
+    "inputs": {
+      "walk": "walk",
+      "run": "run",
+      "talking": "talking",
+      "pose": "pose",
+      "expression": "expression"
+    }
+  }
+}
+```
+
+Export the rig as a runtime-ready `.obone` document from the OpenBone editor. The configured input names must exist in that rig's selected state machine. If the rig has no state machine, use `animation` and/or an `animations` map (for example `{"idle":"Idle","walk":"Walk","run":"Run"}`) instead. Set `openbone.scale` to override automatic artboard scaling, and `openbone.offset` to fine-tune its world placement. Characters without an `openbone.src` continue to use ToonForge's procedural 2D renderer.
+
+The Three.js renderer loads rigs once per scene character, disables rig audio/scripts for predictable video rendering, and advances each rig from scene time zero in fixed 1/60-second steps. This supports deterministic frame-range and parallel renders. OpenBone's renderer needs a stencil buffer, which ToonForge enables when any rig is present. The 2D fallback renderer does not load OpenBone rigs.

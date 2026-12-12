@@ -420,6 +420,81 @@ function mergeProps(inferred, explicit = []) {
   return result;
 }
 
+
+/**
+ * Create default scene-local animation cues from the visual direction and timed
+ * dialogue. Explicit tracks supplied by the script replace these defaults.
+ */
+function buildDefaultChoreography(characters, duration, visual) {
+  const actionFromVisual = /\b(run|runs|running|chase|chasing|rush|rushes|sprint|sprinting)\b/i.test(visual)
+    ? 'run'
+    : /\b(walk|walks|walking|approach|approaches|approaching|enter|enters|entering|leave|leaves|leaving)\b/i.test(visual)
+      ? 'walk'
+      : null;
+
+  return {
+    version: 1,
+    tracks: characters.map(character => {
+      const cues = [];
+      const action = character.action && character.action !== 'idle'
+        ? character.action
+        : actionFromVisual || 'idle';
+      character.action = action;
+
+      cues.push({ at: 0, type: 'animation', name: action, loop: true });
+      if (character.pose && character.pose !== 'idle') {
+        cues.push({ at: 0, type: 'input', name: 'pose', value: character.pose });
+      }
+      if (character.expression && character.expression !== 'neutral') {
+        cues.push({ at: 0, type: 'expression', value: character.expression });
+      }
+
+      let target = character.endPosition;
+      if (!target && actionFromVisual) {
+        const from = character.position ?? [0, 0, 0];
+        const distance = actionFromVisual === 'run' ? 1.05 : 0.72;
+        // Move deeper into the set unless the prompt explicitly says toward camera.
+        const toward = /toward(?:s)? camera|approach(?:es|ing)? (?:the )?camera/i.test(visual);
+        target = [Number(from[0]) + distance * 0.35, Number(from[1]) || 0, Number(from[2]) + (toward ? distance : -distance)];
+        character.endPosition = target;
+        character.travelDuration = character.travelDuration ?? Math.min(2.4, duration);
+      }
+      if (Array.isArray(target)) {
+        const travelDuration = Math.max(0.05, Math.min(duration, Number(character.travelDuration ?? 2.4)));
+        cues.push({
+          at: 0,
+          type: 'move',
+          position: target.map(Number),
+          duration: travelDuration,
+          easing: 'smooth',
+        });
+        if (action === 'idle') {
+          character.action = 'walk';
+          cues.push({ at: 0, type: 'animation', name: 'walk', loop: true });
+        }
+      }
+
+      for (const span of character.speech ?? []) {
+        const start = Number(Array.isArray(span) ? span[0] : span?.start);
+        const end = Number(Array.isArray(span) ? span[1] : span?.end);
+        if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
+        cues.push({ at: start, type: 'input', name: 'talking', value: true });
+        cues.push({ at: end, type: 'input', name: 'talking', value: false });
+      }
+
+      cues.sort((a, b) => a.at - b.at);
+      return { characterId: character.id, cues };
+    }),
+  };
+}
+
+function mergeChoreography(defaults, explicit) {
+  if (!explicit) return defaults;
+  const tracks = new Map((defaults?.tracks ?? []).map(track => [track.characterId, track]));
+  for (const track of explicit.tracks ?? []) tracks.set(track.characterId, track);
+  return { version: explicit.version ?? defaults?.version ?? 1, tracks: [...tracks.values()] };
+}
+
 // ---------------------------------------------------------------------------
 // Scene + script direction
 // ---------------------------------------------------------------------------
@@ -485,6 +560,10 @@ export function directScene(scene = {}, index = 0, context = {}) {
   const inferredSounds = context.sfxBase
     ? inferSounds(visual, dialogue.map(dialogueText).join(' '), context.sfxBase)
     : [];
+  const choreography = mergeChoreography(
+    buildDefaultChoreography(characters, timed.duration, visual),
+    scene.choreography,
+  );
 
   return {
     id: scene.id || `scene-${index + 1}`,
@@ -495,6 +574,7 @@ export function directScene(scene = {}, index = 0, context = {}) {
     ...(broll ? { broll: true } : {}),
     props,
     characters,
+    choreography,
     captions: Array.isArray(scene.captions) && scene.captions.length ? scene.captions : timed.captions,
     transition: scene.transition || { type: index % 2 ? 'fade' : 'cut', duration: index % 2 ? 0.28 : 0.18 },
     ...(Array.isArray(scene.sounds) ? { sounds: scene.sounds } : inferredSounds.length ? { sounds: inferredSounds } : {}),
