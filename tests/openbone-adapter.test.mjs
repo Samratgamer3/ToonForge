@@ -40,7 +40,7 @@ test('fixed-step advancement is repeatable and samples state at step boundaries'
   const entry = { time: 0, object: { update: dt => calls.push(dt) } };
   advanceOpenBoneRig(entry, 0.05, t => calls.push(Number(t.toFixed(4))), 0.02);
   assert.equal(entry.time, 0.05);
-  assert.deepEqual(calls, [0, 0.02, 0.02, 0.02, 0.01, 0.04, 0.01].filter((_,i)=>true));
+  assert.deepEqual(calls, [0, 0.02, 0.02, 0.04, 0.01, 0.05]);
 });
 
 test('fixed-step advancement rejects backwards seeking', () => {

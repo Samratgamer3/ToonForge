@@ -281,18 +281,19 @@ if (hasOpenBone) {
 }
 
 function updateOpenBoneEntry(entry, character, sceneCharacters, localTime, caption) {
-  const sampled = sampleCharacterChoreography(
-    sceneGroups[entry.sceneIndex].data.choreography, character, sceneCharacters, localTime,
-  );
-  const speech = Array.isArray(character.speech)
-    ? character.speech.some(span => {
-        const start = Number(Array.isArray(span) ? span[0] : span.start);
-        const end = Number(Array.isArray(span) ? span[1] : span.end);
-        return localTime >= start && localTime < end;
-      })
-    : Boolean(caption);
-  if (sampled.speaking == null) sampled.speaking = speech;
-  const applyState = () => {
+  const sceneData = sceneGroups[entry.sceneIndex].data;
+  const applyState = at => {
+    const sampled = sampleCharacterChoreography(
+      sceneData.choreography, character, sceneCharacters, at,
+    );
+    const speech = Array.isArray(character.speech)
+      ? character.speech.some(span => {
+          const start = Number(Array.isArray(span) ? span[0] : span.start);
+          const end = Number(Array.isArray(span) ? span[1] : span.end);
+          return at >= start && at < end;
+        })
+      : (sceneData.captions ?? []).some(item => at >= Number(item.start) && at < Number(item.end));
+    if (sampled.speaking == null) sampled.speaking = speech;
     const mappedInputs = getOpenBoneInputs(sampled, entry.spec);
     for (const [name, value] of Object.entries(mappedInputs)) {
       if (entry.inputs[name] !== value) {
@@ -340,6 +341,7 @@ function renderFrame(time){
   const t=Math.max(0,Math.min(timeline.duration, time));
   const sceneEntry = sceneGroups.find(s=>t>=s.data.start&&t<s.data.end) ?? sceneGroups.at(-1);
   sceneGroups.forEach(s => { s.group.visible = (s === sceneEntry); });
+  openBoneEntries.forEach(entry => { entry.object.visible = false; });
   const d = sceneEntry.data;
   const local = t - d.start;
   const cam = d.camera ?? {};
@@ -371,8 +373,8 @@ function renderFrame(time){
   d.characters?.forEach(character => {
     const entry = openBoneBySceneCharacter.get(`${d.index}:${character.id}`);
     if (entry) {
-      entry.object.visible = true;
       updateOpenBoneEntry(entry, character, d.characters ?? [], local, caption);
+      entry.object.visible = true;
     } else {
       const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
       drawCharacter(sampled, local, t, caption);
