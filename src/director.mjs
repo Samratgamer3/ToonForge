@@ -549,6 +549,26 @@ export function directScene(scene = {}, index = 0, context = {}) {
   blockCharacters(characters, { visual, force: false });
   if (sitting) for (const c of characters) if (c.pose === 'idle') c.pose = 'sit';
 
+  // Map script verbs onto the rigs: run, walk, aim, fall.
+  const motionText = visual.toLowerCase();
+  const running = /sprint|running|\brun\b|chase|flee|dash|foot chase|rushes|bolts/.test(motionText);
+  const walking = /walk|approach|enters|steps|stroll|creep|backs away|paces/.test(motionText);
+  const aiming = /aim|draws? (his|her|a|the)? ?(gun|weapon|pistol)|points? (the|a) gun|fires|shoots|muzzle/.test(motionText);
+  const falling = /falls|drops to the ground|collapses|knocked down|drops\b/.test(motionText);
+  for (const c of characters) {
+    if (running && c.action === 'idle') {
+      c.action = 'run';
+      c.endPosition ??= [Number(c.position[0]) * -0.6, 0, Number(c.position[2]) - 0.4];
+      c.travelDuration = Math.min(2.4, Math.max(0.8, timed.duration * 0.6));
+    } else if (walking && c.action === 'idle') {
+      c.action = 'walk';
+      c.endPosition ??= [Number(c.position[0]) * 0.5, 0, Number(c.position[2]) + 0.35];
+      c.travelDuration = Math.min(3, Math.max(1, timed.duration * 0.7));
+    }
+    if (aiming && c.pose === 'idle') c.pose = 'point';
+    if (falling && c.pose === 'idle') c.pose = 'sit';
+  }
+
   const holding = /(handgun|pistol|\bgun\b|firearm|weapon)/i.test(visual) ? 'gun'
     : /flashlight/i.test(visual) ? 'flashlight'
     : /(phone|smartphone)/i.test(visual) ? 'phone' : null;

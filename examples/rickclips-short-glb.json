@@ -94,11 +94,11 @@
             0.3
           ],
           "endPosition": [
-            -0.7325000000000002,
+            0.66,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 1.6440000000000001,
           "action": "run",
           "pose": "sit",
           "look": 0.4,
@@ -141,11 +141,11 @@
             0.3
           ],
           "endPosition": [
-            0.46749999999999986,
+            -0.059999999999999915,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 1.6440000000000001,
           "action": "run",
           "pose": "sit",
           "look": -0.4,
@@ -201,11 +201,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  -0.7325000000000002,
+                  0.66,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 1.6440000000000001,
                 "easing": "smooth"
               }
             ]
@@ -229,11 +229,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  0.46749999999999986,
+                  -0.059999999999999915,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 1.6440000000000001,
                 "easing": "smooth"
               }
             ]
@@ -260,17 +260,17 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/boom.wav",
-          "volume": 0.7
+          "volume": 0.5
         },
         {
           "time": 1.2,
           "file": "../assets/sfx/whoosh.wav",
-          "volume": 0.7
+          "volume": 0.5
         },
         {
           "time": 2.1,
           "file": "../assets/sfx/riser.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -347,11 +347,11 @@
             0.3
           ],
           "endPosition": [
-            -0.7325000000000002,
+            0.66,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.052,
           "action": "run",
           "pose": "idle",
           "look": 0.4,
@@ -394,11 +394,11 @@
             0.3
           ],
           "endPosition": [
-            0.46749999999999986,
+            -0.059999999999999915,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.052,
           "action": "run",
           "pose": "think",
           "look": -0.4,
@@ -448,11 +448,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  -0.7325000000000002,
+                  0.66,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 2.052,
                 "easing": "smooth"
               }
             ]
@@ -476,11 +476,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  0.46749999999999986,
+                  -0.059999999999999915,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 2.052,
                 "easing": "smooth"
               }
             ]
@@ -512,7 +512,7 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/click.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -589,11 +589,11 @@
             0.3
           ],
           "endPosition": [
-            -0.7325000000000002,
+            0.66,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.052,
           "action": "run",
           "pose": "idle",
           "look": 0.4,
@@ -636,11 +636,11 @@
             0.3
           ],
           "endPosition": [
-            0.46749999999999986,
+            -0.059999999999999915,
             0,
-            -0.75
+            -0.10000000000000003
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.052,
           "action": "run",
           "pose": "think",
           "look": -0.4,
@@ -690,11 +690,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  -0.7325000000000002,
+                  0.66,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 2.052,
                 "easing": "smooth"
               }
             ]
@@ -718,11 +718,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  0.46749999999999986,
+                  -0.059999999999999915,
                   0,
-                  -0.75
+                  -0.10000000000000003
                 ],
-                "duration": 2.4,
+                "duration": 2.052,
                 "easing": "smooth"
               }
             ]
@@ -808,11 +808,11 @@
             0.3
           ],
           "endPosition": [
-            -0.8480000000000001,
+            -0.55,
             0,
-            -0.42
+            0.6499999999999999
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.639,
           "action": "walk",
           "pose": "idle",
           "look": 0,
@@ -862,11 +862,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  -0.8480000000000001,
+                  -0.55,
                   0,
-                  -0.42
+                  0.6499999999999999
                 ],
-                "duration": 2.4,
+                "duration": 2.639,
                 "easing": "smooth"
               }
             ]
@@ -893,7 +893,7 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/riser.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -954,11 +954,11 @@
             0.3
           ],
           "endPosition": [
-            -0.8480000000000001,
+            -0.55,
             0,
-            -0.42
+            0.6499999999999999
           ],
-          "travelDuration": 2.4,
+          "travelDuration": 2.639,
           "action": "walk",
           "pose": "idle",
           "look": 0,
@@ -1008,11 +1008,11 @@
                 "at": 0,
                 "type": "move",
                 "position": [
-                  -0.8480000000000001,
+                  -0.55,
                   0,
-                  -0.42
+                  0.6499999999999999
                 ],
-                "duration": 2.4,
+                "duration": 2.639,
                 "easing": "smooth"
               }
             ]
@@ -1115,7 +1115,7 @@
             0.3
           ],
           "action": "idle",
-          "pose": "idle",
+          "pose": "point",
           "look": 0.4,
           "expression": "neutral",
           "phase": 0,
@@ -1157,7 +1157,7 @@
             0.3
           ],
           "action": "idle",
-          "pose": "think",
+          "pose": "point",
           "look": -0.4,
           "expression": "neutral",
           "phase": 0.7,
@@ -1200,6 +1200,12 @@
                 "type": "animation",
                 "name": "idle",
                 "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "point"
               }
             ]
           },
@@ -1216,7 +1222,7 @@
                 "at": 0,
                 "type": "input",
                 "name": "pose",
-                "value": "think"
+                "value": "point"
               }
             ]
           }
@@ -1247,12 +1253,12 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/boom.wav",
-          "volume": 0.7
+          "volume": 0.5
         },
         {
           "time": 1.2,
           "file": "../assets/sfx/boom.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -1490,12 +1496,12 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/boom.wav",
-          "volume": 0.7
+          "volume": 0.5
         },
         {
           "time": 1.2,
           "file": "../assets/sfx/static.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -1946,7 +1952,7 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/riser.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"
@@ -2261,7 +2267,7 @@
         {
           "time": 0.3,
           "file": "../assets/sfx/boom.wav",
-          "volume": 0.7
+          "volume": 0.5
         }
       ],
       "renderer": "three"

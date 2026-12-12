@@ -15,7 +15,7 @@ function mixGraph({ audio, music, soundEvents = [], planDir = process.cwd(), dur
   }
   if (music) {
     inputs.push(music);
-    filters.push(`[${idx}:a]aloop=loop=-1:size=2e+09,volume=0.18,atrim=0:${dur}[music]`);
+    filters.push(`[${idx}:a]aloop=loop=-1:size=2e+09,volume=0.12,atrim=0:${dur}[music]`);
     labels.push('[music]');
     idx++;
   }

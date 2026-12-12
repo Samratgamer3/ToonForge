@@ -159,7 +159,7 @@ segments.forEach((segment, index) => {
       for (const label of segment.sfx ?? []) {
         const match = SFX_MAP.find(([pattern]) => pattern.test(label));
         if (!match || sounds.length >= 4) continue;
-        sounds.push({ time: Number((0.3 + sounds.length * 0.9).toFixed(2)), file: `../assets/sfx/${match[1]}.wav`, volume: 0.7 });
+        sounds.push({ time: Number((0.3 + sounds.length * 0.9).toFixed(2)), file: `../assets/sfx/${match[1]}.wav`, volume: 0.5 });
       }
     }
 
