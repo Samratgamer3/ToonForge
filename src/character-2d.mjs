@@ -400,7 +400,7 @@ export function drawCaption2D(ctx, canvasW, canvasH, caption, style, time = 0){
   const sizeFactor = s.sizeFactor || 0.062;
   const powerColor = s.power || '#ff5a4d';
   const POWER_WORDS = /^(FIRED|MISTAKE|HEARTBEAT|BANG|GUN|SHOT|RUN|FREEZE|DEAD|NO|NEVER|HELP|WARNING|BOOM)$/i;
-  const maxWidth=canvasW*.84; let fontSize=Math.round(canvasW*sizeFactor);
+  const maxWidth=canvasW*.78; let fontSize=Math.round(canvasW*sizeFactor);
   ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font=`${fontWeight} ${fontSize}px ${fontFamily}`;
   const words=String(caption.text).split(/\s+/).filter(Boolean);
   const space=ctx.measureText(' ').width;
@@ -414,7 +414,7 @@ export function drawCaption2D(ctx, canvasW, canvasH, caption, style, time = 0){
   const start=Number(caption.start ?? 0), end=Number(caption.end ?? start+1);
   const progress=end>start?Math.max(0,Math.min(1,(time-start)/(end-start))):0;
   const activeIndex=Math.min(words.length-1, Math.floor(progress*words.length));
-  const lineHeight=fontSize*1.15, y=canvasH*.84-(lines.length-1)*lineHeight/2;
+  const lineHeight=fontSize*1.15, y=canvasH*.8-(lines.length-1)*lineHeight/2;
   let index=0;
   lines.forEach((lineWords, lineIndex)=>{
     const widths=lineWords.map(word=>ctx.measureText(word).width);
