@@ -308,6 +308,9 @@ function updateOpenBoneEntry(entry, character, sceneCharacters, localTime, capti
     }
   };
   advanceOpenBoneRig(entry, localTime, applyState);
+  const sampled = sampleCharacterChoreography(
+    sceneData.choreography, character, sceneCharacters, localTime,
+  );
   const transform = getOpenBoneTransform(sampled, entry.object.artboard, entry.spec);
   entry.object.position.set(...transform.position);
   entry.object.scale.setScalar(transform.scale);
@@ -365,17 +368,23 @@ function renderFrame(time){
   sun.position.set(lighting.key[0] * 12, Math.max(2, lighting.key[1] * 12), lighting.key[2] * 12);
   stars.visible = moon.visible = lighting.name === 'night';
 
-  renderer.render(scene, camera);
-
-  // overlay
-  octx.clearRect(0,0,overlay.width,overlay.height);
+  // Update skeletal rigs before drawing the WebGL scene; updating them in
+  // the overlay pass would make captured WebGL frames one frame late.
   const caption = (d.captions ?? []).find(c => local >= Number(c.start) && local < Number(c.end));
   d.characters?.forEach(character => {
     const entry = openBoneBySceneCharacter.get(`${d.index}:${character.id}`);
     if (entry) {
       updateOpenBoneEntry(entry, character, d.characters ?? [], local, caption);
       entry.object.visible = true;
-    } else {
+    }
+  });
+
+  renderer.render(scene, camera);
+
+  // overlay
+  octx.clearRect(0,0,overlay.width,overlay.height);
+  d.characters?.forEach(character => {
+    if (!openBoneBySceneCharacter.has(`${d.index}:${character.id}`)) {
       const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
       drawCharacter(sampled, local, t, caption);
     }

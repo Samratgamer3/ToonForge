@@ -5,10 +5,10 @@ Last updated: 2026-12-12
 ## Repository state
 
 - Repository: https://github.com/Samratgamer3/ToonForge
-- Continue on branch: \`improve/rickclips-visuals-audio\`
+- Continue on branch: `improve/rickclips-visuals-audio`
 - Draft PR: https://github.com/Samratgamer3/ToonForge/pull/1
-- \`main\` must remain untouched; do not merge PR #1 without the owner's explicit approval.
-- Latest known commit before this handoff work: \`df576fda7be6c038fefeedd2e589bff17e87a484\`. Read the live branch head after this handoff commit.
+- `main` must remain untouched; do not merge PR #1 without the owner's explicit approval.
+- Latest known commit before this handoff work: `df576fda7be6c038fefeedd2e589bff17e87a484`. Read the live branch head after this handoff commit.
 - Owner explicitly asked for this handoff now because the current assistant session is ending. All intended changes should be committed before stopping.
 
 ## Product goal
@@ -25,19 +25,19 @@ The owner prefers direct, point-to-point communication.
 - Fixed speech fallback when a character has an empty speech array.
 
 ### Direction and choreography
-- Added deterministic scene-local choreography sampling in \`src/choreography.mjs\`.
+- Added deterministic scene-local choreography sampling in `src/choreography.mjs`.
 - Wired choreography into both the 2D renderer and Three.js renderer.
 - Director infers walk/run, movement, pose, expression and talking cues from visual prompts and dialogue.
 - Explicit choreography tracks override generated defaults for that character.
 
 ### Word-level captions
-- \`src/captions.mjs\` generates one caption interval per word.
+- `src/captions.mjs` generates one caption interval per word.
 - Uses exact word timestamps when supplied; otherwise estimates word spans using text length and punctuation.
-- \`scripts/import-timestamps.mjs\` imports word timings from supported timestamp structures.
+- `scripts/import-timestamps.mjs` imports word timings from supported timestamp structures.
 
 ### Quality and storyboard
-- \`src/quality.mjs\` and \`scripts/quality-check.mjs\` provide advisory plan checks; run with \`npm run quality -- examples/demo.json\`.
-- \`scripts/storyboard.mjs\` renders representative scene frames and builds a contact sheet.
+- `src/quality.mjs` and `scripts/quality-check.mjs` provide advisory plan checks; run with `npm run quality -- examples/demo.json`.
+- `scripts/storyboard.mjs` renders representative scene frames and builds a contact sheet.
 - CI includes tests, example plan validation, Three.js capture, OpenBone bundle build/check, quality check and storyboard smoke test.
 - Three.js is the default renderer; the existing 2D renderer remains available as fallback.
 
@@ -46,11 +46,11 @@ The owner prefers direct, point-to-point communication.
 The branch now contains an **initial optional runtime bridge**, not a production-validated full character workflow.
 
 Added:
-- Exact dependency declarations for \`@openbone/three\` and \`esbuild\` in \`package.json\`.
-- \`scripts/build-openbone.mjs\` and \`src/openbone-entry.mjs\` to bundle the browser runtime while externalizing Three.js.
-- \`src/openbone-adapter.mjs\` for optional rig config, artboard transform, input mapping, direct animation mapping and fixed-step advancement.
-- Optional rig loading and rendering in \`src/renderer-three.mjs\`.
-- Adapter unit tests in \`tests/openbone-adapter.test.mjs\`.
+- Exact dependency declarations for `@openbone/three` and `esbuild` in `package.json`.
+- `scripts/build-openbone.mjs` and `src/openbone-entry.mjs` to bundle the browser runtime while externalizing Three.js.
+- `src/openbone-adapter.mjs` for optional rig config, artboard transform, input mapping, direct animation mapping and fixed-step advancement.
+- Optional rig loading and rendering in `src/renderer-three.mjs`.
+- Adapter unit tests in `tests/openbone-adapter.test.mjs`.
 - Scene plan config example documented below.
 
 Official docs checked:
@@ -58,16 +58,16 @@ Official docs checked:
 - https://openbone.io/packages/runtime/
 - https://github.com/UXCentury/open-bone
 
-OpenBone Three docs describe \`OpenBoneObject3D.from(src, options)\`, \`update(dt)\`, \`setInput(name,value)\`, \`play(animation,loop)\`, and an \`artboard\` rectangle in y-up skeleton coordinates. A stencil buffer is required for clipping masks. Confirm every call against the exact installed package version.
+OpenBone Three docs describe `OpenBoneObject3D.from(src, options)`, `update(dt)`, `setInput(name,value)`, `play(animation,loop)`, and an `artboard` rectangle in y-up skeleton coordinates. A stencil buffer is required for clipping masks. Confirm every call against the exact installed package version.
 
 **Not done / not validated:** no original ToonForge .obone rig is committed; no real rig has yet been confirmed rendering end-to-end in Chromium; no visual review of scale, orientation, camera framing or depth sorting; no comparison of sequential and frame-range outputs with a real rig. Do not tell the owner that OpenBone support is finished.
 
 ## Immediate next tasks (priority order)
 
-1. Fetch current branch head, then inspect GitHub Actions for that exact SHA. The first OpenBone test run had two failing adapter tests. A later run on commit \`df576fda7be6c038fefeedd2e589bff17e87a484\` also failed; inspect its logs. This handoff commit fixes additional issues discovered during final review, but its CI has not yet been confirmed.
-2. Run \`npm install\`, \`npm test\`, \`npm run build:openbone\`, validate both example plans, run Three.js capture, quality preflight and storyboard generation.
-3. Confirm the pinned \`@openbone/three\` version exists and builds. Keep dependency versions exact. Check whether npm lockfile convention is needed; add/commit lockfile if appropriate.
-4. Verify the runtime bundle exports \`OpenBoneObject3D\`, and that object methods \`setInput\`, \`play\`, and \`update\` work as called.
+1. Fetch current branch head, then inspect GitHub Actions for that exact SHA. The first OpenBone test run had two failing adapter tests. A later run on commit `df576fda7be6c038fefeedd2e589bff17e87a484` also failed; inspect its logs. This handoff commit fixes additional issues discovered during final review, but its CI has not yet been confirmed.
+2. Run `npm install`, `npm test`, `npm run build:openbone`, validate both example plans, run Three.js capture, quality preflight and storyboard generation.
+3. Confirm the pinned `@openbone/three` version exists and builds. Keep dependency versions exact. Check whether npm lockfile convention is needed; add/commit lockfile if appropriate.
+4. Verify the runtime bundle exports `OpenBoneObject3D`, and that object methods `setInput`, `play`, and `update` work as called.
 5. Fix any remaining issues in rig visibility, coordinate mapping, scene parenting, state-machine input names, animation transitions and disposal.
 6. Create one small original ToonForge rig using the OpenBone editor. Only commit it if it is original/owned and the owner wants it in the repository; do not copy third-party example artwork without checking its license.
 7. Add a real browser integration test that loads the rig and captures at least two distinct timestamps. A test that only checks whether a JS bundle file exists is insufficient.
@@ -77,7 +77,7 @@ OpenBone Three docs describe \`OpenBoneObject3D.from(src, options)\`, \`update(d
 
 ## OpenBone character configuration example
 
-\`\`\`json
+```json
 {
   "id": "mira",
   "name": "Mira",
@@ -95,28 +95,28 @@ OpenBone Three docs describe \`OpenBoneObject3D.from(src, options)\`, \`update(d
     }
   }
 }
-\`\`\`
+```
 
-The rig source is served relative to the project root. Configured input names must exist in the selected state machine. For rigs without a state machine, use an \`animations\` map, e.g. \`{"idle":"Idle","walk":"Walk","run":"Run"}\`. Characters without \`openbone.src\` continue to use procedural 2D rendering. The 2D renderer does not load OpenBone rigs.
+The rig source is served relative to the project root. Configured input names must exist in the selected state machine. For rigs without a state machine, use an `animations` map, e.g. `{"idle":"Idle","walk":"Walk","run":"Run"}`. Characters without `openbone.src` continue to use procedural 2D rendering. The 2D renderer does not load OpenBone rigs.
 
 ## Key files
 
-- \`src/director.mjs\`: script-to-scene planning and generated choreography.
-- \`src/choreography.mjs\`: deterministic cue sampling.
-- \`src/captions.mjs\`: word caption timing.
-- \`scripts/import-timestamps.mjs\`: timestamp ingestion.
-- \`src/renderer-three.mjs\`: 3D environment, camera and optional OpenBone rig rendering.
-- \`src/renderer.mjs\`: 2D fallback.
-- \`src/openbone-adapter.mjs\`: OpenBone adapter and fixed-step updates.
-- \`scripts/build-openbone.mjs\`: browser bundle builder.
-- \`src/quality.mjs\`, \`scripts/quality-check.mjs\`: visual plan quality checks.
-- \`scripts/storyboard.mjs\`: storyboard contact sheet.
-- \`tests/\`: automated tests.
+- `src/director.mjs`: script-to-scene planning and generated choreography.
+- `src/choreography.mjs`: deterministic cue sampling.
+- `src/captions.mjs`: word caption timing.
+- `scripts/import-timestamps.mjs`: timestamp ingestion.
+- `src/renderer-three.mjs`: 3D environment, camera and optional OpenBone rig rendering.
+- `src/renderer.mjs`: 2D fallback.
+- `src/openbone-adapter.mjs`: OpenBone adapter and fixed-step updates.
+- `scripts/build-openbone.mjs`: browser bundle builder.
+- `src/quality.mjs`, `scripts/quality-check.mjs`: visual plan quality checks.
+- `scripts/storyboard.mjs`: storyboard contact sheet.
+- `tests/`: automated tests.
 
 ## Branch and ownership rules
 
-- Keep work on \`improve/rickclips-visuals-audio\`.
-- Keep \`main\` untouched; no merge without explicit permission.
-- The old \`feat/openbone-choreography\` branch was previously requested for deletion, but it has not been deleted. Do not claim it was deleted; use a supported delete operation only if available and authorized.
+- Keep work on `improve/rickclips-visuals-audio`.
+- Keep `main` untouched; no merge without explicit permission.
+- The old `feat/openbone-choreography` branch was previously requested for deletion, but it has not been deleted. Do not claim it was deleted; use a supported delete operation only if available and authorized.
 - The user asked for a final handoff at this stopping point. Do not claim asynchronous/background work will continue after the session ends.
 - At final response, report exact current branch SHA, PR link, CI state and known blockers.

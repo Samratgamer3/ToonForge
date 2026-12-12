@@ -18,7 +18,8 @@ test('artboard is scaled to character height and centred at world position', () 
     { offset: [0.1, 0, 0.2] },
   );
   assert.equal(result.scale, 0.01);
-  assert.ok(Math.abs(result.position[0]) < 1e-12);\n  assert.deepEqual(result.position.slice(1), [-0.2, -0.8]);
+  assert.ok(Math.abs(result.position[0]) < 1e-12);
+  assert.deepEqual(result.position, [0, -0.2, -0.8]);
 });
 
 test('state machine inputs only use explicitly mapped names', () => {

@@ -6,9 +6,9 @@ The director generates a scene-local choreography track for each character. Visu
 
 ## Optional OpenBone runtime integration
 
-ToonForge now has an initial optional integration with the official \`@openbone/three\` runtime. Characters with an \`openbone.src\` field are loaded into the Three.js scene as skeletal objects. Characters without this field continue to use ToonForge's procedural 2D renderer. The browser bundle is built locally with \`npm run build:openbone\`.
+ToonForge now has an initial optional integration with the official `@openbone/three` runtime. Characters with an `openbone.src` field are loaded into the Three.js scene as skeletal objects. Characters without this field continue to use ToonForge's procedural 2D renderer. The browser bundle is built locally with `npm run build:openbone`.
 
-The adapter maps configured ToonForge action state into only the input names explicitly provided in each character's \`openbone.inputs\` map. Rigs without a state machine can use an \`animations\` map. Audio and document scripts are disabled during rendering. Artboards are scaled to a target world height, with optional scale and offset overrides.
+The adapter maps configured ToonForge action state into only the input names explicitly provided in each character's `openbone.inputs` map. Rigs without a state machine can use an `animations` map. Audio and document scripts are disabled during rendering. Artboards are scaled to a target world height, with optional scale and offset overrides.
 
 The renderer uses fixed 1/60-second pre-roll from scene time zero so that separate frame-range render workers can reproduce the same rig pose. Each frame must update the rig before the WebGL scene is rendered.
 
@@ -18,15 +18,15 @@ This is an initial runtime bridge, not a fully validated character pipeline. No 
 
 ## Setup
 
-\`\`\`bash
+```bash
 npm install
 npm run build:openbone
 npm test
-\`\`\`
+```
 
 ## Example
 
-\`\`\`json
+```json
 {
   "id": "mira",
   "name": "Mira",
@@ -44,9 +44,9 @@ npm test
     }
   }
 }
-\`\`\`
+```
 
-The source path is relative to the ToonForge project root. Input names must exist in the selected state machine. For rigs without a state machine, use \`animations\`, for example \`{"idle":"Idle","walk":"Walk","run":"Run"}\`.
+The source path is relative to the ToonForge project root. Input names must exist in the selected state machine. For rigs without a state machine, use `animations`, for example `{"idle":"Idle","walk":"Walk","run":"Run"}`.
 
 Official references:
 - https://openbone.io/packages/three/
