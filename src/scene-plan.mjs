@@ -24,6 +24,14 @@ export function validateScenePlan(plan) {
         if (!character?.id) errors.push(`${characterLabel} needs a stable id.`);
         if (character?.position && (!Array.isArray(character.position) || character.position.length !== 3)) errors.push(`${characterLabel}.position must be [x,y,z].`);
         if (character?.speech != null && !Array.isArray(character.speech)) errors.push(`${characterLabel}.speech must be an array when provided.`);
+        if (character?.gltf != null) {
+          if (typeof character.gltf !== 'object' || Array.isArray(character.gltf)) errors.push(`${characterLabel}.gltf must be an object.`);
+          else {
+            if (typeof character.gltf.src !== 'string' || !character.gltf.src.trim()) errors.push(`${characterLabel}.gltf.src must be a non-empty string.`);
+            if (character.gltf.worldHeight != null && !(Number(character.gltf.worldHeight) > 0)) errors.push(`${characterLabel}.gltf.worldHeight must be greater than zero.`);
+            if (character.gltf.animations != null && (typeof character.gltf.animations !== 'object' || Array.isArray(character.gltf.animations))) errors.push(`${characterLabel}.gltf.animations must be an object mapping pose names to clip names.`);
+          }
+        }
         for (const [speechIndex, span] of (Array.isArray(character?.speech) ? character.speech : []).entries()) {
           const start = Number(Array.isArray(span) ? span[0] : span?.start);
           const end = Number(Array.isArray(span) ? span[1] : span?.end);

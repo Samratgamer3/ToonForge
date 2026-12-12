@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { resolveStyle } from './styles.mjs';
 import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs';
-import { collectImageAssets, preloadImages, imageFor } from './asset-loader.mjs';
+import { collectImageAssets, preloadImages, imageFor, normalizeAssetPath } from './asset-loader.mjs';
+import { GLTFLoader } from './vendor/three-addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from './vendor/three-addons/utils/SkeletonUtils.js';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
 import { sampleCharacterChoreography } from './choreography.mjs';
@@ -23,6 +25,12 @@ const imageTexture = image => {
 };
 const assetTextures = new Map([...assetImages].map(([path, image]) => [path, imageTexture(image)]));
 for (const s of timeline.scenes) for (const c of s.characters ?? []) c.spriteImage = imageFor(assetImages, c.sprite);
+
+// Preload every .glb referenced by the plan once; instances are cloned per character.
+const gltfLoader = new GLTFLoader();
+const gltfSources = [...new Set(timeline.scenes.flatMap(s => (s.characters ?? []).map(c => c.gltf?.src).filter(Boolean)))];
+const gltfModels = new Map();
+for (const src of gltfSources) gltfModels.set(src, await gltfLoader.loadAsync(normalizeAssetPath(src)));
 
 const webgl = document.querySelector('#stage3d');
 const overlay = document.querySelector('#stage2d');
@@ -155,6 +163,35 @@ function addProp(group, prop){
   }
 }
 
+function addGltfCharacters(group, sceneData) {
+  const entries = [];
+  for (const character of sceneData.characters ?? []) {
+    const model = character.gltf?.src ? gltfModels.get(character.gltf.src) : null;
+    if (!model) continue;
+    const object = cloneSkeleton(model.scene);
+    const clipByName = new Map(model.animations.map(clip => [clip.name, clip]));
+    const animationMap = character.gltf.animations ?? {};
+    const actions = {};
+    const mixer = new THREE.AnimationMixer(object);
+    const pick = (key, fallback) => clipByName.get(animationMap[key] ?? fallback) ?? null;
+    for (const [key, fallback] of [['idle','Idle'],['walk','Walk'],['run','Run'],['talk','Talking'],['point','Point'],['shocked','Shocked']]) {
+      const clip = pick(key, fallback);
+      if (clip) actions[key] = mixer.clipAction(clip);
+    }
+    object.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(object);
+    const size = new THREE.Vector3(); bounds.getSize(size);
+    const targetHeight = Number(character.gltf.worldHeight ?? 1.5);
+    const scale = size.y > 0 ? targetHeight / size.y : 1;
+    object.scale.setScalar(scale);
+    object.position.y = -bounds.min.y * scale;
+    object.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
+    group.add(object);
+    entries.push({ character, object, mixer, actions, active: null, baseY: object.position.y });
+  }
+  return entries;
+}
+
 function buildEnvironment(sceneData){
   const group = new THREE.Group();
   const env = sceneData.environment ?? {};
@@ -163,7 +200,7 @@ function buildEnvironment(sceneData){
     group.userData.background = background;
     // External backdrop replaces the procedural set; props still layer in 3D.
     (sceneData.props ?? []).forEach(p => addProp(group, p));
-    return group;
+    return { group, gltfCharacters: addGltfCharacters(group, sceneData) };
   }
   const groundColor = env.ground ?? '#858b78';
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(90,90), mat(groundColor,{roughness:1}));
@@ -235,14 +272,14 @@ function buildEnvironment(sceneData){
   }
 
   (sceneData.props ?? []).forEach(p => addProp(group, p));
-  return group;
+  return { group, gltfCharacters: addGltfCharacters(group, sceneData) };
 }
 
 const sceneGroups = timeline.scenes.map(s => {
-  const g = buildEnvironment(s);
-  g.visible = false;
-  scene.add(g);
-  return { data: s, group: g };
+  const { group, gltfCharacters } = buildEnvironment(s);
+  group.visible = false;
+  scene.add(group);
+  return { data: s, group, gltfCharacters };
 });
 
 // Load optional skeletal characters after the scene environments exist.
@@ -379,15 +416,42 @@ function renderFrame(time){
     }
   });
 
+  // Deterministic .glb characters: position from scene time, mixer stepped by setTime.
+  const gltfIds = new Set((sceneEntry.gltfCharacters ?? []).map(entry => entry.character.id));
+  for (const entry of sceneEntry.gltfCharacters ?? []) {
+    const character = entry.character;
+    const origin = character.position ?? [0,0,0];
+    const end = character.endPosition;
+    const travel = end ? Math.min(1, Math.max(0, local / Math.max(.1, character.travelDuration ?? 2.5))) : 0;
+    const x = end ? origin[0] + (end[0]-origin[0]) * travel : origin[0];
+    const z = end ? origin[2] + (end[2]-origin[2]) * travel : origin[2];
+    entry.object.position.set(x, entry.baseY, z);
+    entry.object.rotation.y = -(Number(character.look ?? 0)) * 0.45;
+    const talking = Array.isArray(character.speech)
+      ? character.speech.some(span => local >= Number(Array.isArray(span)?span[0]:span.start) && local < Number(Array.isArray(span)?span[1]:span.end))
+      : typeof character.speaking === 'boolean' ? character.speaking : !!caption;
+    const key = talking && entry.actions.talk ? 'talk'
+      : character.action === 'run' && entry.actions.run ? 'run'
+      : character.action === 'walk' && entry.actions.walk ? 'walk'
+      : character.pose === 'point' && entry.actions.point ? 'point'
+      : character.expression === 'scared' && entry.actions.shocked ? 'shocked'
+      : 'idle';
+    const action = entry.actions[key] ?? entry.actions.idle;
+    if (action) {
+      if (entry.active !== action) { if (entry.active) entry.active.stop(); action.reset().play(); entry.active = action; }
+      entry.mixer.setTime(Math.max(0, local));
+    }
+  }
+
   renderer.render(scene, camera);
 
   // overlay
   octx.clearRect(0,0,overlay.width,overlay.height);
   d.characters?.forEach(character => {
-    if (!openBoneBySceneCharacter.has(`${d.index}:${character.id}`)) {
-      const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
-      drawCharacter(sampled, local, t, caption);
-    }
+    if (openBoneBySceneCharacter.has(`${d.index}:${character.id}`)) return;
+    if (gltfIds.has(character.id)) return;
+    const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
+    drawCharacter(sampled, local, t, caption);
   });
   drawGrade2D(octx, overlay.width, overlay.height, lighting);
   drawCaption(caption);

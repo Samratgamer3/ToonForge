@@ -99,6 +99,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `bodyType` | Optional build: `normal`, `round`, `tall`, or `small`. |
 | `accent` | Accessory colour. |
 | `sprite` | Optional character image path; replaces the vector character. |
+| `gltf` | Optional 3D model (Three.js renderer only): `{ "src": "assets/characters/rick.glb", "worldHeight": 1.5, "animations": { "idle": "Idle", "walk": "Walk", "run": "Run", "talk": "Talking", "point": "Point", "shocked": "Shocked" } }`. Models are cloned per character, auto-scaled to `worldHeight`, grounded at y=0, and animated deterministically from scene time. Generate the bundled rig with `node scripts/generate-rick-glb.mjs`. |
 | `headScale`, `widthScale`, `heightScale` | Fine-tune the drawn proportions (default 1). |
 | `speech` | Array of `{ "start": seconds, "end": seconds }` intervals relative to the scene. Mouth movement is active only during these intervals. |
 | `speaking` | Optional boolean to keep the mouth active for the entire scene. `speech` intervals take precedence. |

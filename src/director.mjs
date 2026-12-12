@@ -279,8 +279,8 @@ export function chooseShot(visual = '', index = 0) {
   return index === 0 ? 'wide' : index % 3 === 0 ? 'wide' : index % 2 === 0 ? 'tight' : 'medium';
 }
 
-export function chooseCamera(visual = '', index = 0, seed = 0) {
-  const shot = chooseShot(visual, index);
+export function chooseCamera(visual = '', index = 0, seed = 0, shotOverride = null) {
+  const shot = CAMERA_PRESETS[shotOverride] ? shotOverride : chooseShot(visual, index);
   const preset = CAMERA_PRESETS[shot];
   const jitter = ((seed % 7) - 3) / 40;
   const lift = ((seed >>> 3) % 5) / 50;
@@ -570,7 +570,7 @@ export function directScene(scene = {}, index = 0, context = {}) {
     duration: Number(timed.duration.toFixed(2)),
     environment,
     lighting: scene.lighting || inferLighting(visual, environment),
-    camera: scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed),
+    camera: scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed, scene.shot),
     ...(broll ? { broll: true } : {}),
     props,
     characters,
