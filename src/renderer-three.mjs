@@ -4,7 +4,7 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor, normalizeAssetPath } from './asset-loader.mjs';
 import { GLTFLoader } from './vendor/three-addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from './vendor/three-addons/utils/SkeletonUtils.js';
-import { EffectComposer, RenderPass, EffectPass, BloomEffect, ChromaticAberrationEffect } from './vendor/postprocessing.module.js';
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, ChromaticAberrationEffect, VignetteEffect } from './vendor/postprocessing.module.js';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
 import { drawEffects2D } from './effects.mjs';
@@ -56,8 +56,9 @@ const camera = new THREE.PerspectiveCamera(42, timeline.width / timeline.height,
 const composer = new EffectComposer(renderer);
 const bloomEffect = new BloomEffect({ intensity: 0.35, luminanceThreshold: 0.9, mipmapBlur: true });
 const chromaEffect = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0006, 0.0004) });
+const vignetteEffect = new VignetteEffect({ darkness: 0.35, offset: 0.3 });
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new EffectPass(camera, bloomEffect, chromaEffect));
+composer.addPass(new EffectPass(camera, bloomEffect, chromaEffect, vignetteEffect));
 composer.setSize(timeline.width, timeline.height);
 
 const hemi = new THREE.HemisphereLight(0xddeeff, 0x889966, 0.95);
@@ -524,6 +525,7 @@ function renderFrame(time){
   bloomEffect.intensity = effectActive('muzzle') || effectActive('impact') ? 1.5 : 0.35;
   const glitch = effectActive('glitch');
   chromaEffect.offset.set(glitch ? 0.004 : 0.0006, glitch ? 0.0025 : 0.0004);
+  vignetteEffect.darkness = Math.min(0.95, 0.2 + Number(lighting.vignette ?? 0) + (effectActive('impact') ? 0.25 : 0));
 
   composer.render(1 / timeline.fps);
 
