@@ -59,14 +59,14 @@ const LOCATION_HINTS = [
 ];
 
 const FALLBACK_PROPS = {
-  street: { type: 'streetlamp', position: [2.5, 0, -2.7] },
-  room: { type: 'desk', position: [1.9, 0, -0.9] },
-  office: { type: 'desk', position: [1.9, 0, -0.9] },
-  garage: { type: 'crate', position: [-2.2, 0, -1.2] },
-  lab: { type: 'flask', position: [1.6, 0, -0.8] },
-  spaceship: { type: 'tv', position: [1.8, 0, -1.6] },
-  forest: { type: 'tree', position: [-2.4, 0, -2.0] },
-  outdoor: { type: 'bench', position: [-2.2, 0, -1.5] },
+  street: { type: 'streetlamp', position: [1.6, 0, -1.8] },
+  room: { type: 'desk', position: [1.4, 0, -0.8] },
+  office: { type: 'desk', position: [1.4, 0, -0.8] },
+  garage: { type: 'crate', position: [-1.5, 0, -1.2] },
+  lab: { type: 'flask', position: [1.2, 0, -0.7] },
+  spaceship: { type: 'tv', position: [1.2, 0, -1.2] },
+  forest: { type: 'tree', position: [-1.6, 0, -1.5] },
+  outdoor: { type: 'bench', position: [-1.5, 0, -1.2] },
 };
 
 const args = parseArgs(process.argv.slice(2));

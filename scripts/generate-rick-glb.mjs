@@ -22,9 +22,11 @@ const args = process.argv.slice(2);
 const outIndex = args.indexOf('--out');
 const out = path.resolve(outIndex >= 0 ? args[outIndex + 1] : 'assets/characters/rick.glb');
 
+const option = (name, fallback) => { const index = args.indexOf(`--${name}`); return index >= 0 ? args[index + 1] : fallback; };
 const COLORS = {
-  skin: '#f1d7bd', coat: '#eef4f6', shirt: '#68b6c2', pants: '#42516b',
-  hair: '#b9d6e8', ink: '#1a1412', white: '#ffffff', shoe: '#23242b', eye: '#17171b',
+  skin: option('skin', '#f1d7bd'), coat: option('coat', '#eef4f6'), shirt: option('shirt', '#68b6c2'),
+  pants: option('pants', '#42516b'), hair: option('hair', '#b9d6e8'), ink: '#1a1412',
+  white: '#ffffff', shoe: '#23242b', eye: '#17171b',
 };
 const material = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.02, flatShading: true, ...opts });
 const MATERIALS = Object.fromEntries(Object.entries(COLORS).map(([key, color]) => [key, material(color)]));
