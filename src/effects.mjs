@@ -1,7 +1,7 @@
 // Deterministic scene effects drawn over the character/caption layer.
 // Effects are plain data in the plan: { type, at, duration, intensity }.
 
-export const EFFECT_TYPES = new Set(['flash', 'impact', 'muzzle', 'police_lights', 'glitch', 'grain', 'comic']);
+export const EFFECT_TYPES = new Set(['flash', 'impact', 'muzzle', 'police_lights', 'glitch', 'grain', 'comic', 'speedlines']);
 
 const hash = value => {
   const x = Math.sin(value * 12.9898) * 43758.5453;
@@ -20,6 +20,7 @@ export function inferEffects(visual = '') {
   if (/muzzle|flash|lightning|camera flash/.test(v)) push('muzzle', { at: 0.45, duration: 0.35 });
   if (/glitch|static|signal|bodycam/.test(v)) push('glitch', { at: 0.2, duration: 1.2, intensity: 0.8 });
   if (/rain|storm|gritty|grain|dark atmosphere/.test(v)) push('grain', { at: 0, duration: 999, intensity: 0.8 });
+  if (/sprint|running|fast|rush|dash|speed|chase/.test(v)) push('speedlines', { at: 0, duration: 999, intensity: 0.7 });
   if (/freeze[- ]frame|snap back|whip/.test(v)) push('flash', { at: 0.1, duration: 0.25, intensity: 0.6 });
   return effects.slice(0, 3);
 }
@@ -97,6 +98,21 @@ export function drawEffects2D(ctx, width, height, effects = [], localTime = 0) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(effect.text || 'BANG!', 0, 2);
+      ctx.restore();
+    } else if (effect.type === 'speedlines') {
+      ctx.save();
+      ctx.strokeStyle = `rgba(255,255,255,${(0.25 * intensity).toFixed(2)})`;
+      ctx.lineWidth = 2;
+      const cx = width / 2, cy = height * 0.45;
+      for (let i = 0; i < 28; i++) {
+        const angle = hash(i * 3.1 + localTime * 5.0) * Math.PI * 2;
+        const inner = Math.min(width, height) * (0.35 + hash(i * 1.7) * 0.2);
+        const outer = inner + Math.min(width, height) * (0.1 + hash(i * 2.3 + localTime) * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+        ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
