@@ -6,6 +6,14 @@ A reusable, programmatic animated-video pipeline. ToonForge accepts a structured
 >
 > **Renderers:** `--renderer three` is now the default: real Three.js environments (procedural geometry, lights/shadows/fog/camera) with animated 2D cartoon characters/captions. Use `--renderer 2d` for the lighter 2.5D Canvas fallback. The scene-plan contract is shared by both renderers. Target visual direction is RicksClips-style (2D cartoon characters in 3D environments), but styles are intended to be swappable presets.
 
+Create a storyboard contact sheet with one representative frame from the middle of each scene:
+
+```bash
+node scripts/storyboard.mjs examples/demo.json --out out/demo-storyboard.jpg
+```
+
+Use `--renderer 2d` for the lightweight fallback or `--columns 4` for a wider contact sheet. This renders preview frames only; it does not render or encode the full video.
+
 ## Visual quality preflight
 
 Run a static quality pass before spending time rendering:
