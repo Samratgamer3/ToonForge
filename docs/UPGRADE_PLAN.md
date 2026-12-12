@@ -19,7 +19,7 @@ Every item is listed. Status values: **done**, **partial**, **next**, **needs ex
 - Parse `Camera:` inside blocks. **done** (`scene.cameraEffect` -> punch-in, shake, freeze, dutch, orbit)
 - Parse `Text:` (on-screen hook text). **done** (`scene.overlayText` -> opening caption)
 - Map parsed cues into the plan schema. **done**
-- `--timestamps audio_timestamps.json` CLI flag on `script-to-plan-cli`. **partial** - the importer (`scripts/import-timestamps.mjs`) already consumes this format; the flag itself is **next**.
+- `--timestamps audio_timestamps.json` CLI flag on `script-to-plan-cli`. **done** (overrides scene durations by index).
 
 ## Chunk 2 - Action state machine
 

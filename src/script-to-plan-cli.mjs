@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { scriptToPlan, parseScriptText } from './script-to-plan.mjs';
-import { parseWordTimings, alignScript, countAlignedLines, speechRegionsFromSilenceLog } from './align.mjs';
+import { parseWordTimings, alignScript, countAlignedLines, speechRegionsFromSilenceLog, parseTimestamp } from './align.mjs';
 import { buildTimeline } from './scene-plan.mjs';
 
 function parseArgs(argv) {
@@ -37,6 +37,19 @@ const input = path.resolve(args.input);
 const out = args.out ? path.resolve(args.out) : path.resolve('out/generated-plan.json');
 const raw = fs.readFileSync(input, 'utf8');
 let script = input.endsWith('.json') ? JSON.parse(raw) : parseScriptText(raw);
+
+// Optional timestamp sheet: override scene durations with exact start/end times.
+if (args.timestamps) {
+  const stamps = JSON.parse(fs.readFileSync(path.resolve(args.timestamps), 'utf8'));
+  const segments = stamps.segments ?? [];
+  segments.forEach((segment, i) => {
+    const scene = script.scenes?.[i];
+    if (!scene) return;
+    const start = parseTimestamp(segment.start);
+    const end = parseTimestamp(segment.end);
+    if (Number.isFinite(start) && Number.isFinite(end) && end > start) scene.duration = Number((end - start).toFixed(2));
+  });
+}
 
 let words = [];
 let regions = [];
