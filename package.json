@@ -1,6 +1,6 @@
 {
   "name": "toonforge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Programmatic 2D cartoon-character / 3D-environment animation pipeline with script-to-scene planning",

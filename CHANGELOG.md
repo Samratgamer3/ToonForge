@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+ToonForge v2: directed animation and captions on top of the render pipeline.
+
+- Scene choreography: deterministic per-scene cue tracks (movement, pose, expression, talking) generated from visuals and dialogue, shared by both renderers, validated, and overridable per character.
+- Word-by-word captions from exact timestamps or estimated word spans (`src/captions.mjs`).
+- Visual quality preflight (`src/quality.mjs`, `npm run quality`) and storyboard contact sheets (`scripts/storyboard.mjs`).
+- Optional OpenBone skeletal-animation bridge for the Three.js renderer (`src/openbone-adapter.mjs`, `npm run build:openbone`); documented as an initial bridge, not a finished rig workflow.
+- RicksClips-style framing: smaller character and caption defaults.
+- Three.js is the default renderer in both GitHub workflows; the 2D renderer remains the fallback.
+- New "Choreography validation" CI workflow: unit tests, OpenBone bundle build, plan validation, Three.js frame capture, quality preflight, and storyboard smoke test.
 - Voice alignment: re-time dialogue, captions, and mouth intervals from external word timings (JSON/SRT/VTT/plain lines) or FFmpeg-detected speech regions; `--timings` and `--audio` flags on the script CLI.
 - Master-audio stage: `scripts/prepare-audio.mjs` mixes narration, music, and SFX once; the long-form workflow uploads it and the stitch job muxes it.
 - Per-scene renderer overrides: chunk boundaries follow renderer groups, so one video can mix `2d` and `three` scenes.
