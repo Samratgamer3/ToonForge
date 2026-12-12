@@ -22,11 +22,11 @@ on:
         options: ['9:16', '16:9']
         default: '9:16'
       renderer:
-        description: Render backend (2d fallback or three.js 3D environment)
+        description: Three.js 3D environments with 2D cartoon characters; 2d remains fallback
         required: true
         type: choice
         options: ['2d', 'three']
-        default: '2d'
+        default: 'three'
       capture:
         description: Frame capture format (jpeg is faster and smaller; png is lossless)
         required: true
