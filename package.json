@@ -5,7 +5,9 @@
   "type": "module",
   "description": "Programmatic 2D cartoon-character / 3D-environment animation pipeline with script-to-scene planning",
   "license": "MIT",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "render": "node src/render.mjs",
     "render:parallel": "node scripts/render-parallel.mjs",
@@ -14,6 +16,7 @@
     "plan": "node src/script-to-plan-cli.mjs",
     "validate": "node scripts/validate-plan.mjs",
     "check": "node scripts/check-env.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "quality": "node scripts/quality-check.mjs"
   }
 }
