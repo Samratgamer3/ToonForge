@@ -4,6 +4,7 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor } from './asset-loader.mjs';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
+import { sampleCharacterChoreography } from './choreography.mjs';
 
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
@@ -298,7 +299,10 @@ function renderFrame(time){
   // overlay
   octx.clearRect(0,0,overlay.width,overlay.height);
   const caption = (d.captions ?? []).find(c => local >= Number(c.start) && local < Number(c.end));
-  d.characters?.forEach(character => drawCharacter(character, local, t, caption));
+  d.characters?.forEach(character => {
+    const sampled = sampleCharacterChoreography(d.choreography, character, d.characters ?? [], local);
+    drawCharacter(sampled, local, t, caption);
+  });
   drawGrade2D(octx, overlay.width, overlay.height, lighting);
   drawCaption(caption);
   const fd = Number(d.transition?.duration ?? .22);
