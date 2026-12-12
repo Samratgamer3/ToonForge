@@ -64,7 +64,7 @@ OpenBone Three docs describe `OpenBoneObject3D.from(src, options)`, `update(dt)`
 
 ## Immediate next tasks (priority order)
 
-1. Fetch current branch head, then inspect GitHub Actions for that exact SHA. The first OpenBone test run had two failing adapter tests. A later run on commit `df576fda7be6c038fefeedd2e589bff17e87a484` also failed; inspect its logs. This handoff commit fixes additional issues discovered during final review, but its CI has not yet been confirmed.
+1. Fetch current branch head, then inspect GitHub Actions for that exact SHA. The first OpenBone test run had two failing adapter tests. The next run had one remaining failure: a strict floating-point deep equality on a value mathematically equal to zero. The test is now changed to use a tolerance. The current commit must still be checked by CI; inspect the Actions logs if it fails.
 2. Run `npm install`, `npm test`, `npm run build:openbone`, validate both example plans, run Three.js capture, quality preflight and storyboard generation.
 3. Confirm the pinned `@openbone/three` version exists and builds. Keep dependency versions exact. Check whether npm lockfile convention is needed; add/commit lockfile if appropriate.
 4. Verify the runtime bundle exports `OpenBoneObject3D`, and that object methods `setInput`, `play`, and `update` work as called.
