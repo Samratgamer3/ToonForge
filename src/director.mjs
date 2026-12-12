@@ -468,7 +468,10 @@ function buildDefaultChoreography(characters, duration, visual) {
           duration: travelDuration,
           easing: 'smooth',
         });
-        if (action === 'idle') character.action = 'walk';
+        if (action === 'idle') {
+          character.action = 'walk';
+          cues.push({ at: 0, type: 'animation', name: 'walk', loop: true });
+        }
       }
 
       for (const span of character.speech ?? []) {
