@@ -14,5 +14,6 @@ Bundled original assets (MIT, this repo):
 
 Bundled third-party assets (vendored for offline rendering):
 - `src/vendor/three-addons/loaders/GLTFLoader.js`, `src/vendor/three-addons/utils/BufferGeometryUtils.js`, `src/vendor/three-addons/utils/SkeletonUtils.js` — Three.js r160 examples, Copyright © 2010-2023 Three.js authors, MIT License. Unmodified.
+- `src/vendor/postprocessing.module.js` — postprocessing v6.35.3 (https://github.com/pmndrs/postprocessing), Copyright © 2015-2026 Raoul van Rüschen, Zlib License. Unmodified ESM build; Three.js is externalized to the vendored core.
 
 For every later imported asset, add: asset name, creator, source URL, exact licence/version, modifications, and attribution text if required. Do not assume a repository-level licence covers third-party files.

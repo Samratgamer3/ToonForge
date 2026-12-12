@@ -4,6 +4,7 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor, normalizeAssetPath } from './asset-loader.mjs';
 import { GLTFLoader } from './vendor/three-addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from './vendor/three-addons/utils/SkeletonUtils.js';
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, ChromaticAberrationEffect } from './vendor/postprocessing.module.js';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
 import { drawEffects2D } from './effects.mjs';
@@ -51,6 +52,13 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(42, timeline.width / timeline.height, 0.1, 120);
+
+const composer = new EffectComposer(renderer);
+const bloomEffect = new BloomEffect({ intensity: 0.35, luminanceThreshold: 0.9, mipmapBlur: true });
+const chromaEffect = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0006, 0.0004) });
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new EffectPass(camera, bloomEffect, chromaEffect));
+composer.setSize(timeline.width, timeline.height);
 
 const hemi = new THREE.HemisphereLight(0xddeeff, 0x889966, 0.95);
 scene.add(hemi);
@@ -498,7 +506,16 @@ function renderFrame(time){
     }
   }
 
-  renderer.render(scene, camera);
+  // Drive post effects from the active scene effects.
+  const effectActive = type => (d.effects ?? []).some(effect => {
+    const elapsed = local - Number(effect.at ?? 0);
+    return effect.type === type && elapsed >= 0 && elapsed <= Number(effect.duration ?? 0.5);
+  });
+  bloomEffect.intensity = effectActive('muzzle') || effectActive('impact') ? 1.5 : 0.35;
+  const glitch = effectActive('glitch');
+  chromaEffect.offset.set(glitch ? 0.004 : 0.0006, glitch ? 0.0025 : 0.0004);
+
+  composer.render(1 / timeline.fps);
 
   // overlay
   octx.clearRect(0,0,overlay.width,overlay.height);

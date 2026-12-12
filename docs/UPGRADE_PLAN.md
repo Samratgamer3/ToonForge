@@ -64,7 +64,7 @@ These need npm/binary/model downloads. Nothing below is integrated yet.
 - Kalidokit / MediaPipe pose-to-keyframes. **needs external**
 - Rive (`@rive-app/canvas`) or Spine runtime for 2D rigs + visemes. **needs external**
 - GSAP or Theatre.js camera timelines. **needs external**
-- `postprocessing` / `pmndrs/postprocessing`: chromatic aberration, damage vignette, bloom, motion blur. **needs external**
+- `postprocessing` / `pmndrs/postprocessing`: chromatic aberration, damage vignette, bloom, motion blur. **done** for bloom + chromatic aberration (v6.35.3, vendored, driven by scene effects); damage vignette and motion blur **next**.
 - Kenney / Quaternius modular city and interior kits. **needs external**
 - Three-Mesh-UI or Canvas2D comic billboards ("BANG!", "!"). **next** (Canvas2D overlay can be done in-repo)
 - WhisperX / whisper.cpp / insanely-fast-whisper word alignment (`scripts/align-audio.mjs`). **needs external**

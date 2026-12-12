@@ -21,7 +21,8 @@
     "build:openbone": "node scripts/build-openbone.mjs"
   },
   "dependencies": {
-    "@openbone/three": "0.4.20"
+    "@openbone/three": "0.4.20",
+    "postprocessing": "^6.35.3"
   },
   "devDependencies": {
     "esbuild": "0.27.2"
