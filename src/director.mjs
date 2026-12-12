@@ -426,9 +426,9 @@ function mergeProps(inferred, explicit = []) {
  * dialogue. Explicit tracks supplied by the script replace these defaults.
  */
 function buildDefaultChoreography(characters, duration, visual) {
-  const actionFromVisual = /\\b(run|runs|running|chase|chasing|rush|rushes|sprint|sprinting)\\b/i.test(visual)
+  const actionFromVisual = /\b(run|runs|running|chase|chasing|rush|rushes|sprint|sprinting)\b/i.test(visual)
     ? 'run'
-    : /\\b(walk|walks|walking|approach|approaches|approaching|enter|enters|entering|leave|leaves|leaving)\\b/i.test(visual)
+    : /\b(walk|walks|walking|approach|approaches|approaching|enter|enters|entering|leave|leaves|leaving)\b/i.test(visual)
       ? 'walk'
       : null;
 
