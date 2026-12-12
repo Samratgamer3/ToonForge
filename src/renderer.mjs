@@ -259,8 +259,18 @@ function drawCharacter(character,localTime,globalTime,camera,activeCaption){
   const walk=character.action==='walk'||character.action==='run';
   const phase=localTime*(character.action==='run'?9:5.4)+(character.phase??0);
   const bob=walk?Math.abs(Math.sin(phase))*.075:Math.sin(localTime*2.4)*.018;
-  const projected=project(V(wx,(origin[1]??0)+bob,wz),camera);
-  drawCharacter2D(ctx, projected, character, localTime, globalTime, activeCaption, style);
+  const jumpY=jumpHeight(character,localTime);
+  const acting=jumpY>0.001?{...character,pose:'jump',action:'jump'}:character;
+  const projected=project(V(wx,(origin[1]??0)+bob+jumpY,wz),camera);
+  drawCharacter2D(ctx, projected, acting, localTime, globalTime, activeCaption, style);
+}
+
+function jumpHeight(character,localTime){
+  const jump=character.jump;
+  if(!jump)return 0;
+  const start=Number(jump.start??0),end=Number(jump.end??start+1);
+  const u=(localTime-start)/Math.max(.01,end-start);
+  return u>0&&u<1?Math.sin(u*Math.PI)*Number(jump.height??.8):0;
 }
 function drawCaption(caption, time = 0){
   drawCaption2D(ctx, canvas.width, canvas.height, caption, style, time);

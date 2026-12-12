@@ -7,21 +7,22 @@
   "scenes": [
     {
       "id": "fence-jump",
-      "duration": 4,
+      "duration": 4.5,
       "renderer": "2d",
       "environment": { "type": "forest", "sky": "#8db3c7", "ground": "#6f8a63" },
       "camera": { "from": [2.2, 2.0, 6.0], "to": [0, 1.25, 0], "endFrom": [2.0, 1.95, 5.4], "endTo": [0, 1.3, 0], "fov": 42, "drift": 0 },
       "characters": [
-        { "id": "hero", "name": "Hero", "rig": "stickman", "position": [-1.1, 0, 0.3], "endPosition": [0.4, 0, 0.2], "travelDuration": 2.2, "action": "run", "look": 0.2 },
-        { "id": "guard", "name": "Guard", "rig": "stickman", "position": [1.3, 0, 0.5], "pose": "aim", "look": -0.6, "holding": "gun", "accent": "#2b3a55" }
+        { "id": "hero", "name": "Hero", "rig": "stickman", "position": [-1.2, 0, 0.25], "endPosition": [1.2, 0, 0.25], "travelDuration": 3.6, "action": "run", "look": 0.2, "jump": { "start": 1.0, "end": 1.8, "height": 0.9 } },
+        { "id": "guard", "name": "Guard", "rig": "stickman", "position": [1.5, 0, 0.7], "pose": "aim", "look": -0.7, "holding": "gun", "accent": "#2b3a55" }
       ],
       "props": [
-        { "type": "fence", "position": [0, 0, -1.2] },
-        { "type": "gun", "position": [0.9, 0, -0.4] }
+        { "type": "fence", "position": [0, 0, 0.25] },
+        { "type": "gun", "position": [0.9, 0, -0.6] }
       ],
       "captions": [
-        { "start": 0.1, "end": 1.6, "text": "He RAN." },
-        { "start": 1.7, "end": 3.6, "text": "Straight over the FENCE." }
+        { "start": 0.1, "end": 1.0, "text": "He RAN." },
+        { "start": 1.0, "end": 1.9, "text": "Over the FENCE." },
+        { "start": 2.0, "end": 4.0, "text": "Guard never moved." }
       ]
     }
   ]
