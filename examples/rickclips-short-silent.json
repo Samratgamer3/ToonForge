@@ -1,0 +1,2056 @@
+{
+  "title": "Police Chase Shootout - 60s Short (rigged cast) (silent, no captions)",
+  "style": "rickclips",
+  "fps": 24,
+  "width": 540,
+  "height": 960,
+  "scenes": [
+    {
+      "id": "segment-1",
+      "duration": 2.74,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "night",
+      "camera": {
+        "from": [
+          4.175,
+          3.08,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.575,
+          2.88,
+          6.231999999999999
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 44,
+        "shot": "wide",
+        "shake": 0.045
+      },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        }
+      ],
+      "props": [
+        {
+          "type": "tree",
+          "position": [
+            1.4,
+            0,
+            -0.4
+          ],
+          "color": "#426c50",
+          "worldHeight": 3.4
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            0.66,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 1.6440000000000001,
+          "action": "run",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            -0.059999999999999915,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 1.6440000000000001,
+          "action": "run",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  0.66,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 1.6440000000000001,
+                "easing": "smooth"
+              }
+            ]
+          },
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  -0.059999999999999915,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 1.6440000000000001,
+                "easing": "smooth"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-2-1",
+      "duration": 3.42,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "night",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          -0.2,
+          1.25,
+          0.1
+        ],
+        "fov": 55,
+        "shot": "medium",
+        "angle": "pov"
+      },
+      "effects": [
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        },
+        {
+          "type": "grain",
+          "at": 0,
+          "duration": 999,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "fence",
+          "position": [
+            1.9,
+            0,
+            -1
+          ],
+          "color": "#7a8288",
+          "worldHeight": 1.7
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            0.66,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 2.052,
+          "action": "run",
+          "pose": "idle",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            -0.059999999999999915,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 2.052,
+          "action": "run",
+          "pose": "think",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  0.66,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 2.052,
+                "easing": "smooth"
+              }
+            ]
+          },
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "think"
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  -0.059999999999999915,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 2.052,
+                "easing": "smooth"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-2-2",
+      "duration": 3.42,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "night",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55,
+        "shot": "wide",
+        "angle": "pov"
+      },
+      "effects": [
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        },
+        {
+          "type": "grain",
+          "at": 0,
+          "duration": 999,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "fence",
+          "position": [
+            1.4,
+            0,
+            -0.4
+          ],
+          "color": "#7a8288",
+          "worldHeight": 1.7
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            0.66,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 2.052,
+          "action": "run",
+          "pose": "idle",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            -0.059999999999999915,
+            0,
+            -0.10000000000000003
+          ],
+          "travelDuration": 2.052,
+          "action": "run",
+          "pose": "think",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  0.66,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 2.052,
+                "easing": "smooth"
+              }
+            ]
+          },
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "run",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "think"
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  -0.059999999999999915,
+                  0,
+                  -0.10000000000000003
+                ],
+                "duration": 2.052,
+                "easing": "smooth"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-3-1",
+      "duration": 3.77,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          1.175,
+          1.86,
+          3.4
+        ],
+        "to": [
+          -0.2,
+          1.45,
+          0.1
+        ],
+        "endFrom": [
+          0.975,
+          1.81,
+          3.1
+        ],
+        "endTo": [
+          -0.2,
+          1.45,
+          0.1
+        ],
+        "fov": 39,
+        "shot": "closeup"
+      },
+      "effects": [],
+      "props": [
+        {
+          "type": "streetlamp",
+          "position": [
+            1.6,
+            0,
+            -1.8
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            -0.55,
+            0,
+            0.6499999999999999
+          ],
+          "travelDuration": 2.639,
+          "action": "walk",
+          "pose": "idle",
+          "look": 0,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "walk",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  -0.55,
+                  0,
+                  0.6499999999999999
+                ],
+                "duration": 2.639,
+                "easing": "smooth"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-3-2",
+      "duration": 3.77,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          4.15,
+          3.04,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.5500000000000003,
+          2.84,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 43,
+        "shot": "wide"
+      },
+      "effects": [],
+      "props": [
+        {
+          "type": "streetlamp",
+          "position": [
+            1.6,
+            0,
+            -1.8
+          ]
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "endPosition": [
+            -0.55,
+            0,
+            0.6499999999999999
+          ],
+          "travelDuration": 2.639,
+          "action": "walk",
+          "pose": "idle",
+          "look": 0,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect runner",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "walk",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "move",
+                "position": [
+                  -0.55,
+                  0,
+                  0.6499999999999999
+                ],
+                "duration": 2.639,
+                "easing": "smooth"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-4",
+      "duration": 4.79,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          2.75,
+          2.24,
+          6.2
+        ],
+        "to": [
+          -0.1,
+          1.2,
+          0.1
+        ],
+        "endFrom": [
+          2.25,
+          2.04,
+          5.4
+        ],
+        "endTo": [
+          -0.2,
+          1.25,
+          0.1
+        ],
+        "fov": 43,
+        "shot": "medium",
+        "shake": 0.045
+      },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        },
+        {
+          "type": "flash",
+          "at": 0.1,
+          "duration": 0.25,
+          "intensity": 0.6
+        }
+      ],
+      "props": [
+        {
+          "type": "gun",
+          "position": [
+            -1.6,
+            0,
+            -1.5
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        }
+      ],
+      "characters": [
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "point",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect shooter",
+          "holding": "gun",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "point",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "point"
+              }
+            ]
+          },
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "point"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-5-1",
+      "duration": 4.11,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55,
+        "shot": "wide",
+        "angle": "pov",
+        "shake": 0.045
+      },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "gun",
+          "position": [
+            -1.6,
+            0,
+            -1.5
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "holding": "gun",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect shooter",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          },
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-5-2",
+      "duration": 4.11,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          0,
+          1.65,
+          1.6
+        ],
+        "to": [
+          0,
+          1.5,
+          -0.6
+        ],
+        "endFrom": [
+          0,
+          1.7,
+          1.2
+        ],
+        "endTo": [
+          -0.2,
+          1.25,
+          0.1
+        ],
+        "fov": 55,
+        "shot": "medium",
+        "angle": "pov",
+        "shake": 0.045
+      },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "gun",
+          "position": [
+            0.2,
+            0,
+            -2
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "holding": "gun",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect shooter",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          },
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-6-1",
+      "duration": 3.08,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          4.15,
+          3.02,
+          8.2
+        ],
+        "to": [
+          0,
+          1.2,
+          0
+        ],
+        "endFrom": [
+          3.5500000000000003,
+          2.82,
+          7.6
+        ],
+        "endTo": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 44,
+        "shot": "wide"
+      },
+      "effects": [
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "gun",
+          "position": [
+            -1.6,
+            0,
+            -1.5
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "car",
+          "position": [
+            1.4,
+            0,
+            -0.4
+          ],
+          "color": "#2b3a55",
+          "worldHeight": 1.5
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "holding": "gun",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect down",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          },
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-6-2",
+      "duration": 3.08,
+      "environment": {
+        "type": "room",
+        "sky": "#b9c8d4",
+        "ground": "#7d8288",
+        "wall": "#a8b4bd",
+        "location": "office"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          2.8499999999999996,
+          2.2800000000000002,
+          6.2
+        ],
+        "to": [
+          -0.1,
+          1.2,
+          0.1
+        ],
+        "endFrom": [
+          2.3499999999999996,
+          2.08,
+          5.4
+        ],
+        "endTo": [
+          -0.2,
+          1.25,
+          0.1
+        ],
+        "fov": 42,
+        "shot": "medium"
+      },
+      "effects": [
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
+      "props": [
+        {
+          "type": "gun",
+          "position": [
+            1.9,
+            0,
+            -1
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "car",
+          "position": [
+            -1.9,
+            0,
+            -0.9
+          ],
+          "color": "#2b3a55",
+          "worldHeight": 1.5
+        },
+        {
+          "type": "desk",
+          "position": [
+            1.9,
+            0,
+            -0.9
+          ],
+          "color": "#8b5e3d",
+          "worldHeight": 1.6
+        }
+      ],
+      "characters": [
+        {
+          "id": "officer",
+          "name": "Officer",
+          "role": "adult",
+          "position": [
+            -1.1,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": 0.4,
+          "expression": "neutral",
+          "phase": 0,
+          "bodyType": "round",
+          "hair": "spiky",
+          "hairStyle": "bob",
+          "hairColor": "#5a3a2a",
+          "skin": "#f1dfcf",
+          "shirt": "#8a7a5a",
+          "pants": "#3a4550",
+          "accessory": "beard",
+          "accent": "#5a8a6a",
+          "headScale": 1.01,
+          "widthScale": 1.06,
+          "heightScale": 1.02,
+          "description": "Officer police",
+          "holding": "gun",
+          "gltf": {
+            "src": "assets/characters/rig-suit-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        },
+        {
+          "id": "suspect",
+          "name": "Suspect",
+          "role": "lead",
+          "position": [
+            0.09999999999999987,
+            0,
+            0.3
+          ],
+          "action": "idle",
+          "pose": "sit",
+          "look": -0.4,
+          "expression": "neutral",
+          "phase": 0.7,
+          "bodyType": "normal",
+          "hair": "none",
+          "hairStyle": "none",
+          "hairColor": "#a9703f",
+          "skin": "#f1dfcf",
+          "shirt": "#3e7896",
+          "pants": "#445066",
+          "accessory": "cap",
+          "accent": "#d8a34f",
+          "headScale": 1.03,
+          "widthScale": 1,
+          "heightScale": 0.97,
+          "description": "Suspect down",
+          "gltf": {
+            "src": "assets/characters/rig-casual-male.glb",
+            "worldHeight": 1.8,
+            "animations": {
+              "idle": "Idle",
+              "walk": "Walk",
+              "run": "Run",
+              "talk": "Idle",
+              "point": "Shoot_OneHanded",
+              "shocked": "RecieveHit"
+            }
+          },
+          "autoSpeak": false
+        }
+      ],
+      "choreography": {
+        "version": 1,
+        "tracks": [
+          {
+            "characterId": "officer",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          },
+          {
+            "characterId": "suspect",
+            "cues": [
+              {
+                "at": 0,
+                "type": "animation",
+                "name": "idle",
+                "loop": true
+              },
+              {
+                "at": 0,
+                "type": "input",
+                "name": "pose",
+                "value": "sit"
+              }
+            ]
+          }
+        ]
+      },
+      "transition": {
+        "type": "fade",
+        "duration": 0.28
+      },
+      "renderer": "three"
+    },
+    {
+      "id": "segment-7",
+      "duration": 4.79,
+      "environment": {
+        "type": "street",
+        "sky": "#9fb4c0",
+        "ground": "#858b78",
+        "location": "street"
+      },
+      "lighting": "day",
+      "camera": {
+        "from": [
+          1.725,
+          1.96,
+          4.6
+        ],
+        "to": [
+          -0.3,
+          1.35,
+          0.1
+        ],
+        "endFrom": [
+          1.225,
+          1.86,
+          3.9
+        ],
+        "endTo": [
+          -0.4,
+          1.4,
+          0
+        ],
+        "fov": 40,
+        "shot": "tight",
+        "shake": 0.045
+      },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        }
+      ],
+      "broll": true,
+      "props": [
+        {
+          "type": "tree",
+          "position": [
+            1.6,
+            0,
+            -1.7
+          ],
+          "color": "#426c50",
+          "worldHeight": 3.4
+        }
+      ],
+      "characters": [],
+      "choreography": {
+        "version": 1,
+        "tracks": []
+      },
+      "transition": {
+        "type": "cut",
+        "duration": 0.18
+      },
+      "renderer": "three"
+    }
+  ]
+}

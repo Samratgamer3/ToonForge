@@ -181,8 +181,8 @@ function addProp(faces,prop){
     for(let i=-4;i<=4;i++)pushFace(faces,[V(x+i*.26,y+.12,z+.02),V(x+i*.26+.2,y+.12,z+.02),V(x+i*.26+.2,y+1.52,z+.02),V(x+i*.26,y+1.52,z+.02)],shade(c,.85),V(0,0,1));
   }else if(prop.type==='gun'){
     const c=prop.color??'#22252b';
-    box(faces,x,y+.95,z,.4,.1,.06,c);
-    box(faces,x-.14,y+.85,z,.1,.22,.06,c);
+    box(faces,x,y+.05,z,.4,.08,.06,c);
+    box(faces,x-.12,y+.1,z,.1,.18,.06,c);
   }else if(prop.type==='car'){
     const c=prop.color??'#2b3a55';
     box(faces,x,y+.5,z,2.0,.55,1.0,c);

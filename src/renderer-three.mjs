@@ -194,8 +194,8 @@ function addProp(group, prop){
     for(let i=-4;i<=4;i++){ const wire=box(.02,1.4,.02,c); wire.position.set(x+i*.26,y+.82,z+.02); wire.rotation.z=.18; group.add(wire); }
   } else if(prop.type==='gun'){
     const c=prop.color??'#22252b';
-    const body=box(.4,.1,.06,c); body.position.set(x,y+.95,z); group.add(body);
-    const grip=box(.1,.22,.06,c); grip.position.set(x-.14,y+.85,z); group.add(grip);
+    const body=box(.4,.08,.06,c); body.position.set(x,y+.05,z); group.add(body);
+    const grip=box(.1,.18,.06,c); grip.position.set(x-.12,y+.1,z); group.add(grip);
   } else if(prop.type==='car'){
     const c=prop.color??'#2b3a55';
     const body=box(2.0,.55,1.0,c); body.position.set(x,y+.5,z); group.add(body);

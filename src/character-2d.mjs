@@ -182,6 +182,9 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   ctx.save();
   ctx.translate(projected.x, projected.y - charHeight);
   ctx.scale(scale, scale);
+  // Cartoon squash and stretch on the bounce.
+  const bounce = walk ? Math.abs(Math.sin(phase)) : Math.sin(localTime * 2.4) * .5 + .5;
+  ctx.scale(1 - bounce * .03, 1 + bounce * .045);
   ctx.lineCap='round'; ctx.lineJoin='round';
 
   // Legs
