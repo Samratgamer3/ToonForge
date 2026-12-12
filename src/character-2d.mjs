@@ -398,6 +398,8 @@ export function drawCaption2D(ctx, canvasW, canvasH, caption, style, time = 0){
   const highlight = s.highlight || '#ffe14d';
   const stroke = s.stroke || 'rgba(10,12,15,.9)';
   const sizeFactor = s.sizeFactor || 0.062;
+  const powerColor = s.power || '#ff5a4d';
+  const POWER_WORDS = /^(FIRED|MISTAKE|HEARTBEAT|BANG|GUN|SHOT|RUN|FREEZE|DEAD|NO|NEVER|HELP|WARNING|BOOM)$/i;
   const maxWidth=canvasW*.84; let fontSize=Math.round(canvasW*sizeFactor);
   ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.font=`${fontWeight} ${fontSize}px ${fontFamily}`;
   const words=String(caption.text).split(/\s+/).filter(Boolean);
@@ -424,7 +426,8 @@ export function drawCaption2D(ctx, canvasW, canvasH, caption, style, time = 0){
       ctx.save();
       ctx.translate(x+widths[wordIndex]/2, y+lineIndex*lineHeight);
       ctx.scale(scale, scale);
-      ctx.fillStyle=active?highlight:fill;
+      const power = POWER_WORDS.test(word.replace(/[^\w]/g, ''));
+      ctx.fillStyle=active?highlight:power?powerColor:fill;
       ctx.lineJoin='round'; ctx.strokeStyle=stroke; ctx.lineWidth=Math.max(4,fontSize*.12);
       ctx.strokeText(word, -widths[wordIndex]/2, 0);
       ctx.fillText(word, -widths[wordIndex]/2, 0);
