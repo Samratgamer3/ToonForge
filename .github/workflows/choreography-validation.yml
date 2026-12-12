@@ -3,7 +3,7 @@ name: Choreography validation
 on:
   push:
     branches:
-      - feat/openbone-choreography
+      - improve/rickclips-visuals-audio
   pull_request:
     branches:
       - main

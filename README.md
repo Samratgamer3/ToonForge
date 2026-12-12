@@ -6,6 +6,18 @@ A reusable, programmatic animated-video pipeline. ToonForge accepts a structured
 >
 > **Renderers:** `--renderer three` is now the default: real Three.js environments (procedural geometry, lights/shadows/fog/camera) with animated 2D cartoon characters/captions. Use `--renderer 2d` for the lighter 2.5D Canvas fallback. The scene-plan contract is shared by both renderers. Target visual direction is RicksClips-style (2D cartoon characters in 3D environments), but styles are intended to be swappable presets.
 
+## Visual quality preflight
+
+Run a static quality pass before spending time rendering:
+
+```bash
+node scripts/quality-check.mjs examples/demo.json
+node scripts/quality-check.mjs examples/demo.json --json
+node scripts/quality-check.mjs examples/demo.json --min-score 75
+```
+
+The checker scores a plan and flags likely issues such as repeated shot sizes, static long shots, sparse sets, crowded close-ups, overlapping character placements, long/dense captions, and overlapping subtitle intervals. Findings are advisory and do not rewrite your plan; use them as a shot-list review before rendering. A score threshold exits with status 2 when the plan falls below the requested minimum.
+
 ## Requirements
 
 - Node.js 24 or newer
