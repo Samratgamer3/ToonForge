@@ -8,7 +8,7 @@ Last updated: 2026-12-12 (second assistant session, Claude)
 - Continue on branch: `improve/rickclips-visuals-audio`
 - Draft PR: https://github.com/Samratgamer3/ToonForge/pull/1
 - `main` must remain untouched; do not merge PR #1 without the owner's explicit approval.
-- Latest known commit before this handoff work: `df576fda7be6c038fefeedd2e589bff17e87a484`. Read the live branch head after this handoff commit.
+- Latest known commit before this handoff work: `d97c116860d6cbbdf1cd1ae91019745d6501658f`. Read the live branch head after this handoff commit.
 - Owner explicitly asked for this handoff now because the current assistant session is ending. All intended changes should be committed before stopping.
 
 ## Verified in the latest session (local clone at commit d97c116)
@@ -21,9 +21,10 @@ Done and confirmed by running it, not assumed:
 - `npm run validate` passes for demo, mixed-renderer, police-chase and router-portal. `npm run quality -- examples/demo.json` scores 100/100.
 - `src/vendor/openbone-three.bundle.js` is generated, untracked and not in `.gitignore`. Decide: gitignore it (CI rebuilds it) or commit it.
 
-Still NOT verified (no Chromium or GitHub credentials in that session):
+**CI status (checked via GitHub, 2026-12-12): FAILING.** Both `test` check runs for head `d97c116` (push + PR) completed with conclusion `failure` (runs 48926096356 and 48926092249). Everything before the Chrome step passes locally on Node 22 (install, 67 tests, OpenBone bundle build, plan validation, quality check), so the failure is most likely in a browser-dependent step (Three.js frame capture or storyboard) or in the Chrome setup step. The exact failing step is unknown: logs were not readable without a GitHub login. **First task for the next AI: open the failed job's logs, identify the red step, and fix it.**
 
-- GitHub Actions result for the live branch head. Check Actions for the exact SHA.
+Still NOT verified (no Chromium in that session):
+
 - Three.js capture, storyboard and any real OpenBone rig rendering in Chromium.
 - Items 5-8 in the task list below are all still open.
 
@@ -82,7 +83,7 @@ OpenBone Three docs describe `OpenBoneObject3D.from(src, options)`, `update(dt)`
 
 ## Immediate next tasks (priority order)
 
-1. Fetch current branch head, then inspect GitHub Actions for that exact SHA. The first OpenBone test run had two failing adapter tests. The next run had one remaining failure: a strict floating-point deep equality on a value mathematically equal to zero. The test is now changed to use a tolerance. The current commit must still be checked by CI; inspect the Actions logs if it fails.
+1. Fetch current branch head, then open the failing GitHub Actions job logs for that exact SHA (see CI status above) and fix the red step. Do not assume the earlier floating-point test fix was the only problem.
 2. Run `npm install`, `npm test`, `npm run build:openbone`, validate both example plans, run Three.js capture, quality preflight and storyboard generation.
 3. Confirm the pinned `@openbone/three` version exists and builds. Keep dependency versions exact. Check whether npm lockfile convention is needed; add/commit lockfile if appropriate.
 4. Verify the runtime bundle exports `OpenBoneObject3D`, and that object methods `setInput`, `play`, and `update` work as called.
