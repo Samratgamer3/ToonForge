@@ -7,14 +7,14 @@
   },
   rickclips: {
     name: 'RicksClips-like',
-    caption: { fontFamily: 'Impact, "Arial Black", system-ui, sans-serif', fontWeight: 900, fill: '#fff7d6', stroke: 'rgba(18,10,8,.95)', sizeFactor: 0.066 },
-    character: { outline: '#1a1412', shadow: 'rgba(10,8,6,.35)', headScale: 1.08, bodyScale: 1.02, lineScale: 1.08, eyeColor: '#141210', mouthColor: '#6d1f2a', browHeavy: true, pupilHighlight: true },
+    caption: { fontFamily: 'Impact, "Arial Black", system-ui, sans-serif', fontWeight: 900, fill: '#fff7d6', stroke: 'rgba(18,10,8,.95)', sizeFactor: 0.048 },
+    character: { worldHeight: 1.35, outline: '#1a1412', shadow: 'rgba(10,8,6,.35)', headScale: 1.08, bodyScale: 1.02, lineScale: 1.08, eyeColor: '#141210', mouthColor: '#6d1f2a', browHeavy: true, pupilHighlight: true },
     overlayFade: 'rgba(18,10,8,ALPHA)',
   },
   scifi_comedy: {
     name: 'Sci-Fi Comedy',
-    caption: { fontFamily: 'Impact, "Arial Black", system-ui, sans-serif', fontWeight: 900, fill: '#f8ff7a', stroke: 'rgba(12,14,18,.96)', sizeFactor: 0.068 },
-    character: { outline: '#16181d', shadow: 'rgba(8,10,14,.36)', headScale: 1.1, bodyScale: 1.02, lineScale: 1.12, eyeColor: '#121318', mouthColor: '#7a2130', pupilHighlight: true },
+    caption: { fontFamily: 'Impact, "Arial Black", system-ui, sans-serif', fontWeight: 900, fill: '#f8ff7a', stroke: 'rgba(12,14,18,.96)', sizeFactor: 0.048 },
+    character: { worldHeight: 1.35, outline: '#16181d', shadow: 'rgba(8,10,14,.36)', headScale: 1.1, bodyScale: 1.02, lineScale: 1.12, eyeColor: '#121318', mouthColor: '#7a2130', pupilHighlight: true },
     overlayFade: 'rgba(10,14,18,ALPHA)',
   },
   noir: {
