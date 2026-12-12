@@ -1,7 +1,7 @@
 // Deterministic scene effects drawn over the character/caption layer.
 // Effects are plain data in the plan: { type, at, duration, intensity }.
 
-export const EFFECT_TYPES = new Set(['flash', 'impact', 'muzzle', 'police_lights', 'glitch', 'grain']);
+export const EFFECT_TYPES = new Set(['flash', 'impact', 'muzzle', 'police_lights', 'glitch', 'grain', 'comic']);
 
 const hash = value => {
   const x = Math.sin(value * 12.9898) * 43758.5453;
@@ -14,7 +14,8 @@ export function inferEffects(visual = '') {
   const push = (type, extra = {}) => {
     if (!effects.some(effect => effect.type === type)) effects.push({ type, at: 0.2, duration: 1, intensity: 1, ...extra });
   };
-  if (/explosion|explode|blast|gunshot|fires|fired back|boom|bass drop|drum hit|impact/.test(v)) push('impact', { at: 0.3, duration: 0.5, intensity: 1.1 });
+  if (/explosion|explode|blast|gunshot|fires|fired back|boom|bass drop|drum hit|impact/.test(v)) { push('impact', { at: 0.3, duration: 0.5, intensity: 1.1 }); push('comic', { at: 0.3, duration: 0.55, text: 'BANG!' }); }
+  if (/surprise|suddenly|shock|alert|stops? dead/.test(v)) push('comic', { at: 0.25, duration: 0.5, text: '!' });
   if (/police|siren|patrol lights|red and blue/.test(v)) push('police_lights', { at: 0, duration: 999, intensity: 1 });
   if (/muzzle|flash|lightning|camera flash/.test(v)) push('muzzle', { at: 0.45, duration: 0.35 });
   if (/glitch|static|signal|bodycam/.test(v)) push('glitch', { at: 0.2, duration: 1.2, intensity: 0.8 });
@@ -31,6 +32,7 @@ export function normalizeEffects(effects = []) {
       at: Math.max(0, Number(effect.at ?? 0)),
       duration: Math.max(0.05, Number(effect.duration ?? 0.5)),
       intensity: Math.max(0, Math.min(2, Number(effect.intensity ?? 1))),
+      ...(effect.text != null ? { text: String(effect.text) } : {}),
     }));
 }
 
@@ -71,6 +73,31 @@ export function drawEffects2D(ctx, width, height, effects = [], localTime = 0) {
         ctx.fillStyle = `rgba(255,255,255,${(0.04 + hash(i + localTime) * 0.08 * intensity).toFixed(3)})`;
         ctx.fillRect(x, y, 1.5, 1.5);
       }
+    } else if (effect.type === 'comic') {
+      const pop = Math.sin(Math.min(1, progress) * Math.PI);
+      const radius = 46 * (0.6 + pop * 0.6) * intensity;
+      ctx.save();
+      ctx.translate(width * 0.68, height * 0.38);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = 'rgba(255,225,80,.95)';
+      ctx.strokeStyle = '#1a1412';
+      ctx.lineWidth = 5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < 16; i++) {
+        const angle = i / 16 * Math.PI * 2;
+        const r = radius * (i % 2 ? 0.72 : 1);
+        ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#1a1412';
+      ctx.font = `900 ${Math.round(radius * 0.42)}px Impact, "Arial Black", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(effect.text || 'BANG!', 0, 2);
+      ctx.restore();
     }
   }
 }
