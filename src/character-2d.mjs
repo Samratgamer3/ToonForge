@@ -1,4 +1,4 @@
-﻿const EXPRESSIONS = {
+const EXPRESSIONS = {
   neutral:   { brow: 0,     browTilt: 0,     eyeOpen: 1,    eyeSquint: 0 },
   happy:     { brow: -0.02, browTilt: -0.03, eyeOpen: 1,    eyeSquint: 0.25 },
   curious:   { brow: -0.04, browTilt: 0.05,  eyeOpen: 1.08, eyeSquint: 0 },
@@ -188,7 +188,7 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   for(const side of [-1,1]){
     const hip = { x: side * .16 * bodyMul, y: .62 };
     if (pose === 'sit') {
-      taperedLimb(ctx, [hip, { x: hip.x + side * .08, y: .8 }, { x: hip.x + .18, y: .93 }], [.17, .14, .1], pants, ink, lineMul);
+      taperedLimb(ctx, [hip, { x: hip.x + side * .08, y: .8 }, { x: hip.x + .18, y: .93 }], [.15, .12, .085], pants, ink, lineMul);
       ctx.fillStyle = '#25252b'; ctx.beginPath(); ctx.ellipse(hip.x + .22, .95, .14, .055, -.08, 0, Math.PI*2); ctx.fill();
       continue;
     }
@@ -197,7 +197,7 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
     const lift = walk ? Math.max(0, Math.sin(legPhase)) * (run ? .16 : .1) : 0;
     const knee = { x: hip.x + stride * .5, y: .78 - lift * .45 };
     const ankle = { x: hip.x + stride, y: .95 - lift };
-    taperedLimb(ctx, [hip, knee, ankle], [.17, .14, .1], pants, ink, lineMul);
+    taperedLimb(ctx, [hip, knee, ankle], [.15, .12, .085], pants, ink, lineMul);
     // Shoe with heel.
     ctx.fillStyle = '#25252b';
     ctx.beginPath(); ctx.ellipse(ankle.x - .045, ankle.y + .02, .14, .055, -.08, 0, Math.PI*2); ctx.fill();
@@ -205,6 +205,7 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
   }
 
   // Arms
+  let heldHand = null;
   for(const side of [-1,1]){
     const shoulder = { x: side * .28 * bodyMul, y: .43 };
     const armPhase = phase + (side > 0 ? Math.PI : 0);
@@ -218,15 +219,39 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
     if (pose === 'celebrate') { handX = side*.42; handY = .16 + Math.sin(localTime*6+side)*.05; handKind = 'open'; }
     if (pose === 'sit') handY += .08;
     const elbow = { x: (shoulder.x + handX) / 2 + side * .03, y: (shoulder.y + handY) / 2 + .04 };
-    taperedLimb(ctx, [shoulder, elbow, { x: handX, y: handY }], [.15, .12, .09], shirt, ink, lineMul);
+    taperedLimb(ctx, [shoulder, elbow, { x: handX, y: handY }], [.13, .10, .075], shirt, ink, lineMul);
     const angle = Math.atan2(handY - elbow.y, handX - elbow.x);
     drawHand(ctx, handX, handY, angle, handKind, skin, ink, lineMul);
+    if (side === 1) heldHand = { x: handX, y: handY, angle };
+  }
+
+  // Held story props (gun, flashlight, phone).
+  if (heldHand && character.holding && character.holding !== 'none') {
+    ctx.save();
+    ctx.translate(heldHand.x, heldHand.y);
+    ctx.rotate(heldHand.angle);
+    ctx.strokeStyle = ink; ctx.lineWidth = .02 * lineMul;
+    if (character.holding === 'gun') {
+      ctx.fillStyle = '#22252b';
+      ctx.beginPath(); ctx.roundRect(0, -.025, .14, .05, .012); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-.012, .012, .045, .085, .012); ctx.fill(); ctx.stroke();
+    } else if (character.holding === 'flashlight') {
+      ctx.fillStyle = '#3a3f46';
+      ctx.beginPath(); ctx.roundRect(0, -.03, .12, .06, .015); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,240,170,.85)';
+      ctx.beginPath(); ctx.moveTo(.12, -.045); ctx.lineTo(.2, -.09); ctx.lineTo(.2, .09); ctx.lineTo(.12, .045); ctx.closePath(); ctx.fill();
+    } else if (character.holding === 'phone') {
+      ctx.fillStyle = '#1c2026';
+      ctx.beginPath(); ctx.roundRect(0, -.04, .055, .1, .012); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7fd4ff'; ctx.fillRect(.008, -.028, .039, .07);
+    }
+    ctx.restore();
   }
 
   // Body
-  ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(-.36*bodyMul,.34,.72*bodyMul,.4,.16); ctx.fill();
-  ctx.fillStyle = shirt; ctx.beginPath(); ctx.roundRect(-.32*bodyMul,.36,.64*bodyMul,.36,.13); ctx.fill();
-  ctx.fillStyle = skin; ctx.fillRect(-.075,.27,.15,.14);
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(-.30*bodyMul,.34,.60*bodyMul,.38,.12); ctx.fill();
+  ctx.fillStyle = shirt; ctx.beginPath(); ctx.roundRect(-.27*bodyMul,.36,.54*bodyMul,.34,.10); ctx.fill();
+  ctx.fillStyle = skin; ctx.fillRect(-.06,.26,.12,.13);
   ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(-.09,.35); ctx.lineTo(0,.42); ctx.lineTo(.09,.35); ctx.closePath(); ctx.fill();
   // Shirt seam detail.
   ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.lineWidth = .018;
@@ -243,10 +268,10 @@ export function drawCharacter2D(ctx, projected, character, localTime, globalTime
     ctx.fillStyle = skin; ctx.strokeStyle = ink; ctx.lineWidth = .025 * lineMul;
     ctx.beginPath(); ctx.ellipse(hx + side * .36 * headMul, .18 + headWobble, .06 * headMul, .08 * headMul, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
   }
-  ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(hx,.17+headWobble,.39*headMul,.4*headMul,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx,.16+headWobble,.36*headMul,.37*headMul,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(hx,.17+headWobble,.33*headMul,.34*headMul,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx,.16+headWobble,.33*headMul,.34*headMul,0,0,Math.PI*2); ctx.fill();
   ctx.save();
-  ctx.beginPath(); ctx.ellipse(hx,.16+headWobble,.36*headMul,.37*headMul,0,0,Math.PI*2); ctx.clip();
+  ctx.beginPath(); ctx.ellipse(hx,.16+headWobble,.33*headMul,.34*headMul,0,0,Math.PI*2); ctx.clip();
   ctx.fillStyle = 'rgba(24,18,30,.10)';
   ctx.beginPath(); ctx.ellipse(hx + .17*headMul, .2+headWobble, .3*headMul, .36*headMul, 0, 0, Math.PI*2); ctx.fill();
   ctx.restore();

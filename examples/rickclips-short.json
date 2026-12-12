@@ -38,8 +38,29 @@
           0
         ],
         "fov": 44,
-        "shot": "wide"
+        "shot": "wide",
+        "shake": 0.045
       },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        }
+      ],
       "props": [
         {
           "type": "tree",
@@ -264,14 +285,30 @@
         "shot": "medium",
         "angle": "pov"
       },
+      "effects": [
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        },
+        {
+          "type": "grain",
+          "at": 0,
+          "duration": 999,
+          "intensity": 0.8
+        }
+      ],
       "props": [
         {
-          "type": "streetlamp",
+          "type": "fence",
           "position": [
-            2.5,
+            3.1,
             0,
-            -2.7
-          ]
+            -1.4
+          ],
+          "color": "#7a8288",
+          "worldHeight": 1.7
         }
       ],
       "characters": [
@@ -465,14 +502,30 @@
         "shot": "wide",
         "angle": "pov"
       },
+      "effects": [
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        },
+        {
+          "type": "grain",
+          "at": 0,
+          "duration": 999,
+          "intensity": 0.8
+        }
+      ],
       "props": [
         {
-          "type": "streetlamp",
+          "type": "fence",
           "position": [
-            2.5,
+            2.1,
             0,
-            -2.7
-          ]
+            -0.6
+          ],
+          "color": "#7a8288",
+          "worldHeight": 1.7
         }
       ],
       "characters": [
@@ -658,6 +711,7 @@
         "fov": 39,
         "shot": "closeup"
       },
+      "effects": [],
       "props": [
         {
           "type": "streetlamp",
@@ -790,6 +844,7 @@
         "fov": 43,
         "shot": "wide"
       },
+      "effects": [],
       "props": [
         {
           "type": "streetlamp",
@@ -913,16 +968,39 @@
           0.1
         ],
         "fov": 43,
-        "shot": "medium"
+        "shot": "medium",
+        "shake": 0.045
       },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        },
+        {
+          "type": "flash",
+          "at": 0.1,
+          "duration": 0.25,
+          "intensity": 0.6
+        }
+      ],
       "props": [
         {
-          "type": "streetlamp",
+          "type": "gun",
           "position": [
-            2.5,
+            -2.6,
             0,
-            -2.7
-          ]
+            -2.4
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
         }
       ],
       "characters": [
@@ -953,7 +1031,8 @@
           "headScale": 1.03,
           "widthScale": 1,
           "heightScale": 0.97,
-          "description": "Suspect shooter"
+          "description": "Suspect shooter",
+          "holding": "gun"
         },
         {
           "id": "officer",
@@ -1086,9 +1165,40 @@
         ],
         "fov": 55,
         "shot": "wide",
-        "angle": "pov"
+        "angle": "pov",
+        "shake": 0.045
       },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
       "props": [
+        {
+          "type": "gun",
+          "position": [
+            -2.6,
+            0,
+            -2.4
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
         {
           "type": "desk",
           "position": [
@@ -1128,7 +1238,8 @@
           "headScale": 1.01,
           "widthScale": 1.06,
           "heightScale": 1.02,
-          "description": "Officer police"
+          "description": "Officer police",
+          "holding": "gun"
         },
         {
           "id": "suspect",
@@ -1272,9 +1383,40 @@
         ],
         "fov": 55,
         "shot": "medium",
-        "angle": "pov"
+        "angle": "pov",
+        "shake": 0.045
       },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
       "props": [
+        {
+          "type": "gun",
+          "position": [
+            0.4,
+            0,
+            -3.2
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
         {
           "type": "desk",
           "position": [
@@ -1314,7 +1456,8 @@
           "headScale": 1.01,
           "widthScale": 1.06,
           "heightScale": 1.02,
-          "description": "Officer police"
+          "description": "Officer police",
+          "holding": "gun"
         },
         {
           "id": "suspect",
@@ -1442,7 +1585,41 @@
         "fov": 44,
         "shot": "wide"
       },
+      "effects": [
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
       "props": [
+        {
+          "type": "gun",
+          "position": [
+            -2.6,
+            0,
+            -2.4
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "car",
+          "position": [
+            2.1,
+            0,
+            -0.6
+          ],
+          "color": "#2b3a55",
+          "worldHeight": 1.5
+        },
         {
           "type": "desk",
           "position": [
@@ -1482,7 +1659,8 @@
           "headScale": 1.01,
           "widthScale": 1.06,
           "heightScale": 1.02,
-          "description": "Officer police"
+          "description": "Officer police",
+          "holding": "gun"
         },
         {
           "id": "suspect",
@@ -1607,7 +1785,41 @@
         "fov": 42,
         "shot": "medium"
       },
+      "effects": [
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "glitch",
+          "at": 0.2,
+          "duration": 1.2,
+          "intensity": 0.8
+        }
+      ],
       "props": [
+        {
+          "type": "gun",
+          "position": [
+            3.1,
+            0,
+            -1.4
+          ],
+          "color": "#22252b",
+          "worldHeight": 1.1
+        },
+        {
+          "type": "car",
+          "position": [
+            -3.1,
+            0,
+            -1.2
+          ],
+          "color": "#2b3a55",
+          "worldHeight": 1.5
+        },
         {
           "type": "desk",
           "position": [
@@ -1647,7 +1859,8 @@
           "headScale": 1.01,
           "widthScale": 1.06,
           "heightScale": 1.02,
-          "description": "Officer police"
+          "description": "Officer police",
+          "holding": "gun"
         },
         {
           "id": "suspect",
@@ -1756,8 +1969,29 @@
           0
         ],
         "fov": 40,
-        "shot": "tight"
+        "shot": "tight",
+        "shake": 0.045
       },
+      "effects": [
+        {
+          "type": "impact",
+          "at": 0.3,
+          "duration": 0.5,
+          "intensity": 1.1
+        },
+        {
+          "type": "police_lights",
+          "at": 0,
+          "duration": 999,
+          "intensity": 1
+        },
+        {
+          "type": "muzzle",
+          "at": 0.45,
+          "duration": 0.35,
+          "intensity": 1
+        }
+      ],
       "broll": true,
       "props": [
         {

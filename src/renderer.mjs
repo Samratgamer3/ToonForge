@@ -3,6 +3,7 @@ import { drawCharacter2D, drawCaption2D, drawGrade2D } from './character-2d.mjs'
 import { collectImageAssets, preloadImages, imageFor, drawCover, drawBillboard } from './asset-loader.mjs';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
+import { drawEffects2D } from './effects.mjs';
 import { sampleCharacterChoreography } from './choreography.mjs';
 function buildTimeline(input){let cursor=0;const scenes=input.scenes.map((scene,index)=>{const row={...scene,index,start:cursor,end:cursor+Number(scene.duration)};cursor=row.end;return row;});return{fps:Number(input.fps??24),width:Number(input.width??540),height:Number(input.height??960),duration:cursor,scenes};}
 
@@ -172,6 +173,27 @@ function addProp(faces,prop){
     box(faces,x,y+.78,z,1.6,.1,.8,prop.color??'#8b5e3d');
     for(const dx of [-.66,.66])box(faces,x+dx,y+.39,z,.09,.78,.72,shade(prop.color??'#8b5e3d',.72));
     box(faces,x,y+1.3,z-.34,1.6,.9,.08,shade(prop.color??'#8b5e3d',1.12));
+  }else if(prop.type==='fence'){
+    const c=prop.color??'#7a8288';
+    for(const dx of [-1.05,1.05])cylinder(faces,x+dx,y,z,.05,1.6,c,6);
+    box(faces,x,y+1.55,z,2.2,.06,.06,c);
+    box(faces,x,y+.08,z,2.2,.06,.06,c);
+    for(let i=-4;i<=4;i++)pushFace(faces,[V(x+i*.26,y+.12,z+.02),V(x+i*.26+.2,y+.12,z+.02),V(x+i*.26+.2,y+1.52,z+.02),V(x+i*.26,y+1.52,z+.02)],shade(c,.85),V(0,0,1));
+  }else if(prop.type==='gun'){
+    const c=prop.color??'#22252b';
+    box(faces,x,y+.95,z,.4,.1,.06,c);
+    box(faces,x-.14,y+.85,z,.1,.22,.06,c);
+  }else if(prop.type==='car'){
+    const c=prop.color??'#2b3a55';
+    box(faces,x,y+.5,z,2.0,.55,1.0,c);
+    box(faces,x,y+1.0,z-.05,1.15,.4,.9,shade(c,1.2));
+    for(const [dx,dz] of [[-.65,.42],[.65,.42],[-.65,-.42],[.65,-.42]])box(faces,x+dx,y+.2,z+dz,.32,.4,.2,'#1a1a1e');
+    box(faces,x-.25,y+1.26,z,.4,.12,.2,'#d0392f');
+    box(faces,x+.25,y+1.26,z,.4,.12,.2,'#3a6fd0');
+  }else if(prop.type==='door'){
+    const c=prop.color??'#6b4a2f';
+    box(faces,x,y+1.1,z,1.0,2.2,.1,c);
+    box(faces,x+.34,y+1.05,z+.06,.07,.07,.05,'#d8c46a');
   }else box(faces,x,y+.35,z,.7,.7,.7,prop.color??'#bd8450');
 }
 const prepared=timeline.scenes.map(scene=>{
@@ -264,6 +286,7 @@ function renderFrame(time){
     drawCharacter(sampled,local,t,camera,caption);
   });
   drawGrade2D(ctx,canvas.width,canvas.height,lighting);
+  drawEffects2D(ctx,canvas.width,canvas.height,d.effects??[],local);
   drawCaption(caption);
   // Short fade between scenes; no static slideshow transitions.
   const fd=Number(d.transition?.duration??.22);

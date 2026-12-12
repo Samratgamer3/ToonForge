@@ -75,7 +75,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `camera.orbit` | Orbit the camera around the target by this many radians over the camera duration. |
 | `camera.shake` | Handheld shake amplitude in world units. |
 | `characters` | Characters present in the scene. IDs are required. |
-| `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, `table`, `portal`, `router`, `flask`, `tv`, and `desk`. Each takes `position`; some accept `color`, `scale`, or `worldHeight`. A prop may instead set `sprite` (image path) to render as a depth-sorted billboard. |
+| `props` | Procedural props: `crate`, `bench`, `streetlamp`, `tree`, `sign`, `table`, `portal`, `router`, `flask`, `tv`, `desk`, `fence`, `gun`, `car`, and `door`. Each takes `position`; some accept `color`, `scale`, or `worldHeight`. A prop may instead set `sprite` (image path) to render as a depth-sorted billboard, or `gltf` (`{ "src": "assets/props/x.glb", "worldHeight": 1 }`) to load a 3D model in the Three.js renderer. |
 | `captions` | Relative scene-time intervals with `start`, `end`, and `text`. They are drawn near the bottom safe area. |
 | `sounds` | Relative scene-time cues: `time`, `file`, and optional `volume` (0-2). Sound files are mixed into the final MP4. |
 | `transition.duration` | Fade-to-dark duration at scene changes; default 0.2 seconds. |
@@ -98,6 +98,7 @@ A plan is a JSON object with global `fps`, `width`, `height`, optional `style`, 
 | `accessory` | Optional: `glasses`, `antenna`, `headphones`, `beard`, `hat`, `cap`, or `none`. |
 | `bodyType` | Optional build: `normal`, `round`, `tall`, or `small`. |
 | `accent` | Accessory colour. |
+| `holding` | Optional held item drawn in the hand: `gun`, `flashlight`, or `phone`. |
 | `sprite` | Optional character image path; replaces the vector character. |
 | `gltf` | Optional 3D model (Three.js renderer only): `{ "src": "assets/characters/rick.glb", "worldHeight": 1.5, "animations": { "idle": "Idle", "walk": "Walk", "run": "Run", "talk": "Talking", "point": "Point", "shocked": "Shocked" } }`. Models are cloned per character, auto-scaled to `worldHeight`, grounded at y=0, and animated deterministically from scene time. Generate the bundled rig with `node scripts/generate-rick-glb.mjs`. |
 | `headScale`, `widthScale`, `heightScale` | Fine-tune the drawn proportions (default 1). |

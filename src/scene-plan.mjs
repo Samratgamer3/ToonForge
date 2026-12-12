@@ -51,6 +51,11 @@ export function validateScenePlan(plan) {
       if (Number(caption.end) > Number(scene.duration) + 0.001) errors.push(`${label}.captions[${cIndex}] ends after its scene duration.`);
     }
     if (scene.props != null && !Array.isArray(scene.props)) errors.push(`${label}.props must be an array when provided.`);
+    for (const [pIndex, prop] of (Array.isArray(scene.props) ? scene.props : []).entries()) {
+      if (prop?.gltf == null) continue;
+      if (typeof prop.gltf !== 'object' || Array.isArray(prop.gltf)) errors.push(`${label}.props[${pIndex}].gltf must be an object.`);
+      else if (typeof prop.gltf.src !== 'string' || !prop.gltf.src.trim()) errors.push(`${label}.props[${pIndex}].gltf.src must be a non-empty string.`);
+    }
     if (scene.renderer != null && !['2d', 'three'].includes(String(scene.renderer))) errors.push(`${label}.renderer must be "2d" or "three" when provided.`);
   });
   return errors;

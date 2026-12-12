@@ -6,6 +6,7 @@ import { GLTFLoader } from './vendor/three-addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from './vendor/three-addons/utils/SkeletonUtils.js';
 import { resolveLighting } from './lighting.mjs';
 import { resolveCameraFrame } from './camera.mjs';
+import { drawEffects2D } from './effects.mjs';
 import { sampleCharacterChoreography } from './choreography.mjs';
 import { getOpenBoneSpec, getOpenBoneTransform, getOpenBoneInputs, getOpenBoneAnimation, advanceOpenBoneRig } from './openbone-adapter.mjs';
 
@@ -28,7 +29,10 @@ for (const s of timeline.scenes) for (const c of s.characters ?? []) c.spriteIma
 
 // Preload every .glb referenced by the plan once; instances are cloned per character.
 const gltfLoader = new GLTFLoader();
-const gltfSources = [...new Set(timeline.scenes.flatMap(s => (s.characters ?? []).map(c => c.gltf?.src).filter(Boolean)))];
+const gltfSources = [...new Set(timeline.scenes.flatMap(s => [
+  ...(s.characters ?? []).map(c => c.gltf?.src),
+  ...(s.props ?? []).map(p => p.gltf?.src),
+]).filter(Boolean))];
 const gltfModels = new Map();
 for (const src of gltfSources) gltfModels.set(src, await gltfLoader.loadAsync(normalizeAssetPath(src)));
 
@@ -103,6 +107,22 @@ function addTree(group,x,z,scale=1){
 
 function addProp(group, prop){
   const [x,y,z]=prop.position??[0,0,-1];
+  if (prop.gltf?.src) {
+    const model = gltfModels.get(prop.gltf.src);
+    if (model) {
+      const object = cloneSkeleton(model.scene);
+      object.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(object);
+      const size = new THREE.Vector3(); bounds.getSize(size);
+      const targetHeight = Number(prop.gltf.worldHeight ?? prop.worldHeight ?? 1);
+      const scale = size.y > 0 ? targetHeight / size.y : 1;
+      object.scale.setScalar(scale);
+      object.position.set(x, y - bounds.min.y * scale, z);
+      object.traverse(child => { if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; } });
+      group.add(object);
+      return;
+    }
+  }
   const spriteTexture = prop.sprite ? imageFor(assetTextures, prop.sprite) : null;
   if (spriteTexture) {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTexture, transparent: true, depthWrite: false }));
@@ -158,6 +178,26 @@ function addProp(group, prop){
     const top=box(1.6,.1,.8,prop.color??'#8b5e3d'); top.position.set(x,y+.78,z); group.add(top);
     for(const dx of [-.66,.66]){ const panel=box(.09,.78,.72,prop.color??'#8b5e3d'); panel.position.set(x+dx,y+.39,z); group.add(panel); }
     const back=box(1.6,.9,.08,prop.color??'#8b5e3d'); back.position.set(x,y+1.3,z-.34); group.add(back);
+  } else if(prop.type==='fence'){
+    const c=prop.color??'#7a8288';
+    for(const dx of [-1.05,1.05]){ const post=cyl(.05,.05,1.6,c); post.position.set(x+dx,y+.8,z); group.add(post); }
+    for(const height of [.08,1.55]){ const rail=box(2.2,.06,.06,c); rail.position.set(x,y+height,z); group.add(rail); }
+    for(let i=-4;i<=4;i++){ const wire=box(.02,1.4,.02,c); wire.position.set(x+i*.26,y+.82,z+.02); wire.rotation.z=.18; group.add(wire); }
+  } else if(prop.type==='gun'){
+    const c=prop.color??'#22252b';
+    const body=box(.4,.1,.06,c); body.position.set(x,y+.95,z); group.add(body);
+    const grip=box(.1,.22,.06,c); grip.position.set(x-.14,y+.85,z); group.add(grip);
+  } else if(prop.type==='car'){
+    const c=prop.color??'#2b3a55';
+    const body=box(2.0,.55,1.0,c); body.position.set(x,y+.5,z); group.add(body);
+    const cabin=box(1.15,.4,.9,c); cabin.position.set(x,y+1.0,z-.05); group.add(cabin);
+    for(const [dx,dz] of [[-.65,.42],[.65,.42],[-.65,-.42],[.65,-.42]]){ const wheel=box(.32,.4,.2,'#1a1a1e'); wheel.position.set(x+dx,y+.2,z+dz); group.add(wheel); }
+    const red=box(.4,.12,.2,'#d0392f',{emissive:0xd0392f,emissiveIntensity:1.1}); red.position.set(x-.25,y+1.26,z); group.add(red);
+    const blue=box(.4,.12,.2,'#3a6fd0',{emissive:0x3a6fd0,emissiveIntensity:1.1}); blue.position.set(x+.25,y+1.26,z); group.add(blue);
+  } else if(prop.type==='door'){
+    const c=prop.color??'#6b4a2f';
+    const panel=box(1.0,2.2,.1,c); panel.position.set(x,y+1.1,z); group.add(panel);
+    const knob=box(.07,.07,.05,'#d8c46a'); knob.position.set(x+.34,y+1.05,z+.07); group.add(knob);
   } else {
     const b=box(.7,.7,.7,prop.color??'#bd8450'); b.position.set(x,y+.35,z); group.add(b);
   }
@@ -454,6 +494,7 @@ function renderFrame(time){
     drawCharacter(sampled, local, t, caption);
   });
   drawGrade2D(octx, overlay.width, overlay.height, lighting);
+  drawEffects2D(octx, overlay.width, overlay.height, d.effects ?? [], local);
   drawCaption(caption);
   const fd = Number(d.transition?.duration ?? .22);
   const fi = d.index===0 ? 0 : Math.max(0, 1-local/fd);

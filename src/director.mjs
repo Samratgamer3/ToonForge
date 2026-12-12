@@ -3,6 +3,7 @@
 import { buildTimeline } from './scene-plan.mjs';
 import { inferSounds } from './sfx.mjs';
 import { inferLighting } from './lighting.mjs';
+import { inferEffects } from './effects.mjs';
 
 export function hashString(value) {
   let h = 2166136261;
@@ -235,6 +236,10 @@ const PROP_RULES = [
   { type: 'streetlamp', pattern: /street ?lamp|lamp post|streetlight/i, color: '#343c45', worldHeight: 3.2 },
   { type: 'sign', pattern: /sign|billboard|poster|placard/i, color: '#34566d', worldHeight: 1.9 },
   { type: 'tree', pattern: /tree|plant|bush|potted/i, color: '#426c50', worldHeight: 3.4 },
+  { type: 'fence', pattern: /fence|chain-link|gate\b/i, color: '#7a8288', worldHeight: 1.7 },
+  { type: 'gun', pattern: /handgun|pistol|\bgun\b|firearm|weapon/i, color: '#22252b', worldHeight: 1.1 },
+  { type: 'car', pattern: /patrol car|police car|squad car|vehicle|\bcar\b/i, color: '#2b3a55', worldHeight: 1.5 },
+  { type: 'door', pattern: /doorway|\bdoor\b|entrance/i, color: '#6b4a2f', worldHeight: 2.3 },
 ];
 
 const PROP_SLOTS = [
@@ -544,6 +549,14 @@ export function directScene(scene = {}, index = 0, context = {}) {
   blockCharacters(characters, { visual, force: false });
   if (sitting) for (const c of characters) if (c.pose === 'idle') c.pose = 'sit';
 
+  const holding = /(handgun|pistol|\bgun\b|firearm|weapon)/i.test(visual) ? 'gun'
+    : /flashlight/i.test(visual) ? 'flashlight'
+    : /(phone|smartphone)/i.test(visual) ? 'phone' : null;
+  if (holding) {
+    const holder = characters.find(c => /suspect|shooter|officer|hero|lead/i.test(c.name)) ?? characters[0];
+    if (holder && !holder.holding) holder.holding = holding;
+  }
+
   // Listener reactions.
   for (const character of characters) {
     if (character === lead) continue;
@@ -565,12 +578,17 @@ export function directScene(scene = {}, index = 0, context = {}) {
     scene.choreography,
   );
 
+  const effects = Array.isArray(scene.effects) ? scene.effects : inferEffects(visual);
+  const camera = scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed, scene.shot);
+  if (effects.some(effect => effect.type === 'impact' || effect.type === 'muzzle') && camera.shake == null) camera.shake = 0.045;
+
   return {
     id: scene.id || `scene-${index + 1}`,
     duration: Number(timed.duration.toFixed(2)),
     environment,
     lighting: scene.lighting || inferLighting(visual, environment),
-    camera: scene.camera || chooseCamera(broll ? `wide establishing ${visual}` : visual, index, seed, scene.shot),
+    camera,
+    effects,
     ...(broll ? { broll: true } : {}),
     props,
     characters,
