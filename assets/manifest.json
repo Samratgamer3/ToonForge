@@ -1,0 +1,6 @@
+{
+  "files": [
+    { "url": "https://raw.githubusercontent.com/Yametech12/ghostname-3d-assets/main/models/Casual2_Male.glb", "path": "assets/characters/rig-casual-male.glb" },
+    { "url": "https://raw.githubusercontent.com/Yametech12/ghostname-3d-assets/main/models/Suit_Male.glb", "path": "assets/characters/rig-suit-male.glb" }
+  ]
+}

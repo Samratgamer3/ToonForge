@@ -17,3 +17,4 @@ Bundled third-party assets (vendored for offline rendering):
 - `src/vendor/postprocessing.module.js` — postprocessing v6.35.3 (https://github.com/pmndrs/postprocessing), Copyright © 2015-2026 Raoul van Rüschen, Zlib License. Unmodified ESM build; Three.js is externalized to the vendored core.
 
 For every later imported asset, add: asset name, creator, source URL, exact licence/version, modifications, and attribution text if required. Do not assume a repository-level licence covers third-party files.
+- `assets/characters/rig-casual-male.glb`, `rig-suit-male.glb` - Quaternius animated humanoid models (CC0), fetched from https://github.com/Yametech12/ghostname-3d-assets through assets/manifest.json.
