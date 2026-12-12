@@ -1,6 +1,9 @@
 {
   "files": [
     { "url": "https://raw.githubusercontent.com/Yametech12/ghostname-3d-assets/main/models/Casual2_Male.glb", "path": "assets/characters/rig-casual-male.glb" },
-    { "url": "https://raw.githubusercontent.com/Yametech12/ghostname-3d-assets/main/models/Suit_Male.glb", "path": "assets/characters/rig-suit-male.glb" }
+    { "url": "https://raw.githubusercontent.com/Yametech12/ghostname-3d-assets/main/models/Suit_Male.glb", "path": "assets/characters/rig-suit-male.glb" },
+    { "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/main/public/glb/buildings_pack_3/2Story_Mat.glb", "path": "assets/environments/building-2story.glb" },
+    { "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/main/public/glb/buildings_pack_3/3Story_Slim_Mat.glb", "path": "assets/environments/building-3story.glb" },
+    { "url": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/main/public/glb/buildings_pack_2/House1.glb", "path": "assets/environments/house.glb" }
   ]
 }

@@ -18,3 +18,4 @@ Bundled third-party assets (vendored for offline rendering):
 
 For every later imported asset, add: asset name, creator, source URL, exact licence/version, modifications, and attribution text if required. Do not assume a repository-level licence covers third-party files.
 - `assets/characters/rig-casual-male.glb`, `rig-suit-male.glb` - Quaternius animated humanoid models (CC0), fetched from https://github.com/Yametech12/ghostname-3d-assets through assets/manifest.json.
+- `assets/environments/building-2story.glb`, `building-3story.glb`, `house.glb` - Quaternius building models (CC0), fetched from https://github.com/trebeljahr/quaternius-showcase through assets/manifest.json.

@@ -65,7 +65,7 @@ These need npm/binary/model downloads. Nothing below is integrated yet.
 - Rive (`@rive-app/canvas`) or Spine runtime for 2D rigs + visemes. **needs external**
 - GSAP or Theatre.js camera timelines. **done** for GSAP easing (vendored `power2.inOut`); Theatre.js **next**.
 - `postprocessing` / `pmndrs/postprocessing`: chromatic aberration, damage vignette, bloom, motion blur. **done** for bloom + chromatic aberration + damage vignette (v6.35.3, vendored, driven by scene effects); motion blur **next** (comic speed lines stand in for now).
-- Kenney / Quaternius modular city and interior kits. **needs external**
+- Kenney / Quaternius modular city and interior kits. **done** for Quaternius building/house GLBs (fetched via manifest, usable as prop.gltf)
 - Three-Mesh-UI or Canvas2D comic billboards ("BANG!", "!"). **done** for Canvas2D comic billboards; Three-Mesh-UI **next**
 - WhisperX / whisper.cpp / insanely-fast-whisper word alignment (`scripts/align-audio.mjs`). **needs external**
 - Rhubarb Lip Sync Preston Blair mouth cues. **needs external**
