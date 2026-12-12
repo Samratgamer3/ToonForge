@@ -18,7 +18,9 @@
     "check": "node scripts/check-env.mjs",
     "test": "node --test",
     "quality": "node scripts/quality-check.mjs",
-    "build:openbone": "node scripts/build-openbone.mjs"
+    "build:openbone": "node scripts/build-openbone.mjs",
+    "direct": "node scripts/ai-direct.mjs",
+    "assets": "node scripts/ai-assets.mjs"
   },
   "dependencies": {
     "@openbone/three": "0.4.20",

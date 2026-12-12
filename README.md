@@ -168,6 +168,26 @@ Local benchmark (11 s / 264-frame example, 2D, 540×960): 1 worker 35.9 s, 2 wor
 - `--capture jpeg` (the workflow default) writes JPEG intermediates: much faster to encode and far smaller artifacts than PNG. `--capture png` keeps lossless frames for maximum quality.
 - `--quality 85` tunes JPEG quality, `--crf 20` tunes the final H.264 encode (lower is better quality).
 
+## AI director and asset generation
+
+The AI stages are optional adapters - the deterministic director always works offline.
+
+```bash
+# LLM-directed plan (falls back to the deterministic director without a key)
+node scripts/ai-direct.mjs my-script.txt --out examples/ai-plan.json
+node scripts/ai-direct.mjs my-script.txt --out out/plan.json --mock
+
+# Asset manifest + generated (or fixture) backgrounds and props
+node scripts/ai-assets.mjs examples/stickman-test.json --out assets/generated --mock
+```
+
+Environment variables (or GitHub Actions Secrets - never commit them):
+
+- `TOONFORGE_LLM_API_KEY`, optional `TOONFORGE_LLM_BASE_URL`, `TOONFORGE_LLM_MODEL`
+- `TOONFORGE_IMAGE_API_KEY`, optional `TOONFORGE_IMAGE_BASE_URL`, `TOONFORGE_IMAGE_MODEL`
+
+Both CLIs target OpenAI-compatible endpoints by default, validate every generated plan before writing it, and retry with the validation error when a plan is malformed. `--mock` uses fixtures and never calls a paid API.
+
 ## Architecture
 
 - `src/scene-plan.mjs` validates scene plans and creates a global scene timeline.
