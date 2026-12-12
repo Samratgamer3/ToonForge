@@ -1,5 +1,8 @@
 // Shared camera-frame math for both renderers.
 // Supports the scene-plan camera contract plus optional orbit, roll, shake, and drift.
+import { gsap } from './vendor/gsap.module.js';
+
+const smoothEase = gsap.parseEase('power2.inOut');
 
 function lerp3(a, b, t) {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -11,7 +14,7 @@ export function resolveCameraFrame(camera = {}, localTime = 0, sceneDuration = 4
   const from1 = camera.endFrom ?? from0;
   const to1 = camera.endTo ?? to0;
   const u = Math.min(1, Math.max(0, localTime / Math.max(0.1, camera.duration ?? sceneDuration)));
-  const eased = u * u * (3 - 2 * u);
+  const eased = smoothEase(u);
   let from = lerp3(from0, from1, eased);
   const to = lerp3(to0, to1, eased);
 
